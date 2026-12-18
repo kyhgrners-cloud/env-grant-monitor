@@ -109,6 +109,7 @@
     <option value="나라장터">나라장터</option>
   </select>
   <select id="kwFilter"><option value="">전체 키워드</option></select>
+  <label class="chk"><input type="checkbox" id="matchedOnly" checked> 환경 키워드만</label>
   <label class="chk"><input type="checkbox" id="openOnly"> 접수중만</label>
 </div>
 
@@ -148,8 +149,10 @@ function render() {
   const src = document.getElementById("srcFilter").value;
   const kw = document.getElementById("kwFilter").value;
   const openOnly = document.getElementById("openOnly").checked;
+  const matchedOnly = document.getElementById("matchedOnly").checked;
 
   const list = DATA.announcements.filter(a => {
+    if (matchedOnly && !(a.matched_keywords || []).length) return false;
     if (src && a.source !== src) return false;
     if (kw && !(a.matched_keywords || []).includes(kw)) return false;
     const hay = (a.title + " " + (a.organization || "") + " " +
@@ -162,8 +165,11 @@ function render() {
     return true;
   });
 
+  const matchedTotal = DATA.announcements
+    .filter(a => (a.matched_keywords || []).length).length;
   document.getElementById("count").textContent =
-    `${list.length}건 표시 (전체 ${DATA.announcements.length}건)`;
+    `${list.length}건 표시 (환경 키워드 ${matchedTotal}건 / ` +
+    `전체 수집 ${DATA.announcements.length}건)`;
 
   const el = document.getElementById("list");
   if (!list.length) {
@@ -215,7 +221,7 @@ fetch("data/announcements.json?t=" + Date.now())
       o.value = k; o.textContent = k;
       kwSel.appendChild(o);
     });
-    ["q", "srcFilter", "kwFilter", "openOnly"].forEach(id =>
+    ["q", "srcFilter", "kwFilter", "openOnly", "matchedOnly"].forEach(id =>
       document.getElementById(id).addEventListener("input", render));
     render();
   })

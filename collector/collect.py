@@ -276,14 +276,15 @@ def main():
     else:
         print("DATA_GO_KR_API_KEY 없음 → 나라장터 건너뜀")
 
-    # 키워드 필터링
+    # 키워드 매칭. 기업마당은 전부 저장(매칭은 태그용),
+    # 나라장터는 건수가 많아 키워드에 걸린 것만 저장한다.
     new_count = 0
     for a in fetched:
         haystack = a["title"] + " " + a.get("extra_text", "")
         if any(x and x.lower() in haystack.lower() for x in exclude):
             continue
         matched = match_keywords(haystack, keywords)
-        if not matched:
+        if not matched and a["source"] == "나라장터":
             continue
         a["matched_keywords"] = matched
         a.pop("extra_text", None)
@@ -295,6 +296,26 @@ def main():
                 "collected_at", datetime.now(KST).strftime("%Y-%m-%d")
             )
         existing[a["id"]] = a
+
+    # 보관 정리: 키워드 매칭 공고는 이력으로 영구 보관,
+    # 비매칭(일반) 공고는 마감 30일 경과 또는 수집 60일 경과 시 삭제
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+
+    def keep(a):
+        if a.get("matched_keywords"):
+            return True
+        end = a.get("end_date") or ""
+        if end:
+            cutoff = (
+                datetime.strptime(end, "%Y-%m-%d") + timedelta(days=30)
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", end) else None
+            )
+            return cutoff is None or cutoff.strftime("%Y-%m-%d") >= today
+        col = a.get("collected_at") or today
+        cutoff = datetime.strptime(col, "%Y-%m-%d") + timedelta(days=60)
+        return cutoff.strftime("%Y-%m-%d") >= today
+
+    existing = {k: v for k, v in existing.items() if keep(v)}
 
     announcements = sorted(
         existing.values(),
