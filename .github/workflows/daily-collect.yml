@@ -28,6 +28,8 @@ jobs:
         run: python collector/collect.py
 
       - name: 변경사항 커밋
+        # 소스 하나가 실패해도(종료코드 1) 수집된 데이터는 반영한다
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "announcement-bot"
           git config user.email "actions@github.com"

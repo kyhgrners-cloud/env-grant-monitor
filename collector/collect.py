@@ -31,7 +31,7 @@ KST = timezone(timedelta(hours=9))
 
 BIZINFO_URL = "https://www.bizinfo.go.kr/uss/rss/bizinfoApi.do"
 G2B_URL = (
-    "http://apis.data.go.kr/1230000/ao/PubDataOpnStdService"
+    "https://apis.data.go.kr/1230000/ao/PubDataOpnStdService"
     "/getDataSetOpnStdBidPblancInfo"
 )
 
@@ -58,13 +58,24 @@ def load_dotenv():
             os.environ.setdefault(key, value)
 
 
-def http_get_json(url, params, timeout=30):
+def http_get_json(url, params, timeout=60, retries=2):
+    """GET 후 JSON 파싱. 타임아웃·일시 오류는 retries회 재시도한다."""
     qs = urllib.parse.urlencode(params, safe="%")
     req = urllib.request.Request(
         url + "?" + qs, headers={"User-Agent": "announcement-collector"}
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        body = resp.read().decode("utf-8", errors="replace")
+    last_err = None
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                body = resp.read().decode("utf-8", errors="replace")
+            break
+        except Exception as e:  # noqa: BLE001 (timeout, 일시 네트워크 오류)
+            last_err = e
+            if attempt < retries:
+                print(f"요청 재시도 {attempt + 1}/{retries}: {e}")
+                continue
+            raise last_err
     try:
         return json.loads(body)
     except json.JSONDecodeError:
