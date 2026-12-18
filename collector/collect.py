@@ -281,6 +281,11 @@ def main():
     # 키워드 매칭. 기업마당은 전부 저장(매칭은 태그용, 전체 키워드 사용),
     # 나라장터는 입찰량이 많아 핵심 키워드(g2b_keywords)에 걸린 것만 저장한다.
     g2b_keywords = cfg.get("g2b_keywords") or keywords
+    # 키워드 → 우선순위(1=핵심 … 5=광역). 지정 안 된 키워드는 5
+    prio_of = {}
+    for level, kws in (cfg.get("priority_keywords") or {}).items():
+        for k in kws:
+            prio_of[k] = min(int(level), prio_of.get(k, 9))
     new_count = 0
     for a in fetched:
         haystack = a["title"] + " " + a.get("extra_text", "")
@@ -290,7 +295,10 @@ def main():
         matched = match_keywords(haystack, kws)
         if not matched and a["source"] == "나라장터":
             continue
+        matched.sort(key=lambda k: prio_of.get(k, 5))  # 핵심 키워드 태그를 앞에
         a["matched_keywords"] = matched
+        a["priority"] = min((prio_of.get(k, 5) for k in matched), default=5) \
+            if matched else None
         a.pop("extra_text", None)
         if a["id"] not in existing:
             new_count += 1

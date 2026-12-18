@@ -111,19 +111,24 @@ function showRegionFor(region) {
   showRegionPanel(region, groups[region] || []);
 }
 
+const PR_LABEL = { 1: "★ 핵심", 2: "높음", 3: "중간", 4: "낮음", 5: "참고" };
 function card(a) {
   const d = a.end_date ? Math.ceil((new Date(a.end_date + "T23:59") - new Date()) / 86400000) : null;
   const dday = d === null ? "" : d >= 0
     ? ` <span class="badge st-후보">D-${d === 0 ? "DAY" : d}</span>`
     : ` <span class="badge st-완료">마감</span>`;
+  const pr = a.priority
+    ? ` <span class="badge st-${a.priority <= 2 ? "진행중" : "완료"}">${PR_LABEL[a.priority]}</span>` : "";
   return `<div class="item">
-    <h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${dday}</h3>
+    <h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${pr}${dday}</h3>
     <div class="muted">${esc(a.source)} · ${esc(a.organization || "")}
       ${a.period ? " · " + esc(a.period) : (a.end_date ? " · 마감 " + esc(a.end_date) : "")}</div>
   </div>`;
 }
 
 function showRegionPanel(region, list) {
+  list = [...list].sort((x, y) => ((x.priority ?? 9) - (y.priority ?? 9)) ||
+    (y.published || "").localeCompare(x.published || ""));
   document.getElementById("panelTitle").textContent =
     `${region} 공고 ${list.length}건`;
   document.getElementById("panelBody").innerHTML =
