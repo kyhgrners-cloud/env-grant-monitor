@@ -147,7 +147,9 @@ def fetch_bizinfo(api_key, cfg):
                 "published": normalize_date(it.get("creatPnttm")),
                 "extra_text": hashtags
                 + " "
-                + str(it.get("trgetNm") or ""),
+                + str(it.get("trgetNm") or "")
+                + " "
+                + str(it.get("bsnsSumryCn") or ""),  # 본문 요약도 매칭 대상
             }
         )
     return results
