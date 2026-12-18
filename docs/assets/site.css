@@ -323,6 +323,20 @@ footer.site-foot {
 .d-meta b { color: var(--ink); font-weight: 600; margin-right: 6px; }
 .d-sec { background: #f6faf7; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: .83rem; }
 .d-sec h3 { font-size: .8rem; color: var(--accent); margin-bottom: 6px; }
+.d-sec .d-body { color: #3e5b4c; line-height: 1.6; }
+.d-sec .d-li { color: #3e5b4c; line-height: 1.6; }
+.d-sec.ai { background: var(--accent-soft); }
+.d-file {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--line-soft); border-radius: 8px;
+  padding: 8px 10px; margin-top: 6px; text-decoration: none; color: var(--ink);
+}
+.d-file:hover { border-color: var(--accent); }
+.d-file-name { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-file-dl {
+  flex: none; font-size: .74rem; font-weight: 600; color: var(--accent);
+  background: var(--accent-soft); padding: 4px 10px; border-radius: 999px;
+}
 .d-tags { display: flex; gap: 5px; flex-wrap: wrap; }
 .d-note {
   font-size: .78rem; color: var(--muted); background: #fafcfb;

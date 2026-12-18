@@ -23,6 +23,8 @@ jobs:
         env:
           BIZINFO_API_KEY: ${{ secrets.BIZINFO_API_KEY }}
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          # 선택: 등록하면 핵심 공고에 AI 요약이 붙는다 (없으면 건너뜀)
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python collector/collect.py
 
       - name: 변경사항 커밋

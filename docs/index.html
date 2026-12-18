@@ -189,6 +189,48 @@ function openDetail(id) {
   const tags = mk.length
     ? `<div class="d-sec"><h3>매칭 키워드</h3><div class="d-tags">${
         mk.map(k => `<span class="tag">#${esc(k)}</span>`).join("")}</div></div>` : "";
+
+  // AI 요약 (수집 봇이 생성; ANTHROPIC_API_KEY 등록 시)
+  const AI_SEC = { target: "대상 · 자격요건", content: "지원 내용 · 주요 과업", apply: "신청 · 제출" };
+  let aiHtml = "";
+  if (a.ai_summary) {
+    aiHtml = Object.entries(AI_SEC).map(([key, label]) => {
+      const items = a.ai_summary[key] || [];
+      if (!items.length) return "";
+      return `<div class="d-sec ai"><h3>✨ ${label}</h3>${
+        items.map(t => `<div class="d-li">· ${esc(t)}</div>`).join("")}</div>`;
+    }).join("");
+  }
+
+  // 사업 개요 (기업마당 본문)
+  const sumHtml = a.summary_raw
+    ? `<div class="d-sec"><h3>사업 개요</h3><div class="d-body">${
+        esc(a.summary_raw.length > 600 ? a.summary_raw.slice(0, 600) + "…" : a.summary_raw)
+      }</div></div>` : "";
+  const applyHtml = (!a.ai_summary && a.apply_method)
+    ? `<div class="d-sec"><h3>신청 방법</h3><div class="d-body">${esc(a.apply_method)}</div></div>` : "";
+
+  // 입찰 조건 (나라장터)
+  const bidMeta = [
+    a.budget ? `<span><b>예산</b>${(+a.budget).toLocaleString()}원</span>` : "",
+    a.region_limit ? `<span><b>지역제한</b>${esc(a.region_limit)}</span>` : "",
+    a.industry ? `<span><b>업종</b>${esc(a.industry)}</span>` : "",
+    a.contract ? `<span><b>계약</b>${esc(a.contract)}</span>` : "",
+  ].join("");
+
+  // 첨부파일
+  const attHtml = (a.attachments || []).length
+    ? `<div class="d-sec"><h3>📎 첨부파일</h3>${
+        a.attachments.map(f =>
+          `<a class="d-file" href="${esc(f.url)}" target="_blank" rel="noopener">
+             <span class="d-file-name">📄 ${esc(f.name)}</span>
+             <span class="d-file-dl">다운로드</span></a>`).join("")}</div>` : "";
+
+  const noteHtml = (aiHtml || sumHtml || attHtml) ? "" :
+    `<div class="d-note">✨ <b>개요·첨부파일</b> — 이 공고는 아직 상세 정보가
+      수집되지 않았습니다. 다음 자동 수집(매일 아침)부터 새 공고에 개요·첨부가
+      함께 저장됩니다.</div>`;
+
   document.getElementById("detail").innerHTML = `
     <button class="m-close" onclick="closeDetail()" aria-label="닫기">✕</button>
     <div class="d-badges">${prBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
@@ -199,11 +241,14 @@ function openDetail(id) {
       ${a.period ? `<span><b>접수</b>${esc(a.period)}</span>` : ""}
       ${a.end_date ? `<span><b>마감</b>${esc(a.end_date)}</span>` : ""}
       ${a.published ? `<span><b>게시</b>${esc(a.published)}</span>` : ""}
+      ${bidMeta}
     </div>
+    ${aiHtml}
+    ${sumHtml}
+    ${applyHtml}
     ${tags}
-    <div class="d-note">✨ <b>AI 요약·첨부파일</b> — 준비 중입니다.
-      수집 봇에 상세 수집 단계를 추가하면 요구 조건·주요 과업·제출물 요약과
-      공고문·신청서식 다운로드가 여기에 표시됩니다.</div>
+    ${attHtml}
+    ${noteHtml}
     <div class="d-btns">
       <a class="btn primary" href="${esc(a.url)}" target="_blank" rel="noopener">원문 공고 열기</a>
       <a class="btn" href="manage.html">프로젝트로 전환</a>
