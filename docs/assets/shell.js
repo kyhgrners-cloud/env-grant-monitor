@@ -1,0 +1,30 @@
+/* 공통 사이드바 렌더러 — 모든 페이지가 공유한다.
+   사용법: <aside class="sidebar" id="sidebar"></aside> 를 두고 이 파일을 로드.
+   메뉴를 바꾸려면 아래 PAGES 배열만 수정하면 된다. */
+(function () {
+  const PAGES = [
+    ["index.html", "📋", "공고 대시보드"],
+    ["map.html", "🗺️", "지도 조회"],
+    ["manage.html", "🗂️", "리스트 관리"],
+    ["map-manage.html", "📍", "지도 관리"],
+  ];
+  const el = document.getElementById("sidebar");
+  if (!el) return;
+  const cur = (location.pathname.split("/").pop() || "index.html");
+  el.innerHTML = `
+    <div class="sb-logo"><a href="index.html">🌿 에코 모니터</a></div>
+    <div class="sb-cap">환경 지원사업 공고 대시보드</div>
+    <nav class="sb-nav">
+      ${PAGES.map(([href, ic, label]) =>
+        `<a href="${href}" class="${href === cur ? "on" : ""}">` +
+        `<span class="ic">${ic}</span>${label}</a>`).join("")}
+    </nav>
+    <div class="sb-foot">마지막 갱신<b id="sbUpdated">—</b></div>`;
+  fetch("data/announcements.json?t=" + Date.now())
+    .then(r => r.json())
+    .then(d => {
+      const t = d.meta && d.meta.generated_at;
+      if (t) document.getElementById("sbUpdated").textContent = t;
+    })
+    .catch(() => {});
+})();

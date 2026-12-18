@@ -8,16 +8,9 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<header class="site">
-  <h1><a href="index.html">🌿 환경 지원사업 공고 모니터</a></h1>
-  <nav class="tabs">
-    <a href="index.html">공고 목록</a>
-    <a href="map.html" class="on">지도 조회</a>
-    <a href="manage.html">리스트 관리</a>
-    <a href="map-manage.html">지도 관리</a>
-  </nav>
-</header>
-
+<div class="app">
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
 <div class="map-layout">
   <aside class="side">
     <div class="toolbar">
@@ -30,8 +23,11 @@
   </aside>
   <div class="map-wrap"><div id="map"></div></div>
 </div>
+</div>
+</div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="assets/shell.js"></script>
 <script src="assets/map-common.js"></script>
 <script src="assets/clients.js"></script>
 <script>
