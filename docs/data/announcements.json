@@ -1,20 +1,368 @@
 {
  "meta": {
-  "generated_at": "2026-12-18 20:51",
+  "generated_at": "2026-12-18 20:57",
   "keywords": [
+   "환경",
+   "친환경",
+   "녹색",
+   "그린",
+   "에코",
+   "지속가능",
+   "지속가능성",
+   "LCA",
+   "전과정평가",
+   "전과정 평가",
    "환경성적표지",
    "환경성적",
    "EPD",
-   "저탄소",
-   "탄소중립",
+   "탄소성적",
+   "저탄소제품",
+   "저탄소 제품",
    "탄소발자국",
-   "녹색인증",
+   "제품탄소발자국",
+   "Carbon Footprint",
+   "PCF",
+   "물발자국",
+   "환경발자국",
+   "환경영향평가",
    "환경표지",
    "환경라벨",
-   "ESG"
+   "환경마크",
+   "에코라벨",
+   "환경선언",
+   "녹색인증",
+   "녹색기술",
+   "녹색제품",
+   "녹색기업",
+   "녹색전환",
+   "녹색산업",
+   "GR인증",
+   "우수재활용",
+   "환경신기술",
+   "환경인증",
+   "국제환경규제",
+   "ISO14001",
+   "ISO 14001",
+   "ISO14067",
+   "ISO 14067",
+   "환경경영",
+   "지속가능경영",
+   "지속가능보고서",
+   "지속가능경영보고서",
+   "탄소중립",
+   "넷제로",
+   "Net-Zero",
+   "넷-제로",
+   "저탄소",
+   "무탄소",
+   "탈탄소",
+   "탄소감축",
+   "온실가스",
+   "감축목표",
+   "NDC",
+   "배출권",
+   "배출권거래",
+   "K-ETS",
+   "탄소배출",
+   "메탄",
+   "이산화탄소 포집",
+   "탄소포집",
+   "CCUS",
+   "CCS",
+   "DAC",
+   "탄소저장",
+   "탄소활용",
+   "탄소흡수",
+   "탄소흡수원",
+   "블루카본",
+   "바이오차",
+   "기후변화",
+   "기후위기",
+   "기후대응",
+   "기후적응",
+   "기후테크",
+   "기후공시",
+   "TCFD",
+   "기후금융",
+   "CBAM",
+   "탄소국경",
+   "탄소국경조정",
+   "탄소규제",
+   "환경규제",
+   "환경규제대응",
+   "K-택소노미",
+   "택소노미",
+   "녹색분류체계",
+   "녹색금융",
+   "녹색채권",
+   "녹색펀드",
+   "CSRD",
+   "CSDDD",
+   "공급망실사",
+   "공급망 실사",
+   "ESG",
+   "ESG경영",
+   "ESG공시",
+   "사회적책임",
+   "RE100",
+   "CF100",
+   "24/7 CFE",
+   "SBTi",
+   "과학기반감축",
+   "에코디자인",
+   "친환경설계",
+   "환경친화적 설계",
+   "DPP",
+   "디지털제품여권",
+   "디지털 제품 여권",
+   "제품환경규제",
+   "유럽 그린딜",
+   "그린딜",
+   "재생에너지",
+   "신재생에너지",
+   "신재생",
+   "태양광",
+   "태양열",
+   "풍력",
+   "해상풍력",
+   "수력",
+   "소수력",
+   "지열",
+   "조력",
+   "바이오에너지",
+   "바이오가스",
+   "바이오매스",
+   "바이오연료",
+   "바이오디젤",
+   "SAF",
+   "지속가능항공유",
+   "연료전지",
+   "수소",
+   "그린수소",
+   "블루수소",
+   "청정수소",
+   "수소경제",
+   "암모니아",
+   "e-fuel",
+   "합성연료",
+   "에너지효율",
+   "에너지절감",
+   "에너지절약",
+   "에너지진단",
+   "에너지전환",
+   "에너지관리",
+   "에너지저장",
+   "ESS",
+   "스마트그리드",
+   "마이크로그리드",
+   "히트펌프",
+   "고효율",
+   "인버터",
+   "LED교체",
+   "폐열회수",
+   "폐열",
+   "열회수",
+   "제로에너지",
+   "그린리모델링",
+   "클린팩토리",
+   "청정생산",
+   "스마트에코",
+   "FEMS",
+   "탄소중립설비",
+   "감축설비",
+   "순환경제",
+   "자원순환",
+   "순환자원",
+   "순환이용",
+   "자원효율",
+   "자원회수",
+   "재활용",
+   "재사용",
+   "재제조",
+   "새활용",
+   "업사이클",
+   "업사이클링",
+   "리사이클",
+   "리사이클링",
+   "리필",
+   "다회용",
+   "무포장",
+   "제로웨이스트",
+   "폐기물",
+   "폐자원",
+   "폐배터리",
+   "사용후배터리",
+   "사용 후 배터리",
+   "폐플라스틱",
+   "폐비닐",
+   "폐섬유",
+   "폐의류",
+   "폐유",
+   "폐윤활유",
+   "폐지",
+   "폐목재",
+   "폐금속",
+   "폐가전",
+   "폐전지",
+   "폐태양광",
+   "폐패널",
+   "폐어망",
+   "폐유리",
+   "폐타이어",
+   "폐콘크리트",
+   "폐아스콘",
+   "음식물류폐기물",
+   "생활폐기물",
+   "사업장폐기물",
+   "건설폐기물",
+   "해양폐기물",
+   "해양쓰레기",
+   "매립",
+   "소각",
+   "열분해",
+   "가스화",
+   "고형연료",
+   "SRF",
+   "폐자원에너지",
+   "재생원료",
+   "재생플라스틱",
+   "재생섬유",
+   "PCR",
+   "플라스틱 대체",
+   "생분해",
+   "생분해성",
+   "바이오플라스틱",
+   "미세플라스틱",
+   "탈플라스틱",
+   "일회용품",
+   "포장재",
+   "친환경포장",
+   "순환골재",
+   "건설자재",
+   "친환경자재",
+   "건축자재",
+   "저탄소콘크리트",
+   "저탄소 콘크리트",
+   "친환경콘크리트",
+   "시멘트 대체",
+   "혼화재",
+   "고로슬래그",
+   "플라이애시",
+   "친환경건축",
+   "녹색건축",
+   "G-SEED",
+   "제로에너지건축",
+   "ZEB",
+   "그린빌딩",
+   "단열재",
+   "전기차",
+   "전기자동차",
+   "수소차",
+   "수소자동차",
+   "무공해차",
+   "친환경차",
+   "미래차",
+   "이차전지",
+   "2차전지",
+   "배터리 재활용",
+   "배터리 순환",
+   "충전인프라",
+   "충전소",
+   "친환경선박",
+   "전기선박",
+   "수소선박",
+   "친환경 모빌리티",
+   "대기오염",
+   "대기질",
+   "미세먼지",
+   "초미세먼지",
+   "대기방지시설",
+   "방지시설",
+   "VOC",
+   "VOCs",
+   "질소산화물",
+   "황산화물",
+   "악취",
+   "탈황",
+   "탈질",
+   "집진",
+   "수질",
+   "수질오염",
+   "물순환",
+   "물재이용",
+   "재이용수",
+   "중수도",
+   "하수",
+   "하수처리",
+   "폐수",
+   "폐수처리",
+   "정수",
+   "정수처리",
+   "담수화",
+   "지하수",
+   "비점오염",
+   "녹조",
+   "상수도",
+   "물산업",
+   "스마트 물관리",
+   "토양오염",
+   "토양정화",
+   "오염정화",
+   "복원사업",
+   "환경정화",
+   "화학물질",
+   "유해물질",
+   "유해화학",
+   "화학안전",
+   "REACH",
+   "RoHS",
+   "살생물",
+   "유독물",
+   "무독성",
+   "저VOC",
+   "생물다양성",
+   "생태계",
+   "생태복원",
+   "자연자본",
+   "산림",
+   "조림",
+   "숲가꾸기",
+   "산림바이오",
+   "임업",
+   "친환경농업",
+   "유기농",
+   "저탄소농업",
+   "저탄소 농축산",
+   "친환경어업",
+   "축산분뇨",
+   "가축분뇨",
+   "퇴비",
+   "바이오순환림",
+   "환경산업",
+   "환경기술",
+   "환경설비",
+   "환경플랜트",
+   "환경컨설팅",
+   "환경진단",
+   "환경데이터",
+   "환경정보",
+   "환경교육",
+   "환경안전",
+   "통합환경",
+   "통합허가",
+   "청정대기",
+   "청정기술",
+   "클린테크",
+   "그린테크",
+   "그린스타트업",
+   "그린유니콘",
+   "그린바이오",
+   "탄소시장",
+   "자발적 탄소",
+   "탄소크레딧"
   ],
-  "total": 1095,
-  "new_today": 595,
+  "total": 1158,
+  "new_today": 1158,
   "errors": [],
   "sample": false
  },
@@ -42,7 +390,9 @@
    "period": "2026-12-28 ~ 2027-01-11",
    "end_date": "2027-01-11",
    "published": "2026-12-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -55,7 +405,9 @@
    "period": "2027-01-08 ~ 2027-02-28",
    "end_date": "2027-02-28",
    "published": "2026-12-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -68,7 +420,10 @@
    "period": "2026-12-21 ~ 2027-01-20",
    "end_date": "2027-01-20",
    "published": "2026-12-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -81,7 +436,9 @@
    "period": "2026-12-17 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-12-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -120,7 +477,9 @@
    "period": "2026-12-16 ~ 2027-02-26",
    "end_date": "2027-02-26",
    "published": "2026-12-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -172,7 +531,324 @@
    "period": "모집 완료시까지",
    "end_date": "",
    "published": "2026-12-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "물산업"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01913391-000",
+   "source": "나라장터",
+   "title": "2026년 하반기 하이넷 수소 튜브트레일러 설비 제작 및 납품(구매)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913391&bidPbancOrd=000",
+   "organization": "수소에너지네트워크(주)",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "수소"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01913255-001",
+   "source": "나라장터",
+   "title": "강동면 안인진리 축구경기장 조성사업 소규모환경영향평가 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913255&bidPbancOrd=001",
+   "organization": "강원특별자치도 강릉시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01907312-000",
+   "source": "나라장터",
+   "title": "2027년 재생에너지 기상정보 플랫폼 유지관리 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907312&bidPbancOrd=000",
+   "organization": "조달청",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-29",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "재생에너지"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01913912-000",
+   "source": "나라장터",
+   "title": "재생원료 종량제봉투 제작 지원사업공모 2차",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913912&bidPbancOrd=000",
+   "organization": "금정산업(주)",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "재생원료"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911858-001",
+   "source": "나라장터",
+   "title": "2025년 공공건축물(서면복지회관) 그린리모델링 건축공사_외벽단열마감재(긴급)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911858&bidPbancOrd=001",
+   "organization": "강원특별자치도 철원군",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01887938-002",
+   "source": "나라장터",
+   "title": "양주회천 수소충전소 증설공사 설계 및 감리용역(재공고 유찰에 따른 수의계약)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01887938&bidPbancOrd=002",
+   "organization": "코하이젠 주식회사",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-21",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "수소"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01913903-000",
+   "source": "나라장터",
+   "title": "구산해양관광단지 공공기반시설(하수도, 반동리~구복리) 설치공사 관급자재 순환골재 구입",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913903&bidPbancOrd=000",
+   "organization": "경상남도 창원시",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-24",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "순환골재"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01914576-000",
+   "source": "나라장터",
+   "title": "[강동구 자원순환센터] 2027년 청소 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914576&bidPbancOrd=000",
+   "organization": "환경에너지솔루션 주식회사",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "자원순환"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01914537-000",
+   "source": "나라장터",
+   "title": "2026년 코하이젠 수소 튜브트레일러 제작 및 구매(재공고)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914537&bidPbancOrd=000",
+   "organization": "코하이젠 주식회사",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-24",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "수소"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01914687-000",
+   "source": "나라장터",
+   "title": "다공경로당 그린리모델링 건축공사 냉난방기 구입",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914687&bidPbancOrd=000",
+   "organization": "경상남도 거제시",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-22",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912333-001",
+   "source": "나라장터",
+   "title": "재생원료 사용 종량제봉투 생산 압출기의 부분설비  오토로더 외 2종 발주",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912333&bidPbancOrd=001",
+   "organization": "(유)부일환경",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "재생원료"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01913148-000",
+   "source": "나라장터",
+   "title": "도장항 파제제 축조공사 환경영향평가용역(환경보전방안)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913148&bidPbancOrd=000",
+   "organization": "해양수산부 목포지방해양수산청",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912733-000",
+   "source": "나라장터",
+   "title": "[앵커-ORBIT] 공유대학 이차전지 분야 충방전 테스트 실습기자재 구매",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912733&bidPbancOrd=000",
+   "organization": "영남대학교",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "이차전지"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01914723-000",
+   "source": "나라장터",
+   "title": "탠덤 태양광 모듈 페로브스카이트 박막 장기 광안정성평가시스템 구매",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914723&bidPbancOrd=000",
+   "organization": "조달청 서울지방조달청",
+   "field": "물품",
+   "period": "",
+   "end_date": "2027-01-08",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01914877-000",
+   "source": "나라장터",
+   "title": "탠덤 태양광 모듈 36채널 구동환경 안정성평가시스템 구매",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914877&bidPbancOrd=000",
+   "organization": "조달청 서울지방조달청",
+   "field": "물품",
+   "period": "",
+   "end_date": "2027-01-08",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01914120-000",
+   "source": "나라장터",
+   "title": "2025년 공공건축물(서면복지회관) 그린리모델링 건축공사_외벽단열마감재(긴급)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914120&bidPbancOrd=000",
+   "organization": "강원특별자치도 철원군",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-24",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01915218-000",
+   "source": "나라장터",
+   "title": "공공건축물 그린리모델링(하도문경로당) 기계설비공사",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915218&bidPbancOrd=000",
+   "organization": "강원특별자치도 속초시",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-24",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01915108-000",
+   "source": "나라장터",
+   "title": "2027년~2028년 배출권거래제 연간관리 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915108&bidPbancOrd=000",
+   "organization": "경기도 파주시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-24",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "배출권"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01915380-000",
+   "source": "나라장터",
+   "title": "(공고문)단오문화·해안권 관광도로(구정) 조성사업(2차분) 관급(순환골재)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915380&bidPbancOrd=000",
+   "organization": "강원특별자치도 강릉시",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-24",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "순환골재"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01915380-001",
+   "source": "나라장터",
+   "title": "단오문화·해안권 관광도로(구정) 조성사업(2차분) 관급(순환골재)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915380&bidPbancOrd=001",
+   "organization": "강원특별자치도 강릉시",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-24",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "순환골재"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01915402-000",
+   "source": "나라장터",
+   "title": "시도41호선(문발산단~송촌IC) 소규모 환경영향평가용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915402&bidPbancOrd=000",
+   "organization": "경기도 파주시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-24",
+   "published": "2026-12-18",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -302,7 +978,9 @@
    "period": "2026-12-28 ~ 2027-01-15",
    "end_date": "2027-01-15",
    "published": "2026-12-17",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "수질"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -354,7 +1032,9 @@
    "period": "2026-12-16 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-12-17",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -367,7 +1047,9 @@
    "period": "2026-12-11 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-12-17",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "수력"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -419,7 +1101,11 @@
    "period": "2026-12-16 ~ 2027-01-10",
    "end_date": "2027-01-10",
    "published": "2026-12-17",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "탄소포집",
+    "CCUS"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -432,7 +1118,644 @@
    "period": "2026-12-21 ~ 2027-01-06",
    "end_date": "2027-01-06",
    "published": "2026-12-17",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "재활용",
+    "재사용",
+    "폐배터리",
+    "이차전지",
+    "배터리 재활용"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01908726-001",
+   "source": "나라장터",
+   "title": "장평중곡지구 중점관리지역 하수도 침수예방사업(4차분) 관급자재(순환골재)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01908726&bidPbancOrd=001",
+   "organization": "경상남도 거제시",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-22",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "순환골재"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01900582-000",
+   "source": "나라장터",
+   "title": "2025년 공공건축물(서면복지회관) 그린리모델링 건축공사_외벽단열마감재(긴급)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01900582&bidPbancOrd=000",
+   "organization": "강원특별자치도 철원군",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910579-000",
+   "source": "나라장터",
+   "title": "건설기계 재제조 연구장비용 모바일 3D 스캐너 구매",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910579&bidPbancOrd=000",
+   "organization": "사단법인 한국산업건설기계재제조진흥회",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-29",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "재제조"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910702-000",
+   "source": "나라장터",
+   "title": "내촌면 화상대리 새월선(내촌201호선)도로확포장공사 소규모 환경영향평가용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910702&bidPbancOrd=000",
+   "organization": "강원특별자치도 홍천군",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910676-000",
+   "source": "나라장터",
+   "title": "[수의시담] 대불산단 태양광발전소 원격감시제어시스템 구축",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910676&bidPbancOrd=000",
+   "organization": "한전KDN(주)",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-18",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01894425-001",
+   "source": "나라장터",
+   "title": "내촌면 화상대리 새월선(내촌201호선)도로확포장공사 소규모 환경영향평가용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01894425&bidPbancOrd=001",
+   "organization": "강원특별자치도 홍천군",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-16",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911053-000",
+   "source": "나라장터",
+   "title": "[입찰공고]2027년 색달매립장 온실가스 감축설비 관리 용역(긴급)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911053&bidPbancOrd=000",
+   "organization": "제주특별자치도 서귀포시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "온실가스"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910197-000",
+   "source": "나라장터",
+   "title": "문산초등학교 자가소비형 태양광 발전설비  전기공사 감리용역 수의계약 안내공고",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910197&bidPbancOrd=000",
+   "organization": "경상남도교육청 경상남도진주교육지원청",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910321-000",
+   "source": "나라장터",
+   "title": "26년도 함탑재 수소드론 수리",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910321&bidPbancOrd=000",
+   "organization": "해양경찰청",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-17",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "수소"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01909247-000",
+   "source": "나라장터",
+   "title": "정선군 햇빛연금 태양광발전단지 조성 기본계획 수립 용역(협상에의한계약)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01909247&bidPbancOrd=000",
+   "organization": "강원특별자치도 정선군",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910985-000",
+   "source": "나라장터",
+   "title": "하이스원 대구하빈 상용차용 수소충전소 감시제어설비",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910985&bidPbancOrd=000",
+   "organization": "하이스원 주식회사",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "수소"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911343-000",
+   "source": "나라장터",
+   "title": "2026년 남공주산업단지 태양광 설치 지원사업(전기)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911343&bidPbancOrd=000",
+   "organization": "충청남도 공주시",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911381-000",
+   "source": "나라장터",
+   "title": "2026년 정안농공단지 태양광 설치 지원사업(전기)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911381&bidPbancOrd=000",
+   "organization": "충청남도 공주시",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911451-000",
+   "source": "나라장터",
+   "title": "농업·농촌 RE100 대중리 마을 태양광발전소 전기공사",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911451&bidPbancOrd=000",
+   "organization": "충청남도 공주시",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "RE100",
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910054-000",
+   "source": "나라장터",
+   "title": "우수조달물품(2026111, 건물일체형태양광발전장치) 제3자단가계약",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910054&bidPbancOrd=000",
+   "organization": "조달청",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-18",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911493-000",
+   "source": "나라장터",
+   "title": "가산태양광발전소 접속반 보수공사",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911493&bidPbancOrd=000",
+   "organization": "한국농어촌공사 경남지역본부 밀양지사",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-17",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911518-000",
+   "source": "나라장터",
+   "title": "2026년 정안농공단지 태양광 설치 지원사업(토목)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911518&bidPbancOrd=000",
+   "organization": "충청남도 공주시",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911404-000",
+   "source": "나라장터",
+   "title": "산불진화임도(대운산 일원) 소규모환경영향평가 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911404&bidPbancOrd=000",
+   "organization": "울산광역시 울주군",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911556-000",
+   "source": "나라장터",
+   "title": "2026년 남공주산업단지 태양광 설치 지원사업(토목)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911556&bidPbancOrd=000",
+   "organization": "충청남도 공주시",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911789-000",
+   "source": "나라장터",
+   "title": "이차전지 실시간 고도분석센터 옥내외 광고물 제작 및 설치 작업",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911789&bidPbancOrd=000",
+   "organization": "재단법인 전북테크노파크",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-18",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "이차전지"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01900582-001",
+   "source": "나라장터",
+   "title": "2025년 공공건축물(서면복지회관) 그린리모델링 건축공사_외벽단열마감재(긴급)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01900582&bidPbancOrd=001",
+   "organization": "강원특별자치도 철원군",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911858-000",
+   "source": "나라장터",
+   "title": "2025년 공공건축물(서면복지회관) 그린리모델링 건축공사_외벽단열마감재(긴급)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911858&bidPbancOrd=000",
+   "organization": "강원특별자치도 철원군",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911869-000",
+   "source": "나라장터",
+   "title": "수원중앙도서관 그린리모델링 공사 폐기물처리용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911869&bidPbancOrd=000",
+   "organization": "경기도 수원시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912029-000",
+   "source": "나라장터",
+   "title": "2027년 배출권거래제 검증관리 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912029&bidPbancOrd=000",
+   "organization": "경기도 파주시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "배출권"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01897011-000",
+   "source": "나라장터",
+   "title": "서울대학교 평창캠퍼스 상록학생생활관 외 1개소 태양광발전설비 설치 전기공사",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01897011&bidPbancOrd=000",
+   "organization": "서울대학교 그린바이오과학기술연구원",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912261-000",
+   "source": "나라장터",
+   "title": "2027년 해운대구 자원순환과 공무용 차량 자동차보험 가입 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912261&bidPbancOrd=000",
+   "organization": "부산광역시 해운대구",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "자원순환"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911990-000",
+   "source": "나라장터",
+   "title": "청하 용두리 송수관로 설치공사(3단계) 관급자재-순환골재",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911990&bidPbancOrd=000",
+   "organization": "경상북도 포항시",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "순환골재"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912325-000",
+   "source": "나라장터",
+   "title": "리튬황이차전지 양극용 황 복합 건식 시료 구형화 장치 구입",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912325&bidPbancOrd=000",
+   "organization": "한국전기연구원",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-18",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "이차전지"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912385-000",
+   "source": "나라장터",
+   "title": "고암천 고암지구 지방하천정비사업 소규모환경영향평가 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912385&bidPbancOrd=000",
+   "organization": "충청북도",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912250-000",
+   "source": "나라장터",
+   "title": "(긴급) 2027년 대구주행시험장 수소충전소 수소가스 구매 단가계약",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912250&bidPbancOrd=000",
+   "organization": "(재)지능형자동차부품진흥원",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "수소"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910423-000",
+   "source": "나라장터",
+   "title": "지묘천, 능성천 지방하천 정비사업 소규모환경영향평가 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910423&bidPbancOrd=000",
+   "organization": "대구광역시 동구",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912333-000",
+   "source": "나라장터",
+   "title": "재생원료 사용 종량제봉투 생산 압출기의 부분설비  오토로더 외 2종 발주",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912333&bidPbancOrd=000",
+   "organization": "(유)부일환경",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "재생원료"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912696-000",
+   "source": "나라장터",
+   "title": "장성군 소하천정비종합계획 전략환경영향평가 용역(총괄 및 1차분)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912696&bidPbancOrd=000",
+   "organization": "전남광주통합특별시 장성군",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912426-000",
+   "source": "나라장터",
+   "title": "전남대불 에너지 자급자족 인프라 구축 및 운영사업 태양광 모듈 구매",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912426&bidPbancOrd=000",
+   "organization": "주식회사 해전쏠라",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912786-000",
+   "source": "나라장터",
+   "title": "2027년 국방기술품질원 지속가능경영보고서 발간 및 컨설팅",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912786&bidPbancOrd=000",
+   "organization": "국방기술품질원",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-29",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "지속가능경영"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912821-000",
+   "source": "나라장터",
+   "title": "보령노인종합복지관 그린리모델링사업(전기)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912821&bidPbancOrd=000",
+   "organization": "충청남도 보령시",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01907200-000",
+   "source": "나라장터",
+   "title": "(긴급)대명천 외 3개소 하천기본계획 수립 전략환경영향평가 용역(P.Q 후 가격입찰)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907200&bidPbancOrd=000",
+   "organization": "대구광역시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01912896-000",
+   "source": "나라장터",
+   "title": "노인종합복지관 그린리모델링 건축기획용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912896&bidPbancOrd=000",
+   "organization": "경기도 성남시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "그린리모델링"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01911126-000",
+   "source": "나라장터",
+   "title": "입찰공고(북촌리 다목적회관 조성사업 건축공사)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911126&bidPbancOrd=000",
+   "organization": "제주특별자치도 제주환경자원순환센터",
+   "field": "공사",
+   "period": "",
+   "end_date": "2026-12-28",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "자원순환"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01910216-000",
+   "source": "나라장터",
+   "title": "[PQ후가격입찰]논산시 소하천정비종합계획의 전략환경영향평가 및 기후변화영향평가 용역[계속비]",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910216&bidPbancOrd=000",
+   "organization": "충청남도 논산시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01913255-000",
+   "source": "나라장터",
+   "title": "강동면 안인진리 축구경기장 조성사업 소규모환경영향평가 용역",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913255&bidPbancOrd=000",
+   "organization": "강원특별자치도 강릉시",
+   "field": "용역",
+   "period": "",
+   "end_date": "2026-12-23",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "환경영향평가"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "g2b:R26BK01913317-000",
+   "source": "나라장터",
+   "title": "2026년 정안농공단지 태양광 설치 지원사업 관급자재(태양광발전장치, 모니터링 시스템 포함)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913317&bidPbancOrd=000",
+   "organization": "충청남도 공주시",
+   "field": "물품",
+   "period": "",
+   "end_date": "2026-12-18",
+   "published": "2026-12-17",
+   "matched_keywords": [
+    "태양광"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -588,7 +1911,9 @@
    "period": "2026-12-14 ~ 2027-02-05",
    "end_date": "2027-02-05",
    "published": "2026-12-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -653,7 +1978,15 @@
    "period": "2026-12-15 ~ 2027-01-04",
    "end_date": "2027-01-04",
    "published": "2026-12-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "재생에너지",
+    "ESS",
+    "고효율",
+    "전기차",
+    "친환경 모빌리티"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -772,7 +2105,9 @@
    "period": "2027-01-02 ~ 2027-01-14",
    "end_date": "2027-01-14",
    "published": "2026-12-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -798,7 +2133,10 @@
    "period": "2026-12-14 ~ 2026-12-29",
    "end_date": "2026-12-29",
    "published": "2026-12-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -837,7 +2175,10 @@
    "period": "2027-01-05 ~ 2027-01-19",
    "end_date": "2027-01-19",
    "published": "2026-12-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -889,7 +2230,9 @@
    "period": "세부사업별 상이",
    "end_date": "",
    "published": "2026-12-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -967,7 +2310,15 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-12-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "그린",
+    "생분해",
+    "포장재",
+    "친환경포장",
+    "그린바이오"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1032,7 +2383,9 @@
    "period": "2026-12-03 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-12-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1058,7 +2411,10 @@
    "period": "2026-12-14 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-12-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "집진"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1162,7 +2518,9 @@
    "period": "2026-12-14 ~ 2026-12-30",
    "end_date": "2026-12-30",
    "published": "2026-12-14",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "지속가능"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1201,7 +2559,12 @@
    "period": "세부사업별 상이",
    "end_date": "",
    "published": "2026-12-14",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "기후위기",
+    "해양쓰레기",
+    "미세플라스틱"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1227,7 +2590,10 @@
    "period": "2026-12-14 ~ 2027-01-08",
    "end_date": "2027-01-08",
    "published": "2026-12-14",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "그린",
+    "그린바이오"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1253,7 +2619,9 @@
    "period": "2026-12-10 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-12-14",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1383,7 +2751,9 @@
    "period": "2026-12-07 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-12-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "포장재"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1396,7 +2766,9 @@
    "period": "2026-12-10 ~ 2026-12-18",
    "end_date": "2026-12-18",
    "published": "2026-12-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "CCUS"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1474,7 +2846,9 @@
    "period": "2026-12-10 ~ 2026-12-30",
    "end_date": "2026-12-30",
    "published": "2026-12-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1591,7 +2965,9 @@
    "period": "2026-12-09 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-12-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1682,7 +3058,10 @@
    "period": "2026-12-09 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-12-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "이차전지",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1786,7 +3165,12 @@
    "period": "2026-12-08 ~ 2026-12-30",
    "end_date": "2026-12-30",
    "published": "2026-12-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "재생에너지",
+    "태양광",
+    "ESS"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1812,7 +3196,9 @@
    "period": "2026-12-08 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-12-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1903,7 +3289,9 @@
    "period": "2026-12-17 ~ 2027-01-06",
    "end_date": "2027-01-06",
    "published": "2026-12-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1942,7 +3330,10 @@
    "period": "2026-12-07 ~ 2027-01-05",
    "end_date": "2027-01-05",
    "published": "2026-12-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "태양광"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1981,7 +3372,12 @@
    "period": "2026-12-07 ~ 2026-12-30",
    "end_date": "2026-12-30",
    "published": "2026-12-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "탄소포집",
+    "기후테크",
+    "재생에너지",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -1994,7 +3390,10 @@
    "period": "2026-12-01 ~ 2027-01-14",
    "end_date": "2027-01-14",
    "published": "2026-12-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2137,7 +3536,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-12-04",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2150,7 +3551,14 @@
    "period": "2026-11-02 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-12-04",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "환경인증",
+    "친환경농업",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2163,7 +3571,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-12-04",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2371,7 +3781,13 @@
    "period": "2026-12-01 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-12-02",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "수소",
+    "전기차",
+    "수소차",
+    "미래차",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2423,7 +3839,9 @@
    "period": "2026-12-01 ~ 2026-12-21",
    "end_date": "2026-12-21",
    "published": "2026-12-01",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "ESS"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2514,7 +3932,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-12-01",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2527,7 +3947,9 @@
    "period": "2026-11-27 ~ 2026-12-18",
    "end_date": "2026-12-18",
    "published": "2026-11-30",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "상수도"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2592,7 +4014,9 @@
    "period": "2026-11-26 ~ 2026-12-18",
    "end_date": "2026-12-18",
    "published": "2026-11-30",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "이차전지"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2618,7 +4042,9 @@
    "period": "2026-11-25 ~ 2026-12-22",
    "end_date": "2026-12-22",
    "published": "2026-11-30",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "에너지효율"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2644,7 +4070,12 @@
    "period": "2026-11-26 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-27",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2657,7 +4088,13 @@
    "period": "2026-11-23 ~ 2026-12-18",
    "end_date": "2026-12-18",
    "published": "2026-11-27",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "에너지절감",
+    "생분해",
+    "생분해성"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2709,7 +4146,13 @@
    "period": "2026-12-03 ~ 2027-02-02",
    "end_date": "2027-02-02",
    "published": "2026-11-26",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "재생에너지",
+    "태양광",
+    "풍력",
+    "수소"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2735,7 +4178,13 @@
    "period": "2026-11-24 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-26",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "LCA",
+    "전과정평가",
+    "이차전지"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2774,7 +4223,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-11-25",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2787,7 +4238,9 @@
    "period": "2026-11-24 ~ 2026-12-22",
    "end_date": "2026-12-22",
    "published": "2026-11-25",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "에너지효율"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2813,7 +4266,9 @@
    "period": "2026-11-24 ~ 2026-12-22",
    "end_date": "2026-12-22",
    "published": "2026-11-25",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "에너지효율"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2969,7 +4424,13 @@
    "period": "2026-11-18 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "환경인증",
+    "친환경농업",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -2982,7 +4443,13 @@
    "period": "2026-11-12 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "친환경농업",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3008,7 +4475,10 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-11-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "이차전지",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3060,7 +4530,12 @@
    "period": "2026-11-16 ~ 2026-12-18",
    "end_date": "2026-12-18",
    "published": "2026-11-17",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3073,7 +4548,12 @@
    "period": "2026-11-10 ~ 2026-12-28",
    "end_date": "2026-12-28",
    "published": "2026-11-17",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "친환경농업",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3138,7 +4618,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-11-13",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3151,7 +4633,13 @@
    "period": "2026-11-09 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-12",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "친환경농업",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3242,21 +4730,8 @@
    "period": "2026-11-02 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-11",
-   "matched_keywords": [],
-   "collected_at": "2026-12-18"
-  },
-  {
-   "id": "bizinfo:PBLN_000000000127812",
-   "source": "기업마당",
-   "title": "미래자동차 부품 전문기업 지정 신청 공고",
-   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000127812",
-   "organization": "산업통상부",
-   "field": "경영",
-   "period": "2026-11-19 ~ 2026-12-21",
-   "end_date": "2026-12-21",
-   "published": "2026-11-10",
    "matched_keywords": [
-    "ESG"
+    "유기농"
    ],
    "collected_at": "2026-12-18"
   },
@@ -3270,7 +4745,30 @@
    "period": "2026-11-03 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-11-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "친환경농업",
+    "유기농"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "bizinfo:PBLN_000000000127812",
+   "source": "기업마당",
+   "title": "미래자동차 부품 전문기업 지정 신청 공고",
+   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000127812",
+   "organization": "산업통상부",
+   "field": "경영",
+   "period": "2026-11-19 ~ 2026-12-21",
+   "end_date": "2026-12-21",
+   "published": "2026-11-10",
+   "matched_keywords": [
+    "ESG",
+    "미래차",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3283,7 +4781,9 @@
    "period": "2026-11-09 ~ 2026-12-25",
    "end_date": "2026-12-25",
    "published": "2026-11-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "미래차"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3309,7 +4809,9 @@
    "period": "2026-11-01 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3335,7 +4837,11 @@
    "period": "2026-11-04 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3348,7 +4854,9 @@
    "period": "2026-11-02 ~ 2026-12-28",
    "end_date": "2026-12-28",
    "published": "2026-11-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3361,7 +4869,9 @@
    "period": "2026-11-05 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3374,7 +4884,14 @@
    "period": "2026-11-03 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-11-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "환경인증",
+    "친환경농업",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3426,7 +4943,13 @@
    "period": "2026-11-04 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-06",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "친환경농업",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3466,7 +4989,10 @@
    "end_date": "",
    "published": "2026-11-05",
    "matched_keywords": [
-    "탄소중립"
+    "환경",
+    "탄소중립",
+    "RE100",
+    "재생에너지"
    ],
    "collected_at": "2026-12-18"
   },
@@ -3480,7 +5006,12 @@
    "period": "2026-11-02 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-04",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "지속가능",
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3493,7 +5024,9 @@
    "period": "2026-11-03 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-04",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "유기농"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3519,7 +5052,9 @@
    "period": "2026-11-09 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-11-04",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "지속가능"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3545,7 +5080,9 @@
    "period": "2026-10-30 ~ 2026-12-18",
    "end_date": "2026-12-18",
    "published": "2026-10-30",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3649,7 +5186,9 @@
    "period": "모집 완료시까지",
    "end_date": "",
    "published": "2026-10-28",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3781,7 +5320,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-23",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3911,7 +5452,11 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "바이오매스"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3924,7 +5469,10 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "에너지절약"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3963,7 +5511,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -3976,7 +5526,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4002,7 +5554,13 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-14",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "미세먼지",
+    "방지시설",
+    "악취",
+    "집진"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4028,7 +5586,10 @@
    "period": "2026-10-13 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-10-14",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "방지시설"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4054,7 +5615,11 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-13",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "대기질",
+    "미세먼지",
+    "방지시설"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4067,7 +5632,10 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-12",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "미세먼지",
+    "방지시설"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4119,7 +5687,11 @@
    "period": "세부사업별 상이",
    "end_date": "",
    "published": "2026-10-06",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "온실가스",
+    "감축목표",
+    "감축설비"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4145,7 +5717,11 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-10-06",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "지속가능",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4262,7 +5838,9 @@
    "period": "2026-09-29 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-10-01",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4292,21 +5870,6 @@
    "collected_at": "2026-12-18"
   },
   {
-   "id": "bizinfo:PBLN_000000000126822",
-   "source": "기업마당",
-   "title": "[부산] 2026년 수출입 애로 중소기업 바우처 지원사업 신청기업 모집 공고",
-   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000126822",
-   "organization": "부산광역시",
-   "field": "수출",
-   "period": "예산 소진시까지",
-   "end_date": "",
-   "published": "2026-09-29",
-   "matched_keywords": [
-    "탄소중립"
-   ],
-   "collected_at": "2026-12-18"
-  },
-  {
    "id": "bizinfo:PBLN_000000000126850",
    "source": "기업마당",
    "title": "[경북] 경주시 2026년 가축분뇨 퇴ㆍ액비 제조시설 방지시설 설치 지원사업 재공고",
@@ -4316,7 +5879,13 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-29",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "대기질",
+    "미세먼지",
+    "방지시설",
+    "가축분뇨",
+    "퇴비"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4346,6 +5915,21 @@
    "collected_at": "2026-12-18"
   },
   {
+   "id": "bizinfo:PBLN_000000000126822",
+   "source": "기업마당",
+   "title": "[부산] 2026년 수출입 애로 중소기업 바우처 지원사업 신청기업 모집 공고",
+   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000126822",
+   "organization": "부산광역시",
+   "field": "수출",
+   "period": "예산 소진시까지",
+   "end_date": "",
+   "published": "2026-09-29",
+   "matched_keywords": [
+    "탄소중립"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
    "id": "bizinfo:PBLN_000000000126818",
    "source": "기업마당",
    "title": "2026년 하반기 산청군 단체관광객 유치 인센티브 지원 공고",
@@ -4368,7 +5952,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-28",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4381,7 +5967,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-09-28",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4433,7 +6021,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-23",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4537,7 +6127,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-22",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "건설자재"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4654,7 +6246,9 @@
    "period": "모집완료 시",
    "end_date": "",
    "published": "2026-09-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4771,7 +6365,12 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "대기질",
+    "미세먼지",
+    "방지시설"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4784,7 +6383,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4810,7 +6411,9 @@
    "period": "모집 완료시까지",
    "end_date": "",
    "published": "2026-09-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4849,7 +6452,9 @@
    "period": "2026-05-27 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-09-14",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4953,7 +6558,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -4966,7 +6573,9 @@
    "period": "2026-01-01 ~ 2026-12-20",
    "end_date": "2026-12-20",
    "published": "2026-09-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5018,7 +6627,9 @@
    "period": "모집 완료시",
    "end_date": "",
    "published": "2026-09-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "이차전지"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5070,7 +6681,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5096,7 +6709,11 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-09-07",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "재생에너지",
+    "수력"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5200,7 +6817,9 @@
    "period": "선착순 접수",
    "end_date": "",
    "published": "2026-09-04",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5447,7 +7066,9 @@
    "period": "2026-09-01 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-08-28",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5551,7 +7172,9 @@
    "period": "모집 마감시까지",
    "end_date": "",
    "published": "2026-08-25",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "하수"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5564,7 +7187,11 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-08-25",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "지속가능",
+    "미래차",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5603,7 +7230,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-08-24",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5707,7 +7336,10 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-08-20",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "방지시설"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5772,7 +7404,9 @@
    "period": "2026-08-11 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-08-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5811,7 +7445,12 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-08-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "수소",
+    "전기차",
+    "수소차",
+    "미래차"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5876,7 +7515,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-08-14",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5954,7 +7595,10 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-08-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "지속가능",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -5993,7 +7637,11 @@
    "period": "모집 완료시",
    "end_date": "",
    "published": "2026-08-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "친환경차"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6032,7 +7680,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-08-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6045,7 +7695,10 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-08-07",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "이차전지",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6075,21 +7728,6 @@
    "collected_at": "2026-12-18"
   },
   {
-   "id": "bizinfo:PBLN_000000000125144",
-   "source": "기업마당",
-   "title": "[경기] 2026년 에너지기술공유대학(ETU) 산업체 연계 인턴십 참여기업 모집 공고",
-   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000125144",
-   "organization": "경기도",
-   "field": "인력",
-   "period": "예산 소진시까지",
-   "end_date": "",
-   "published": "2026-08-06",
-   "matched_keywords": [
-    "탄소중립"
-   ],
-   "collected_at": "2026-12-18"
-  },
-  {
    "id": "bizinfo:PBLN_000000000125154",
    "source": "기업마당",
    "title": "[경기] 성남시 2026년 산업기술보호 컨설팅 지원사업 모집 공고",
@@ -6100,6 +7738,22 @@
    "end_date": "",
    "published": "2026-08-06",
    "matched_keywords": [],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "bizinfo:PBLN_000000000125144",
+   "source": "기업마당",
+   "title": "[경기] 2026년 에너지기술공유대학(ETU) 산업체 연계 인턴십 참여기업 모집 공고",
+   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000125144",
+   "organization": "경기도",
+   "field": "인력",
+   "period": "예산 소진시까지",
+   "end_date": "",
+   "published": "2026-08-06",
+   "matched_keywords": [
+    "탄소중립",
+    "태양광"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6294,7 +7948,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-07-29",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "에너지효율"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6307,7 +7963,10 @@
    "period": "2026-07-23 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-07-29",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "수소",
+    "수소차"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6346,7 +8005,10 @@
    "period": "모집 완료시",
    "end_date": "",
    "published": "2026-07-28",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6385,7 +8047,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-07-23",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6580,7 +8244,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-07-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "물산업"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6723,7 +8389,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-07-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "산림"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6775,7 +8443,10 @@
    "period": "모집 마감시",
    "end_date": "",
    "published": "2026-07-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "재제조",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6801,7 +8472,15 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-07-07",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "녹색",
+    "녹색기술",
+    "온실가스",
+    "배출권",
+    "탄소배출",
+    "기후테크"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6827,7 +8506,9 @@
    "period": "2026-05-11 ~ 2026-12-18",
    "end_date": "2026-12-18",
    "published": "2026-07-06",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6946,7 +8627,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-07-01",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "지속가능"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -6985,7 +8668,11 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-07-01",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "재사용",
+    "사용후배터리",
+    "이차전지"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7011,7 +8698,13 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-06-30",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "녹색",
+    "녹색산업",
+    "녹색채권",
+    "환경산업"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7037,7 +8730,10 @@
    "period": "2026-06-29 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-06-30",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7128,7 +8824,9 @@
    "period": "모집 완료시까지",
    "end_date": "",
    "published": "2026-06-26",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7193,7 +8891,9 @@
    "period": "2026-01-01 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-06-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7232,7 +8932,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-06-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7258,7 +8960,16 @@
    "period": "모집 완료시",
    "end_date": "",
    "published": "2026-06-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "리필",
+    "다회용",
+    "무포장",
+    "제로웨이스트",
+    "폐기물",
+    "포장재"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7271,7 +8982,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-06-17",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "그린"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7375,7 +9088,12 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-06-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "미세먼지",
+    "방지시설",
+    "악취"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7388,7 +9106,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-06-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "에너지효율"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7453,7 +9173,10 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-06-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "수질"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7466,7 +9189,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-06-08",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7583,7 +9308,15 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-06-01",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "무탄소",
+    "재생에너지",
+    "신재생에너지",
+    "신재생",
+    "풍력",
+    "해상풍력"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7715,7 +9448,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-05-26",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7729,6 +9464,8 @@
    "end_date": "",
    "published": "2026-05-26",
    "matched_keywords": [
+    "환경",
+    "지속가능",
     "ESG"
    ],
    "collected_at": "2026-12-18"
@@ -7834,7 +9571,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-05-20",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7912,7 +9651,11 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-05-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "대기질",
+    "미세먼지",
+    "방지시설"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -7964,7 +9707,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-05-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8081,7 +9826,12 @@
    "period": "세부사업별 상이",
    "end_date": "",
    "published": "2026-05-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "수소",
+    "전기차",
+    "수소차",
+    "미래차"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8120,7 +9870,11 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-05-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "미세먼지",
+    "방지시설"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8160,7 +9914,9 @@
    "end_date": "",
    "published": "2026-05-11",
    "matched_keywords": [
-    "ESG"
+    "CSDDD",
+    "ESG",
+    "ESG경영"
    ],
    "collected_at": "2026-12-18"
   },
@@ -8278,7 +10034,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-05-07",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8305,7 +10063,9 @@
    "end_date": "",
    "published": "2026-05-07",
    "matched_keywords": [
-    "ESG"
+    "환경",
+    "ESG",
+    "ESG경영"
    ],
    "collected_at": "2026-12-18"
   },
@@ -8397,7 +10157,13 @@
    "period": "모집 완료시",
    "end_date": "",
    "published": "2026-05-06",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "CBAM",
+    "탄소국경",
+    "탄소국경조정",
+    "수소"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8449,7 +10215,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-04-29",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8475,7 +10243,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-04-29",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8670,7 +10440,9 @@
    "period": "2026-04-01 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-04-23",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8696,7 +10468,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-04-23",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8787,7 +10561,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-04-20",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "재생에너지"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8800,7 +10576,12 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-04-20",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "탄소배출",
+    "포장재"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8905,7 +10686,9 @@
    "end_date": "",
    "published": "2026-04-16",
    "matched_keywords": [
-    "녹색인증"
+    "녹색",
+    "녹색인증",
+    "녹색기술"
    ],
    "collected_at": "2026-12-18"
   },
@@ -8945,7 +10728,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-04-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "지속가능"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -8984,7 +10769,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-04-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -9049,7 +10836,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-04-15",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -9127,7 +10916,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-04-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -9296,7 +11087,11 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-04-06",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "지속가능",
+    "재제조",
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -9400,7 +11195,9 @@
    "period": "2026-03-23 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-04-03",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "유해물질"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -9426,7 +11223,11 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-04-02",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "재활용",
+    "재사용"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -9583,6 +11384,9 @@
    "end_date": "",
    "published": "2026-04-01",
    "matched_keywords": [
+    "환경",
+    "지속가능",
+    "탄소배출",
     "ESG"
    ],
    "collected_at": "2026-12-18"
@@ -9766,7 +11570,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-03-30",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -9792,7 +11598,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-03-27",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "폐기물"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10169,7 +11977,10 @@
    "period": "세부사업별 상이",
    "end_date": "",
    "published": "2026-03-20",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "수력"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10247,7 +12058,11 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-03-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "환경산업",
+    "환경컨설팅"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10312,7 +12127,9 @@
    "period": "선착순 접수",
    "end_date": "",
    "published": "2026-03-19",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10377,7 +12194,9 @@
    "period": "2026-03-01 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-03-18",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "정수"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10650,7 +12469,9 @@
    "period": "연중 상시 모집",
    "end_date": "",
    "published": "2026-03-11",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10689,7 +12510,10 @@
    "period": "2026-03-03 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-03-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10741,7 +12565,12 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-03-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "대기오염",
+    "미세먼지",
+    "방지시설"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10767,7 +12596,9 @@
    "period": "2026-03-06 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-03-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10858,7 +12689,10 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-03-06",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "임업",
+    "퇴비"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10897,7 +12731,9 @@
    "period": "선착순 접수",
    "end_date": "",
    "published": "2026-03-06",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -10923,7 +12759,11 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-03-05",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경",
+    "기후테크"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11053,7 +12893,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-03-04",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "SAF"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11079,7 +12921,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-03-03",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11144,7 +12988,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-03-03",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11170,7 +13016,9 @@
    "period": "선순 마감",
    "end_date": "",
    "published": "2026-03-03",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "지속가능"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11222,7 +13070,9 @@
    "period": "2026-02-02 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-02-26",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11300,7 +13150,10 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-02-25",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11313,7 +13166,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-02-24",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "그린"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11443,7 +13298,11 @@
    "period": "선착순 접수",
    "end_date": "",
    "published": "2026-02-13",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "에너지효율",
+    "고효율"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11482,7 +13341,10 @@
    "period": "2026-01-29 ~ 2026-12-24",
    "end_date": "2026-12-24",
    "published": "2026-02-12",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "환경경영"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11534,7 +13396,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-02-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11586,7 +13450,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-02-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "유해물질"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -11664,7 +13530,10 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-02-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "환경산업"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -12028,7 +13897,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-01-30",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "에너지효율"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -12120,6 +13991,7 @@
    "end_date": "",
    "published": "2026-01-29",
    "matched_keywords": [
+    "녹색",
     "녹색인증"
    ],
    "collected_at": "2026-12-18"
@@ -12134,7 +14006,10 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-01-29",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경",
+    "친환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -12472,7 +14347,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-01-23",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -12485,7 +14362,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-01-23",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -12747,7 +14626,9 @@
    "period": "상시 접수",
    "end_date": "",
    "published": "2026-01-20",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -13215,7 +15096,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-01-16",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -13566,7 +15449,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-01-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -13592,7 +15477,9 @@
    "period": "예산 소진시까지",
    "end_date": "",
    "published": "2026-01-09",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -13775,7 +15662,8 @@
    "end_date": "",
    "published": "2026-01-06",
    "matched_keywords": [
-    "ESG"
+    "ESG",
+    "ESG경영"
    ],
    "collected_at": "2026-12-18"
   },
@@ -13997,7 +15885,9 @@
    "period": "2026-01-01 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2026-01-02",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "환경"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -14166,7 +16056,9 @@
    "period": "2025-12-23 ~ 2026-12-31",
    "end_date": "2026-12-31",
    "published": "2025-12-24",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "가축분뇨"
+   ],
    "collected_at": "2026-12-18"
   },
   {
@@ -14270,7 +16162,9 @@
    "period": "2025-01-02 ~ 2027-12-31",
    "end_date": "2027-12-31",
    "published": "2025-01-10",
-   "matched_keywords": [],
+   "matched_keywords": [
+    "생태계"
+   ],
    "collected_at": "2026-12-18"
   },
   {

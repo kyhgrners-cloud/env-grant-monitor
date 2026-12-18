@@ -183,7 +183,11 @@ function render() {
     el.innerHTML = `<div class="empty">조건에 맞는 공고가 없습니다.</div>`;
     return;
   }
-  el.innerHTML = list.map(a => {
+  const CAP = 500;
+  const capped = list.slice(0, CAP);
+  const capNote = list.length > CAP
+    ? `<div class="empty">상위 ${CAP}건만 표시 중 — 검색이나 필터로 좁혀보세요.</div>` : "";
+  el.innerHTML = capped.map(a => {
     const d = dday(a);
     let dBadge = "";
     if (d !== null && d >= 0) {
@@ -193,8 +197,10 @@ function render() {
       dBadge = `<span class="badge done">마감</span>`;
     }
     const srcCls = a.source === "나라장터" ? "src-g2b" : "src-biz";
-    const tags = (a.matched_keywords || [])
-      .map(k => `<span class="tag">#${esc(k)}</span>`).join("");
+    const mk = a.matched_keywords || [];
+    const tags = mk.slice(0, 6)
+      .map(k => `<span class="tag">#${esc(k)}</span>`).join("")
+      + (mk.length > 6 ? `<span class="tag">+${mk.length - 6}</span>` : "");
     const periodTxt = a.period ? ` · 접수 ${esc(a.period)}`
       : (a.end_date ? ` · 마감 ${esc(a.end_date)}` : "");
     return `
@@ -209,7 +215,7 @@ function render() {
         ${a.published ? ` · 게시 ${esc(a.published)}` : ""}</div>
       <div class="tags">${tags}</div>
     </article>`;
-  }).join("");
+  }).join("") + capNote;
 }
 
 fetch("data/announcements.json?t=" + Date.now())
@@ -221,11 +227,15 @@ fetch("data/announcements.json?t=" + Date.now())
     }
     document.getElementById("metaLine").textContent =
       `마지막 갱신 ${data.meta?.generated_at || "-"} · ` +
-      `감시 키워드: ${(data.meta?.keywords || []).join(", ")}`;
+      `감시 키워드 ${(data.meta?.keywords || []).length}개 (환경 전 분야)`;
+    // 실제로 공고에 잡힌 키워드만, 많이 잡힌 순서로 필터에 올린다
+    const counts = {};
+    data.announcements.forEach(a =>
+      (a.matched_keywords || []).forEach(k => counts[k] = (counts[k] || 0) + 1));
     const kwSel = document.getElementById("kwFilter");
-    (data.meta?.keywords || []).forEach(k => {
+    Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => {
       const o = document.createElement("option");
-      o.value = k; o.textContent = k;
+      o.value = k; o.textContent = `${k} (${n})`;
       kwSel.appendChild(o);
     });
     ["q", "srcFilter", "kwFilter", "openOnly", "matchedOnly"].forEach(id =>
