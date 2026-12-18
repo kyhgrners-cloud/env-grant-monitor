@@ -3,72 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GREENers Finder — 파인더</title>
+<title>GREENers Finder</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
-<div class="app">
-  <aside class="sidebar" id="sidebar"></aside>
-  <div class="main">
-    <div id="sampleBanner" class="sample-banner" hidden>
-      ⚠️ 지금 보이는 공고는 <b>샘플 데이터</b>입니다 (2025년 실제 공고 기반).
-      API 인증키를 등록하면 실제 공고로 자동 교체됩니다.
-    </div>
-    <div class="finder-layout">
+<body class="hub">
 
-      <section class="f-list">
-        <div class="controls">
-          <input type="search" id="q" placeholder="🔍 검색 (제목, 기관, 지역… 예: 충남)">
-          <select id="srcFilter">
-            <option value="">전체 소스</option>
-            <option value="기업마당">기업마당</option>
-            <option value="나라장터">나라장터</option>
-          </select>
-          <select id="prFilter">
-            <option value="">전체 우선순위</option>
-            <option value="1">★ 핵심만 (온실가스·EPD·LCA·CCUS·국제감축)</option>
-            <option value="2">높음까지 (+ 탄소중립·CBAM·인증·공시)</option>
-            <option value="3">중간까지 (+ ESG·에너지)</option>
-            <option value="4">낮음까지 (+ 순환경제·건설자재)</option>
-          </select>
-          <select id="kwFilter"><option value="">전체 키워드</option></select>
-          <label class="chk"><input type="checkbox" id="matchedOnly" checked> 환경 키워드만</label>
-          <label class="chk"><input type="checkbox" id="openOnly"> 접수중만</label>
-        </div>
-        <div class="count" id="count"></div>
-        <div id="list"></div>
-        <footer class="site-foot">
-          GREENers Finder · 매일 아침 자동 갱신 · 데이터 출처: 기업마당(중소벤처기업부), 나라장터(조달청)
-        </footer>
-      </section>
-
-      <aside class="f-detail" id="detail">
-        <div class="d-empty">왼쪽 목록에서 공고를 선택하세요.</div>
-      </aside>
-
-    </div>
-  </div>
+<div id="sampleBanner" class="sample-banner" hidden>
+  ⚠️ 지금 보이는 공고는 <b>샘플 데이터</b>입니다 (2025년 실제 공고 기반).
+  API 인증키를 등록하면 실제 공고로 자동 교체됩니다.
 </div>
 
-<script src="assets/shell.js"></script>
+<nav class="topnav">
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt="">GREENers Finder</a>
+  <div class="links">
+    <a href="index.html" class="on">파인더</a>
+    <a href="map.html">지도 조회</a>
+    <a href="manage.html">리스트 관리</a>
+    <a href="map-manage.html">지도 관리</a>
+  </div>
+</nav>
+
+<header class="hub-hero">
+  <img class="hero-mark" src="assets/logo.png" alt="GREENers Finder">
+  <h1>지원사업, 빠르게 찾고 바로 판단하세요</h1>
+  <p id="heroSub">환경 분야 공고를 매일 아침 자동 수집합니다</p>
+  <div class="searchbar">
+    <input type="search" id="q" placeholder="🔍 키워드, 기관, 지역으로 검색 · 예: EPD 인증, 온실가스, 충남">
+    <button class="primary" id="goBtn">검색</button>
+  </div>
+  <div class="chips">
+    <button class="chip on" id="chipCore">★ 핵심만</button>
+    <button class="chip" id="chipOpen">접수중</button>
+    <button class="chip" data-src="기업마당">기업마당</button>
+    <button class="chip" data-src="나라장터">나라장터</button>
+    <button class="chip" id="chipAll">환경 외 포함</button>
+  </div>
+</header>
+
+<main class="hub-content">
+  <section class="latest">
+    <div class="sec-head">
+      <h2>최신 공고</h2>
+      <span id="count"></span>
+    </div>
+    <div id="list"></div>
+    <div id="moreWrap" hidden>
+      <button id="moreBtn">더 보기</button>
+    </div>
+  </section>
+
+  <aside class="hub-side">
+    <div class="panel pj-card">
+      <div class="pj-head">
+        <h2>📁 진행 중인 프로젝트</h2>
+        <span class="badge st-진행중" id="pjCount">0</span>
+      </div>
+      <div id="pjList" class="pj-list"></div>
+      <a class="btn pj-btn" href="manage.html">리스트 관리 열기</a>
+    </div>
+    <div class="tip-card">
+      <b>💡 선정되면 바로 프로젝트로</b>
+      공고 상세에서 '프로젝트로 전환'을 누르면 리스트 관리에서
+      후보 → 진행중 → 완료 상태로 관리할 수 있습니다.
+    </div>
+  </aside>
+</main>
+
+<footer class="site-foot">
+  GREENers Finder · 매일 아침 자동 갱신 · 데이터 출처: 기업마당(중소벤처기업부), 나라장터(조달청)
+</footer>
+
+<div class="modal-bk" id="modalBk" hidden>
+  <div class="modal" id="detail"></div>
+</div>
+
 <script>
 let DATA = null;
-let VIEW = [];        // 현재 필터 결과 (표시 상한 적용분)
-let SELECTED = null;  // 선택된 공고 id
+let VIEW = [];
+let SHOW = 10;          // 처음엔 작게, "더 보기"로 확장
+const STEP = 40, CAP = 500;
 
 function parseDate(s) {
   if (!s) return null;
   const m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/);
   return m ? new Date(+m[1], +m[2] - 1, +m[3], 23, 59) : null;
 }
-
 function dday(a) {
   const end = parseDate(a.end_date);
   if (!end) return null;
   return Math.ceil((end - new Date()) / 86400000);
 }
-
 function esc(s) {
   const d = document.createElement("div");
   d.textContent = s == null ? "" : String(s);
@@ -76,7 +101,6 @@ function esc(s) {
 }
 
 const PR_LABEL = { 1: "★ 핵심", 2: "높음", 3: "중간", 4: "낮음", 5: "참고" };
-
 function ddayBadge(a) {
   const d = dday(a);
   if (d !== null && d >= 0) {
@@ -86,105 +110,87 @@ function ddayBadge(a) {
   if (d !== null) return `<span class="badge done">마감</span>`;
   return "";
 }
-
 function prBadge(a) {
   return a.priority
     ? `<span class="badge pr${a.priority}">${PR_LABEL[a.priority]}</span>` : "";
 }
-
 function srcBadge(a) {
   const cls = a.source === "나라장터" ? "src-g2b" : "src-biz";
   return `<span class="badge ${cls}">${esc(a.source)}</span>`;
 }
 
-function render() {
+/* ---- 칩 상태 ---- */
+const chip = id => document.getElementById(id);
+let srcSel = "";  // "" | 기업마당 | 나라장터
+
+function filterList() {
   const q = document.getElementById("q").value.trim().toLowerCase();
-  const src = document.getElementById("srcFilter").value;
-  const kw = document.getElementById("kwFilter").value;
-  const openOnly = document.getElementById("openOnly").checked;
-  const matchedOnly = document.getElementById("matchedOnly").checked;
-  const pr = document.getElementById("prFilter").value;
+  const core = chip("chipCore").classList.contains("on");
+  const open = chip("chipOpen").classList.contains("on");
+  const incAll = chip("chipAll").classList.contains("on");
 
   const list = DATA.announcements.filter(a => {
-    if (matchedOnly && !(a.matched_keywords || []).length) return false;
-    if (pr && (a.priority ?? 99) > +pr) return false;
-    if (src && a.source !== src) return false;
-    if (kw && !(a.matched_keywords || []).includes(kw)) return false;
+    if (!incAll && !(a.matched_keywords || []).length) return false;
+    if (core && (a.priority ?? 99) > 1) return false;
+    if (srcSel && a.source !== srcSel) return false;
     const hay = (a.title + " " + (a.organization || "") + " " +
                  (a.field || "")).toLowerCase();
     if (q && !hay.includes(q)) return false;
-    if (openOnly) {
+    if (open) {
       const d = dday(a);
       if (d === null || d < 0) return false;
     }
     return true;
   });
-  // 핵심 업무(우선순위) 순 → 같은 순위면 최신 게시 순
   list.sort((x, y) => ((x.priority ?? 9) - (y.priority ?? 9)) ||
     (y.published || "").localeCompare(x.published || ""));
+  return list;
+}
 
-  const matchedTotal = DATA.announcements
-    .filter(a => (a.matched_keywords || []).length).length;
+function render() {
+  const list = filterList();
+  VIEW = list.slice(0, CAP);
   document.getElementById("count").textContent =
-    `${list.length}건 표시 (환경 키워드 ${matchedTotal}건 / ` +
-    `전체 수집 ${DATA.announcements.length}건)`;
+    `${list.length.toLocaleString()}건`;
 
   const el = document.getElementById("list");
   if (!list.length) {
     el.innerHTML = `<div class="empty">조건에 맞는 공고가 없습니다.</div>`;
-    VIEW = [];
-    renderDetail(null);
+    document.getElementById("moreWrap").hidden = true;
     return;
   }
-  const CAP = 500;
-  VIEW = list.slice(0, CAP);
-  const capNote = list.length > CAP
-    ? `<div class="empty">상위 ${CAP}건만 표시 중 — 검색이나 필터로 좁혀보세요.</div>` : "";
-  el.innerHTML = VIEW.map(a => {
+  const shown = VIEW.slice(0, SHOW);
+  el.innerHTML = shown.map(a => {
     const d = dday(a);
     return `
-    <article class="f-row ${d !== null && d < 0 ? "closed" : ""}${a.id === SELECTED ? " sel" : ""}"
-             data-id="${esc(a.id)}">
+    <article class="f-row ${d !== null && d < 0 ? "closed" : ""}" data-id="${esc(a.id)}">
       <div class="t">
         <h2>${esc(a.title)}</h2>
         <div class="org">${esc(a.organization || "기관 미상")}${a.published ? ` · 게시 ${esc(a.published)}` : ""}</div>
       </div>
-      <div class="fr-side">${prBadge(a)}${ddayBadge(a)}</div>
+      <div class="fr-side">${prBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
     </article>`;
-  }).join("") + capNote;
+  }).join("");
 
-  // 선택된 공고가 필터에서 사라졌으면 첫 항목 선택
-  if (!VIEW.some(a => a.id === SELECTED)) select(VIEW[0].id, false);
+  const more = VIEW.length > SHOW;
+  document.getElementById("moreWrap").hidden = !more;
+  if (more) {
+    document.getElementById("moreBtn").textContent =
+      `더 보기 (${Math.min(VIEW.length, CAP) - SHOW}건 남음${list.length > CAP ? ` · 상위 ${CAP}건까지` : ""})`;
+  }
 }
 
-function select(id, openMobile) {
-  SELECTED = id;
-  document.querySelectorAll(".f-row").forEach(r =>
-    r.classList.toggle("sel", r.dataset.id === id));
+/* ---- 상세 모달 ---- */
+function openDetail(id) {
   const a = VIEW.find(x => x.id === id) ||
     DATA.announcements.find(x => x.id === id);
-  renderDetail(a);
-  if (openMobile && window.matchMedia("(max-width: 880px)").matches) {
-    document.getElementById("detail").classList.add("open");
-  }
-}
-
-function closeDetail() {
-  document.getElementById("detail").classList.remove("open");
-}
-
-function renderDetail(a) {
-  const el = document.getElementById("detail");
-  if (!a) {
-    el.innerHTML = `<div class="d-empty">왼쪽 목록에서 공고를 선택하세요.</div>`;
-    return;
-  }
+  if (!a) return;
   const mk = a.matched_keywords || [];
   const tags = mk.length
     ? `<div class="d-sec"><h3>매칭 키워드</h3><div class="d-tags">${
         mk.map(k => `<span class="tag">#${esc(k)}</span>`).join("")}</div></div>` : "";
-  el.innerHTML = `
-    <button class="d-close" onclick="closeDetail()">← 목록으로</button>
+  document.getElementById("detail").innerHTML = `
+    <button class="m-close" onclick="closeDetail()" aria-label="닫기">✕</button>
     <div class="d-badges">${prBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
     <h2>${esc(a.title)}</h2>
     <div class="d-meta">
@@ -202,13 +208,78 @@ function renderDetail(a) {
       <a class="btn primary" href="${esc(a.url)}" target="_blank" rel="noopener">원문 공고 열기</a>
       <a class="btn" href="manage.html">프로젝트로 전환</a>
     </div>`;
+  document.getElementById("modalBk").hidden = false;
+  document.body.style.overflow = "hidden";
 }
-
+function closeDetail() {
+  document.getElementById("modalBk").hidden = true;
+  document.body.style.overflow = "";
+}
+document.getElementById("modalBk").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closeDetail();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeDetail();
+});
 document.getElementById("list").addEventListener("click", e => {
   const row = e.target.closest(".f-row");
-  if (row) select(row.dataset.id, true);
+  if (row) openDetail(row.dataset.id);
 });
 
+/* ---- 칩 동작 ---- */
+["chipCore", "chipOpen", "chipAll"].forEach(id =>
+  chip(id).addEventListener("click", () => {
+    chip(id).classList.toggle("on");
+    SHOW = 10; render();
+  }));
+document.querySelectorAll(".chip[data-src]").forEach(c =>
+  c.addEventListener("click", () => {
+    const v = c.dataset.src;
+    srcSel = (srcSel === v) ? "" : v;
+    document.querySelectorAll(".chip[data-src]").forEach(x =>
+      x.classList.toggle("on", x.dataset.src === srcSel));
+    SHOW = 10; render();
+  }));
+document.getElementById("q").addEventListener("input", () => {
+  SHOW = 30; render();
+});
+document.getElementById("goBtn").addEventListener("click", () => {
+  SHOW = 30; render();
+});
+document.getElementById("moreBtn").addEventListener("click", () => {
+  SHOW += STEP; render();
+});
+
+/* ---- 진행 중인 프로젝트 (리스트 관리와 같은 저장소를 읽는다) ---- */
+async function renderProjects() {
+  let clients = [];
+  const local = localStorage.getItem("clients-data-v1");
+  if (local) {
+    try { clients = JSON.parse(local); } catch {}
+  } else {
+    try {
+      const r = await fetch("data/clients.json?t=" + Date.now());
+      clients = (await r.json()).clients || [];
+    } catch {}
+  }
+  const order = { "진행중": 0, "후보": 1, "완료": 2 };
+  clients.sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3));
+  const active = clients.filter(c => c.status !== "완료");
+  document.getElementById("pjCount").textContent = active.length;
+  const el = document.getElementById("pjList");
+  if (!clients.length) {
+    el.innerHTML = `<div class="pj-empty">아직 등록된 항목이 없습니다.<br>
+      공고 상세에서 '프로젝트로 전환'을 눌러 시작하세요.</div>`;
+    return;
+  }
+  el.innerHTML = clients.slice(0, 4).map(c => `
+    <div class="pj-row">
+      <span class="pj-name">${esc(c.name)}</span>
+      <span class="badge st-${esc(c.status || "후보")}">${esc(c.status || "후보")}</span>
+    </div>`).join("");
+}
+
+/* ---- 데이터 로드 ---- */
 fetch("data/announcements.json?t=" + Date.now())
   .then(r => r.json())
   .then(data => {
@@ -216,18 +287,11 @@ fetch("data/announcements.json?t=" + Date.now())
     if (data.meta?.sample) {
       document.getElementById("sampleBanner").hidden = false;
     }
-    // 실제로 공고에 잡힌 키워드만, 많이 잡힌 순서로 필터에 올린다
-    const counts = {};
-    data.announcements.forEach(a =>
-      (a.matched_keywords || []).forEach(k => counts[k] = (counts[k] || 0) + 1));
-    const kwSel = document.getElementById("kwFilter");
-    Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => {
-      const o = document.createElement("option");
-      o.value = k; o.textContent = `${k} (${n})`;
-      kwSel.appendChild(o);
-    });
-    ["q", "srcFilter", "kwFilter", "prFilter", "openOnly", "matchedOnly"].forEach(id =>
-      document.getElementById(id).addEventListener("input", render));
+    const matched = data.announcements
+      .filter(a => (a.matched_keywords || []).length).length;
+    document.getElementById("heroSub").textContent =
+      `환경 공고 ${matched.toLocaleString()}건 · 전체 ${data.announcements.length.toLocaleString()}건에서 검색` +
+      ` — 마지막 갱신 ${data.meta?.generated_at || "-"}`;
     render();
   })
   .catch(() => {
@@ -235,6 +299,7 @@ fetch("data/announcements.json?t=" + Date.now())
       `<div class="empty">데이터를 불러오지 못했습니다.
        (data/announcements.json 확인)</div>`;
   });
+renderProjects();
 </script>
 </body>
 </html>
