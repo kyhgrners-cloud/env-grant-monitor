@@ -3,7 +3,7 @@
    메뉴를 바꾸려면 아래 PAGES 배열만 수정하면 된다. */
 (function () {
   const PAGES = [
-    ["index.html", "📋", "공고 대시보드"],
+    ["index.html", "🔍", "파인더"],
     ["map.html", "🗺️", "지도 조회"],
     ["manage.html", "🗂️", "리스트 관리"],
     ["map-manage.html", "📍", "지도 관리"],
@@ -12,8 +12,9 @@
   if (!el) return;
   const cur = (location.pathname.split("/").pop() || "index.html");
   el.innerHTML = `
-    <div class="sb-logo"><a href="index.html">🌿 에코 모니터</a></div>
-    <div class="sb-cap">환경 지원사업 공고 대시보드</div>
+    <div class="sb-logo"><a href="index.html">
+      <img class="sb-mark" src="assets/logo.png" alt="">GREENers Finder</a></div>
+    <div class="sb-cap">환경 지원사업 파인더 · 프로젝트</div>
     <nav class="sb-nav">
       ${PAGES.map(([href, ic, label]) =>
         `<a href="${href}" class="${href === cur ? "on" : ""}">` +
