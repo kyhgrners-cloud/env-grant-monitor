@@ -35,6 +35,13 @@
           <option value="기업마당">기업마당</option>
           <option value="나라장터">나라장터</option>
         </select>
+        <select id="prFilter">
+          <option value="">전체 우선순위</option>
+          <option value="1">★ 핵심만 (온실가스·EPD·LCA·CCUS·국제감축)</option>
+          <option value="2">높음까지 (+ 탄소중립·CBAM·인증·공시)</option>
+          <option value="3">중간까지 (+ ESG·에너지)</option>
+          <option value="4">낮음까지 (+ 순환경제·건설자재)</option>
+        </select>
         <select id="kwFilter"><option value="">전체 키워드</option></select>
         <label class="chk"><input type="checkbox" id="matchedOnly" checked> 환경 키워드만</label>
         <label class="chk"><input type="checkbox" id="openOnly"> 접수중만</label>
@@ -93,9 +100,11 @@ function render() {
   const kw = document.getElementById("kwFilter").value;
   const openOnly = document.getElementById("openOnly").checked;
   const matchedOnly = document.getElementById("matchedOnly").checked;
+  const pr = document.getElementById("prFilter").value;
 
   const list = DATA.announcements.filter(a => {
     if (matchedOnly && !(a.matched_keywords || []).length) return false;
+    if (pr && (a.priority ?? 99) > +pr) return false;
     if (src && a.source !== src) return false;
     if (kw && !(a.matched_keywords || []).includes(kw)) return false;
     const hay = (a.title + " " + (a.organization || "") + " " +
@@ -107,6 +116,9 @@ function render() {
     }
     return true;
   });
+  // 핵심 업무(우선순위) 순 → 같은 순위면 최신 게시 순
+  list.sort((x, y) => ((x.priority ?? 9) - (y.priority ?? 9)) ||
+    (y.published || "").localeCompare(x.published || ""));
 
   const matchedTotal = DATA.announcements
     .filter(a => (a.matched_keywords || []).length).length;
@@ -119,7 +131,11 @@ function render() {
     el.innerHTML = `<div class="empty">조건에 맞는 공고가 없습니다.</div>`;
     return;
   }
-  el.innerHTML = list.map(a => {
+  const CAP = 500;
+  const capped = list.slice(0, CAP);
+  const capNote = list.length > CAP
+    ? `<div class="empty">상위 ${CAP}건만 표시 중 — 검색이나 필터로 좁혀보세요.</div>` : "";
+  el.innerHTML = capped.map(a => {
     const d = dday(a);
     let dBadge = "";
     if (d !== null && d >= 0) {
@@ -128,6 +144,9 @@ function render() {
     } else if (d !== null) {
       dBadge = `<span class="badge done">마감</span>`;
     }
+    const PR_LABEL = { 1: "★ 핵심", 2: "높음", 3: "중간", 4: "낮음", 5: "참고" };
+    const prBadge = a.priority
+      ? `<span class="badge pr${a.priority}">${PR_LABEL[a.priority]}</span>` : "";
     const srcCls = a.source === "나라장터" ? "src-g2b" : "src-biz";
     const mk = a.matched_keywords || [];
     const tags = mk.slice(0, 6)
@@ -139,6 +158,7 @@ function render() {
     <article class="card ${d !== null && d < 0 ? "closed" : ""}">
       <div class="card-main">
         <div class="top-row">
+          ${prBadge}
           <span class="badge ${srcCls}">${esc(a.source)}</span>
           ${tags}
         </div>
@@ -149,7 +169,7 @@ function render() {
       </div>
       <div class="card-side">${dBadge}</div>
     </article>`;
-  }).join("");
+  }).join("") + capNote;
 }
 
 fetch("data/announcements.json?t=" + Date.now())
@@ -173,7 +193,7 @@ fetch("data/announcements.json?t=" + Date.now())
       o.value = k; o.textContent = `${k} (${n})`;
       kwSel.appendChild(o);
     });
-    ["q", "srcFilter", "kwFilter", "openOnly", "matchedOnly"].forEach(id =>
+    ["q", "srcFilter", "kwFilter", "prFilter", "openOnly", "matchedOnly"].forEach(id =>
       document.getElementById(id).addEventListener("input", render));
     render();
   })

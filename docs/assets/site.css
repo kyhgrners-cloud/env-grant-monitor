@@ -145,6 +145,11 @@ input:focus, select:focus, textarea:focus {
 }
 .badge.src-biz { background: var(--accent-soft); color: var(--accent); }
 .badge.src-g2b { background: var(--blue-soft); color: var(--blue); }
+.badge.pr1 { background: #fdf0d5; color: #9a6b00; border: 1px solid #e8c56a; }
+.badge.pr2 { background: var(--accent-soft); color: var(--accent); }
+.badge.pr3 { background: var(--blue-soft); color: var(--blue); }
+.badge.pr4 { background: #eef1ef; color: var(--muted); }
+.badge.pr5 { background: #f3f4f3; color: var(--closed); }
 .badge.type { background: var(--blue-soft); color: var(--blue); }
 .badge.dday { background: var(--warn-soft); color: var(--warn); }
 .badge.dday.urgent { background: var(--danger-soft); color: var(--danger); }
