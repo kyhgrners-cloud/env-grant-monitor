@@ -1,0 +1,83 @@
+{
+ "meta": {
+  "generated_at": "2026-12-18 20:07",
+  "keywords": [
+   "환경성적표지",
+   "환경성적",
+   "EPD",
+   "저탄소",
+   "탄소중립",
+   "탄소발자국",
+   "녹색인증",
+   "환경표지",
+   "환경라벨",
+   "ESG"
+  ],
+  "total": 4,
+  "new_today": 0,
+  "errors": [],
+  "sample": false
+ },
+ "announcements": [
+  {
+   "id": "bizinfo:PBLN_000000000127812",
+   "source": "기업마당",
+   "title": "미래자동차 부품 전문기업 지정 신청 공고",
+   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000127812",
+   "organization": "산업통상부",
+   "field": "경영",
+   "period": "2026-11-19 ~ 2026-12-21",
+   "end_date": "2026-12-21",
+   "published": "2026-11-10",
+   "matched_keywords": [
+    "ESG"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "bizinfo:PBLN_000000000127696",
+   "source": "기업마당",
+   "title": "2026년 중소ㆍ중견기업 재생에너지 사용 컨설팅 참여기업 상시 모집 공고",
+   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000127696",
+   "organization": "기후에너지환경부",
+   "field": "경영",
+   "period": "상시 접수",
+   "end_date": "",
+   "published": "2026-11-05",
+   "matched_keywords": [
+    "탄소중립"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "bizinfo:PBLN_000000000126822",
+   "source": "기업마당",
+   "title": "[부산] 2026년 수출입 애로 중소기업 바우처 지원사업 신청기업 모집 공고",
+   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000126822",
+   "organization": "부산광역시",
+   "field": "수출",
+   "period": "예산 소진시까지",
+   "end_date": "",
+   "published": "2026-09-29",
+   "matched_keywords": [
+    "탄소중립"
+   ],
+   "collected_at": "2026-12-18"
+  },
+  {
+   "id": "bizinfo:PBLN_000000000125144",
+   "source": "기업마당",
+   "title": "[경기] 2026년 에너지기술공유대학(ETU) 산업체 연계 인턴십 참여기업 모집 공고",
+   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000125144",
+   "organization": "경기도",
+   "field": "인력",
+   "period": "예산 소진시까지",
+   "end_date": "",
+   "published": "2026-08-06",
+   "matched_keywords": [
+    "탄소중립"
+   ],
+   "collected_at": "2026-12-18"
+  }
+ ]
+}
