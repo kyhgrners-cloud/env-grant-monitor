@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지도 관리 — 환경 지원사업 공고 모니터</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site">
+  <h1><a href="index.html">🌿 환경 지원사업 공고 모니터</a></h1>
+  <nav class="tabs">
+    <a href="index.html">공고 목록</a>
+    <a href="map.html">지도 조회</a>
+    <a href="manage.html">리스트 관리</a>
+    <a href="map-manage.html" class="on">지도 관리</a>
+  </nav>
+</header>
+
+<div class="map-layout">
+  <aside class="side">
+    <div class="panel" style="margin:0; padding:12px">
+      <h2 style="font-size:.95rem; margin-bottom:8px" id="formTitle">새 대상 추가</h2>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr">
+        <input type="hidden" id="f-id">
+        <label>유형
+          <select id="f-type"><option>기업</option><option>기관</option><option>지역</option></select>
+        </label>
+        <label>상태
+          <select id="f-status"><option>후보</option><option>진행중</option><option>완료</option></select>
+        </label>
+        <label style="grid-column:1/-1">이름 *
+          <input type="text" id="f-name" placeholder="예: ○○산업(주)">
+        </label>
+        <label style="grid-column:1/-1">메모
+          <input type="text" id="f-memo" placeholder="예: EPD 컨설팅 진행">
+        </label>
+      </div>
+      <div class="toolbar" style="margin-top:9px">
+        <button class="primary" id="placeBtn">지도 클릭으로 위치 지정</button>
+        <button id="saveBtn">위치 없이 저장</button>
+        <button id="cancelBtn" hidden>취소</button>
+      </div>
+      <p class="muted" id="hint" style="font-size:.78rem; margin-top:7px">
+        위치 지정을 누른 뒤 지도를 클릭하면 그 자리에 저장됩니다.
+        핀은 끌어서 옮길 수 있습니다.</p>
+    </div>
+    <div class="toolbar">
+      <button id="jsonBtn">JSON 내보내기</button>
+      <button id="fitBtn">전체 보기</button>
+    </div>
+    <div id="storageNote" class="note" hidden>이 브라우저의 수정본입니다. 공개 반영은 JSON 내보내기 → 커밋.</div>
+    <div id="list" style="display:flex; flex-direction:column; gap:8px"></div>
+  </aside>
+  <div class="map-wrap"><div id="map"></div></div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="assets/map-common.js"></script>
+<script src="assets/clients.js"></script>
+<script>
+let LIST = [];
+let SOURCE = "site";
+let map = null;
+let markers = {};
+let picking = false;
+let selectedId = null;
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s == null ? "" : String(s);
+  return d.innerHTML;
+}
+
+function setPicking(on) {
+  picking = on;
+  document.getElementById("placeBtn").textContent =
+    on ? "지도를 클릭하세요… (취소하려면 다시 클릭)" : "지도 클릭으로 위치 지정";
+  if (map) map.getCanvas().style.cursor = on ? "crosshair" : "";
+}
+
+function readForm() {
+  return {
+    id: document.getElementById("f-id").value || newClientId(),
+    type: document.getElementById("f-type").value,
+    name: document.getElementById("f-name").value.trim(),
+    status: document.getElementById("f-status").value,
+    memo: document.getElementById("f-memo").value.trim(),
+  };
+}
+
+function clearForm() {
+  document.getElementById("f-id").value = "";
+  document.getElementById("f-name").value = "";
+  document.getElementById("f-memo").value = "";
+  document.getElementById("formTitle").textContent = "새 대상 추가";
+  document.getElementById("cancelBtn").hidden = true;
+  selectedId = null;
+  setPicking(false);
+  renderList();
+}
+
+function saveClient(extra) {
+  const base = readForm();
+  if (!base.name) { alert("이름을 입력하세요."); return null; }
+  const prev = LIST.find(x => x.id === base.id) || {};
+  const c = { ...prev, ...base, ...extra };
+  LIST = upsertClient(LIST, c);
+  SOURCE = "local";
+  document.getElementById("storageNote").hidden = false;
+  return c;
+}
+
+function renderList() {
+  document.getElementById("list").innerHTML = LIST.map(c => `
+    <div class="item ${c.id === selectedId ? "sel" : ""}" style="cursor:pointer"
+         onclick="selectClient('${c.id}')">
+      <h3>${esc(c.name)}</h3>
+      <div><span class="badge type">${esc(c.type)}</span>
+        <span class="badge st-${esc(c.status)}">${esc(c.status)}</span>
+        <span class="muted" style="font-size:.76rem">${c.lat ? "" : "위치 미지정"}</span></div>
+      ${c.memo ? `<div class="muted" style="font-size:.8rem">${esc(c.memo)}</div>` : ""}
+      <div class="toolbar" style="margin-top:6px">
+        <button onclick="event.stopPropagation(); editClient('${c.id}')">수정</button>
+        <button onclick="event.stopPropagation(); movePick('${c.id}')">위치 재지정</button>
+        <button class="danger" onclick="event.stopPropagation(); delClient('${c.id}')">삭제</button>
+      </div>
+    </div>`).join("") ||
+    `<div class="muted" style="font-size:.84rem">아직 관리 대상이 없습니다.
+      위 양식에 이름을 쓰고 "지도 클릭으로 위치 지정"을 눌러보세요.</div>`;
+}
+
+function renderMarkers() {
+  Object.values(markers).forEach(m => m.remove());
+  markers = {};
+  for (const c of LIST) {
+    if (!c.lat || !c.lng) continue;
+    const el = pinElement(c, 28);
+    el.addEventListener("click", (e) => { e.stopPropagation(); selectClient(c.id); });
+    const mk = new maplibregl.Marker({ element: el, anchor: "center", draggable: true })
+      .setLngLat([c.lng, c.lat]).addTo(map);
+    mk.on("dragend", () => {
+      const p = mk.getLngLat();
+      const cur = LIST.find(x => x.id === c.id);
+      if (!cur) return;
+      cur.lat = +p.lat.toFixed(5); cur.lng = +p.lng.toFixed(5);
+      LIST = upsertClient(LIST, cur);
+      SOURCE = "local";
+      document.getElementById("storageNote").hidden = false;
+    });
+    markers[c.id] = mk;
+  }
+}
+
+function selectClient(id) {
+  selectedId = id;
+  renderList();
+  const c = LIST.find(x => x.id === id);
+  if (c?.lat) map.easeTo({ center: [c.lng, c.lat], zoom: Math.max(map.getZoom(), 10), duration: 600 });
+}
+
+function editClient(id) {
+  const c = LIST.find(x => x.id === id);
+  if (!c) return;
+  selectedId = id;
+  document.getElementById("f-id").value = c.id;
+  document.getElementById("f-type").value = c.type;
+  document.getElementById("f-status").value = c.status;
+  document.getElementById("f-name").value = c.name;
+  document.getElementById("f-memo").value = c.memo || "";
+  document.getElementById("formTitle").textContent = `수정: ${c.name}`;
+  document.getElementById("cancelBtn").hidden = false;
+  renderList();
+}
+
+function movePick(id) {
+  editClient(id);
+  setPicking(true);
+}
+
+function delClient(id) {
+  const c = LIST.find(x => x.id === id);
+  if (!confirm(`'${c?.name}'을(를) 삭제할까요?`)) return;
+  LIST = removeClient(LIST, id);
+  SOURCE = "local";
+  document.getElementById("storageNote").hidden = false;
+  if (selectedId === id) clearForm();
+  renderList(); renderMarkers();
+}
+
+document.getElementById("placeBtn").addEventListener("click", () => setPicking(!picking));
+document.getElementById("saveBtn").addEventListener("click", () => {
+  if (saveClient({})) { clearForm(); renderList(); renderMarkers(); }
+});
+document.getElementById("cancelBtn").addEventListener("click", clearForm);
+document.getElementById("jsonBtn").addEventListener("click", () => exportClientsJson(LIST));
+document.getElementById("fitBtn").addEventListener("click", () => {
+  const pts = LIST.filter(c => c.lat);
+  if (!pts.length) return;
+  const b = new maplibregl.LngLatBounds();
+  pts.forEach(c => b.extend([c.lng, c.lat]));
+  map.fitBounds(b, { padding: 70, maxZoom: 11, duration: 700 });
+});
+
+(async () => {
+  const r = await loadClients();
+  LIST = r.clients; SOURCE = r.source;
+  document.getElementById("storageNote").hidden = SOURCE !== "local";
+  renderList();
+  map = await createKoreaMap("map", () => {
+    renderMarkers();
+    map.on("click", (e) => {
+      if (!picking) return;
+      const c = saveClient({ lat: +e.lngLat.lat.toFixed(5), lng: +e.lngLat.lng.toFixed(5) });
+      if (c) { setPicking(false); clearForm(); renderList(); renderMarkers(); selectClient(c.id); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>리스트 관리 — 환경 지원사업 공고 모니터</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site">
+  <h1><a href="index.html">🌿 환경 지원사업 공고 모니터</a></h1>
+  <nav class="tabs">
+    <a href="index.html">공고 목록</a>
+    <a href="map.html">지도 조회</a>
+    <a href="manage.html" class="on">리스트 관리</a>
+    <a href="map-manage.html">지도 관리</a>
+  </nav>
+</header>
+
+<div class="wrap-page">
+  <div class="panel">
+    <h2 style="font-size:1rem; margin-bottom:8px" id="formTitle">새 관리 대상 추가</h2>
+    <form id="form" class="form-grid" onsubmit="return false">
+      <input type="hidden" id="f-id">
+      <label>유형
+        <select id="f-type"><option>기업</option><option>기관</option><option>지역</option></select>
+      </label>
+      <label>이름 *
+        <input type="text" id="f-name" placeholder="예: ○○산업(주), 충남테크노파크">
+      </label>
+      <label>지역(시도)
+        <select id="f-region"><option value="">선택</option></select>
+      </label>
+      <label>주소
+        <input type="text" id="f-address" placeholder="예: 충남 천안시 ...">
+      </label>
+      <label>상태
+        <select id="f-status"><option>후보</option><option>진행중</option><option>완료</option></select>
+      </label>
+      <label>메모
+        <input type="text" id="f-memo" placeholder="예: EPD 컨설팅 2건 진행">
+      </label>
+      <label>위도
+        <input type="text" id="f-lat" placeholder="지도 관리에서 클릭 지정 가능">
+      </label>
+      <label>경도
+        <input type="text" id="f-lng" placeholder="">
+      </label>
+    </form>
+    <div class="toolbar" style="margin-top:10px">
+      <button class="primary" id="saveBtn">저장</button>
+      <button id="cancelBtn" hidden>수정 취소</button>
+      <span class="muted" id="formMsg" style="font-size:.8rem"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar" style="margin-bottom:10px">
+      <input type="search" id="q" placeholder="검색 (이름, 지역, 메모…)" style="flex:1; min-width:180px">
+      <select id="stFilter">
+        <option value="">전체 상태</option><option>후보</option><option>진행중</option><option>완료</option>
+      </select>
+      <button id="csvBtn">CSV 내보내기</button>
+      <button id="jsonBtn">JSON 내보내기</button>
+      <button id="importBtn">JSON 가져오기</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+      <button id="resetBtn" class="danger">사이트 데이터로 초기화</button>
+    </div>
+    <div id="storageNote" class="note" hidden></div>
+    <table class="clients">
+      <thead><tr>
+        <th>유형</th><th>이름</th><th>지역</th><th>주소</th><th>상태</th><th>메모</th><th>좌표</th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="muted" id="count" style="margin-top:8px; font-size:.82rem"></p>
+  </div>
+
+  <div class="panel muted" style="font-size:.82rem">
+    수정 내용은 <b>이 브라우저</b>에 저장됩니다. 공개 사이트(다른 사람·다른 기기)에도 반영하려면
+    <b>JSON 내보내기</b>로 받은 <code>clients.json</code> 파일을 저장소의
+    <code>docs/data/clients.json</code>으로 교체(커밋)하세요 — Claude에게 파일을 주고 "반영해줘"라고 해도 됩니다.
+  </div>
+</div>
+
+<script src="assets/clients.js"></script>
+<script>
+const SIDO = ["서울","부산","대구","인천","광주","대전","울산","세종","경기",
+              "강원","충북","충남","전북","전남","경북","경남","제주"];
+let LIST = [];
+let SOURCE = "site";
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s == null ? "" : String(s);
+  return d.innerHTML;
+}
+
+function fillRegions() {
+  const sel = document.getElementById("f-region");
+  SIDO.forEach(r => { const o = document.createElement("option"); o.textContent = r; sel.appendChild(o); });
+}
+
+function render() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const st = document.getElementById("stFilter").value;
+  const list = LIST.filter(c => {
+    if (st && c.status !== st) return false;
+    const hay = `${c.name} ${c.region} ${c.address} ${c.memo} ${c.type}`.toLowerCase();
+    return !q || hay.includes(q);
+  });
+  document.getElementById("rows").innerHTML = list.map(c => `<tr>
+    <td><span class="badge type">${esc(c.type)}</span></td>
+    <td><b>${esc(c.name)}</b></td>
+    <td>${esc(c.region || "")}</td>
+    <td>${esc(c.address || "")}</td>
+    <td><span class="badge st-${esc(c.status)}">${esc(c.status)}</span></td>
+    <td>${esc(c.memo || "")}</td>
+    <td class="muted" style="font-size:.76rem">${c.lat ? (+c.lat).toFixed(4) + ", " + (+c.lng).toFixed(4) : "미지정"}</td>
+    <td style="white-space:nowrap">
+      <button onclick="editRow('${c.id}')">수정</button>
+      <button class="danger" onclick="delRow('${c.id}')">삭제</button>
+    </td></tr>`).join("") ||
+    `<tr><td colspan="8" class="muted" style="text-align:center; padding:28px">
+       아직 관리 대상이 없습니다. 위에서 추가하거나 지도 관리에서 지도를 클릭해 추가하세요.</td></tr>`;
+  document.getElementById("count").textContent =
+    `${list.length}건 표시 / 전체 ${LIST.length}건`;
+  const note = document.getElementById("storageNote");
+  note.hidden = SOURCE !== "local";
+  note.textContent = "이 브라우저에 저장된 수정본을 보는 중입니다. 공개 사이트에 반영하려면 JSON 내보내기 후 커밋하세요.";
+}
+
+function readForm() {
+  return {
+    id: document.getElementById("f-id").value || newClientId(),
+    type: document.getElementById("f-type").value,
+    name: document.getElementById("f-name").value.trim(),
+    region: document.getElementById("f-region").value,
+    address: document.getElementById("f-address").value.trim(),
+    status: document.getElementById("f-status").value,
+    memo: document.getElementById("f-memo").value.trim(),
+    lat: parseFloat(document.getElementById("f-lat").value) || null,
+    lng: parseFloat(document.getElementById("f-lng").value) || null,
+  };
+}
+
+function clearForm() {
+  document.getElementById("f-id").value = "";
+  ["f-name", "f-address", "f-memo", "f-lat", "f-lng"].forEach(id =>
+    document.getElementById(id).value = "");
+  document.getElementById("formTitle").textContent = "새 관리 대상 추가";
+  document.getElementById("cancelBtn").hidden = true;
+}
+
+function editRow(id) {
+  const c = LIST.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById("f-id").value = c.id;
+  document.getElementById("f-type").value = c.type;
+  document.getElementById("f-name").value = c.name;
+  document.getElementById("f-region").value = c.region || "";
+  document.getElementById("f-address").value = c.address || "";
+  document.getElementById("f-status").value = c.status;
+  document.getElementById("f-memo").value = c.memo || "";
+  document.getElementById("f-lat").value = c.lat ?? "";
+  document.getElementById("f-lng").value = c.lng ?? "";
+  document.getElementById("formTitle").textContent = `수정: ${c.name}`;
+  document.getElementById("cancelBtn").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function delRow(id) {
+  const c = LIST.find(x => x.id === id);
+  if (!confirm(`'${c?.name}'을(를) 삭제할까요?`)) return;
+  LIST = removeClient(LIST, id);
+  SOURCE = "local";
+  render();
+}
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const c = readForm();
+  if (!c.name) { document.getElementById("formMsg").textContent = "이름을 입력하세요."; return; }
+  LIST = upsertClient(LIST, c);
+  SOURCE = "local";
+  document.getElementById("formMsg").textContent = "저장했습니다.";
+  setTimeout(() => document.getElementById("formMsg").textContent = "", 2000);
+  clearForm();
+  render();
+});
+document.getElementById("cancelBtn").addEventListener("click", clearForm);
+document.getElementById("csvBtn").addEventListener("click", () => exportClientsCsv(LIST));
+document.getElementById("jsonBtn").addEventListener("click", () => exportClientsJson(LIST));
+document.getElementById("importBtn").addEventListener("click", () =>
+  document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  importClientsJson(f, (err, list) => {
+    if (err) { alert("가져오기 실패: " + err.message); return; }
+    LIST = list; SOURCE = "local"; render();
+  });
+  e.target.value = "";
+});
+document.getElementById("resetBtn").addEventListener("click", async () => {
+  if (!confirm("이 브라우저의 수정본을 지우고 사이트에 공개된 데이터로 되돌릴까요?")) return;
+  resetClientsToSite();
+  const r = await loadClients();
+  LIST = r.clients; SOURCE = r.source;
+  render();
+});
+["q", "stFilter"].forEach(id =>
+  document.getElementById(id).addEventListener("input", render));
+
+(async () => {
+  fillRegions();
+  const r = await loadClients();
+  LIST = r.clients; SOURCE = r.source;
+  render();
+})();
+</script>
+</body>
+</html>

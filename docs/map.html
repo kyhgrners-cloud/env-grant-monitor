@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지도 조회 — 환경 지원사업 공고 모니터</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site">
+  <h1><a href="index.html">🌿 환경 지원사업 공고 모니터</a></h1>
+  <nav class="tabs">
+    <a href="index.html">공고 목록</a>
+    <a href="map.html" class="on">지도 조회</a>
+    <a href="manage.html">리스트 관리</a>
+    <a href="map-manage.html">지도 관리</a>
+  </nav>
+</header>
+
+<div class="map-layout">
+  <aside class="side">
+    <div class="toolbar">
+      <label style="font-size:.84rem"><input type="checkbox" id="matchedOnly" checked> 환경 키워드만</label>
+      <label style="font-size:.84rem"><input type="checkbox" id="showClients" checked> 관리 대상 표시</label>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="panelTitle" style="font-weight:600; font-size:.92rem"></div>
+    <div id="panelBody" style="display:flex; flex-direction:column; gap:8px"></div>
+  </aside>
+  <div class="map-wrap"><div id="map"></div></div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="assets/map-common.js"></script>
+<script src="assets/clients.js"></script>
+<script>
+let DATA = { announcements: [] };
+let CLIENTS = [];
+let map = null;
+let regionMarkers = [];
+let clientMarkers = [];
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s == null ? "" : String(s);
+  return d.innerHTML;
+}
+
+function activeAnnouncements() {
+  const matchedOnly = document.getElementById("matchedOnly").checked;
+  return DATA.announcements.filter(a =>
+    !matchedOnly || (a.matched_keywords || []).length);
+}
+
+function byRegion(list) {
+  const m = {};
+  for (const a of list) {
+    const r = regionOfAnnouncement(a) || "전국";
+    (m[r] ??= []).push(a);
+  }
+  return m;
+}
+
+function renderRegionMarkers() {
+  regionMarkers.forEach(mk => mk.remove());
+  regionMarkers = [];
+  const groups = byRegion(activeAnnouncements());
+  for (const [region, list] of Object.entries(groups)) {
+    if (!REGIONS[region]) continue; // 전국/미상은 패널에서
+    const el = document.createElement("button");
+    el.className = "region-count";
+    const size = Math.min(58, 30 + Math.sqrt(list.length) * 5);
+    el.style.width = el.style.height = size + "px";
+    el.style.fontSize = (list.length > 99 ? 13 : 15) + "px";
+    el.textContent = list.length;
+    el.title = `${region} 공고 ${list.length}건`;
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showRegionPanel(region, list);
+      map.easeTo({ center: REGIONS[region], zoom: 8, duration: 700 });
+    });
+    regionMarkers.push(new maplibregl.Marker({ element: el })
+      .setLngLat(REGIONS[region]).addTo(map));
+  }
+  renderOverviewPanel(groups);
+}
+
+function renderClientMarkers() {
+  clientMarkers.forEach(mk => mk.remove());
+  clientMarkers = [];
+  if (!document.getElementById("showClients").checked) return;
+  for (const c of CLIENTS) {
+    if (!c.lat || !c.lng) continue;
+    const el = pinElement(c);
+    el.addEventListener("click", (e) => e.stopPropagation());
+    const popup = new maplibregl.Popup({ offset: 14, maxWidth: "300px" }).setHTML(
+      `<b>${esc(c.name)}</b>
+       <div style="margin:4px 0"><span class="badge type">${esc(c.type)}</span>
+       <span class="badge st-${esc(c.status)}">${esc(c.status)}</span></div>
+       <div class="muted">${esc(c.region || "")} ${esc(c.address || "")}</div>
+       ${c.memo ? `<div style="margin-top:4px">${esc(c.memo)}</div>` : ""}
+       ${REGIONS[c.region] ? `<div style="margin-top:6px"><a href="#" onclick="showRegionFor('${esc(c.region)}');return false">이 지역 공고 보기</a></div>` : ""}`);
+    clientMarkers.push(new maplibregl.Marker({ element: el, anchor: "center" })
+      .setLngLat([c.lng, c.lat]).setPopup(popup).addTo(map));
+  }
+}
+
+function showRegionFor(region) {
+  const groups = byRegion(activeAnnouncements());
+  showRegionPanel(region, groups[region] || []);
+}
+
+function card(a) {
+  const d = a.end_date ? Math.ceil((new Date(a.end_date + "T23:59") - new Date()) / 86400000) : null;
+  const dday = d === null ? "" : d >= 0
+    ? ` <span class="badge st-후보">D-${d === 0 ? "DAY" : d}</span>`
+    : ` <span class="badge st-완료">마감</span>`;
+  return `<div class="item">
+    <h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${dday}</h3>
+    <div class="muted">${esc(a.source)} · ${esc(a.organization || "")}
+      ${a.period ? " · " + esc(a.period) : (a.end_date ? " · 마감 " + esc(a.end_date) : "")}</div>
+  </div>`;
+}
+
+function showRegionPanel(region, list) {
+  document.getElementById("panelTitle").textContent =
+    `${region} 공고 ${list.length}건`;
+  document.getElementById("panelBody").innerHTML =
+    list.map(card).join("") || `<div class="muted">해당 공고가 없습니다.</div>`;
+}
+
+function renderOverviewPanel(groups) {
+  const total = activeAnnouncements().length;
+  const nationwide = groups["전국"] || [];
+  document.getElementById("panelTitle").textContent =
+    `전체 ${total}건 · 지도의 숫자를 누르면 지역별 공고가 보입니다`;
+  const rows = Object.entries(groups)
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([r, l]) =>
+      `<div class="item" style="cursor:pointer" onclick="showRegionFor('${esc(r)}')">
+         <b>${esc(r)}</b> <span class="muted">${l.length}건</span></div>`).join("");
+  document.getElementById("panelBody").innerHTML =
+    rows + (nationwide.length
+      ? `<div class="muted" style="font-size:.8rem">※ "전국"은 제목·기관에서 지역을 알 수 없는 공고입니다.</div>` : "");
+}
+
+function renderLegend() {
+  const l = document.getElementById("legend");
+  l.innerHTML =
+    `<span><span class="region-count" style="width:20px;height:20px;display:inline-flex;font-size:10px;border-width:2px">N</span> 지역 공고 수</span>` +
+    Object.entries(STATUS_COLORS).map(([s, c]) =>
+      `<span>${pinSvg("기업", c, 16)} ${s}</span>`).join("") +
+    `<span>${pinSvg("기업", "#07435B", 16)} 기업 ${pinSvg("기관", "#07435B", 16)} 기관 ${pinSvg("지역", "#07435B", 16)} 지역</span>`;
+}
+
+(async () => {
+  const [ann, cl] = await Promise.all([
+    fetch("data/announcements.json?t=" + Date.now()).then(r => r.json()),
+    loadClients(),
+  ]);
+  DATA = ann;
+  CLIENTS = cl.clients;
+  renderLegend();
+  map = await createKoreaMap("map", () => {
+    renderRegionMarkers();
+    renderClientMarkers();
+  });
+  document.getElementById("matchedOnly").addEventListener("input", renderRegionMarkers);
+  document.getElementById("showClients").addEventListener("input", renderClientMarkers);
+})();
+</script>
+</body>
+</html>
