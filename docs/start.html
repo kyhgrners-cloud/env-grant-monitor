@@ -23,15 +23,21 @@ body{margin:0;overflow-x:hidden;color:#fff;font-weight:700;
 .cam{position:absolute;inset:0;transform-origin:30% 62%;animation:drift 46s ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.06) translate3d(-1%,-.6%,0)}}
 .bg{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity 2.2s cubic-bezier(.45,.05,.2,1)}
-.bg.d{background-image:url("assets/start-moss-dark-1440.webp");opacity:1}
-.bg.b{background-image:url("assets/start-moss-bright-1440.webp");opacity:0}
+.bg.d{background-image:url("assets/start-forest-dark-1440.webp");opacity:1}
+.bg.b{background-image:url("assets/start-forest-bright-1440.webp");opacity:0;
+ transition:opacity 1.6s cubic-bezier(.45,.05,.2,1) .2s}
 @media (min-width:1281px){
- .bg.d{background-image:url("assets/start-moss-dark-2560.webp")}
- .bg.b{background-image:url("assets/start-moss-bright-2560.webp")}
+ .bg.d{background-image:url("assets/start-forest-dark-2560.webp")}
+ .bg.b{background-image:url("assets/start-forest-bright-2560.webp")}
 }
-body.on .bg.b{opacity:1;transition-duration:1.2s}
+body.on .bg.b{opacity:1}
 .veil{position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse 62% 56% at 50% 48%,rgba(4,7,10,.45),rgba(4,7,10,.12) 62%,rgba(2,4,6,.62) 100%)}
+.burst{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
+ background:radial-gradient(circle at 50% 47%,rgba(255,247,222,.9) 0%,rgba(255,241,205,.5) 20%,rgba(255,236,190,.18) 45%,rgba(255,236,190,0) 72%);
+ transform:scale(.2);transform-origin:50% 47%}
+body.on .burst{animation:burst 2s cubic-bezier(.3,.05,.2,1) forwards}
+@keyframes burst{0%{opacity:0;transform:scale(.2)}18%{opacity:.95}60%{opacity:.5;transform:scale(1.8)}100%{opacity:0;transform:scale(3)}}
 main{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
  padding:56px 16px 70px;text-align:center}
 .hero{display:flex;flex-direction:column;align-items:center}
@@ -88,11 +94,12 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 40p
 .leaving .logo{filter:drop-shadow(0 0 26px rgba(255,240,214,.8)) drop-shadow(0 4px 18px rgba(40,30,16,.35))}
 @media (max-height:620px){main{justify-content:flex-start}.start{margin-top:30px}form{margin-top:24px}}
 @media (prefers-reduced-motion:reduce){.cam{animation:none}.bg{transition-duration:.4s}
+ .bg.b{transition-duration:.5s}.burst{display:none}
  .a1,.a2,.a3{animation-duration:.01s;animation-delay:0s}.fade{transition-duration:.4s}form.show{animation-duration:.01s}}
 </style>
 </head>
 <body>
-<div class="scene" aria-hidden="true"><div class="cam"><div class="bg d"></div><div class="bg b"></div></div><div class="veil"></div></div>
+<div class="scene" aria-hidden="true"><div class="cam"><div class="bg d"></div><div class="bg b"></div></div><div class="veil"></div><div class="burst"></div></div>
 <main>
   <div class="hero">
     <img class="logo a1" src="assets/logo-sp.svg" alt="그리너스">
@@ -124,7 +131,7 @@ if (ME) { $("#who").style.display = "block"; $("#whoName").textContent = ME.name
 
 function enter() {
   document.body.classList.add("on", "leaving");
-  setTimeout(function () { location.replace("home.html"); }, 1600);
+  setTimeout(function () { location.replace("home.html"); }, 2000);
 }
 
 $("#start").onclick = function () {
