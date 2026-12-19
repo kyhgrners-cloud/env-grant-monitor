@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap");
 /* ============================================================
    공통 테마 — 컨셉 A "Green Console"
    딥그린 사이드바 + 밝은 대시보드. 모든 페이지가 이 파일을 공유한다.
@@ -44,12 +45,11 @@ a { color: var(--accent); }
 .sb-logo { font-size: 1.05rem; font-weight: 700; padding: 0 8px; }
 .sb-logo a { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
 .sb-mark { width: 30px; height: 30px; border-radius: 8px; display: block; background: #fff; }
-.sb-brand { line-height: 1.28; letter-spacing: .01em; }
+.sb-brand { line-height: 1.3; }
 .sb-brand b { color: #ffd277; }
-.sb-brand .l1, .sb-brand .l2, .sb-brand .l3 { display: block; }
-.sb-brand .l1 { font-size: 1.12rem; }
-.sb-brand .l2 { font-size: .94rem; letter-spacing: .05em; color: #e4f0e9; margin-top: 1px; }
-.sb-brand .l3 { font-size: .8rem; font-weight: 600; letter-spacing: .12em; color: #cfe3d8; margin-top: 1px; }
+.sb-brand .l1, .sb-brand .l2 { display: block; }
+.sb-brand .l1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.5rem; font-weight: 600; letter-spacing: .04em; }
+.sb-brand .l2 { font-size: .6rem; font-weight: 600; letter-spacing: .14em; color: #9dbfae; margin-top: 2px; }
 .sb-cap { font-size: .72rem; color: var(--sidebar-dim); padding: 2px 8px 0; }
 .sb-nav { margin-top: 18px; display: flex; flex-direction: column; gap: 4px; }
 .sb-nav a {

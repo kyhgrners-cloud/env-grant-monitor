@@ -14,9 +14,8 @@
   const cur = (location.pathname.split("/").pop() || "index.html");
   el.innerHTML = `
     <div class="sb-logo"><a href="home.html"><span class="sb-brand">
-      <span class="l1"><b>E</b>nvironment</span>
-      <span class="l2"><b>P</b>roject</span>
-      <span class="l3"><b>M</b>anagement</span></span></a></div>
+      <span class="l1">G<b> · </b>PM</span>
+      <span class="l2">GREEN PROJECT MANAGEMENT</span></span></a></div>
     <div class="sb-cap">파인더 · 지도 · 프로젝트</div>
     <nav class="sb-nav">
       ${PAGES.map(([href, ic, label]) =>
