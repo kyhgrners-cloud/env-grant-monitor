@@ -3,34 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>파인더 — GREENers-PM</title>
+<title>파인더 — EPM</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/auth.js"></script>
 <script>gfGuard();</script>
 </head>
-<body class="hub">
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
 
 <div id="sampleBanner" class="sample-banner" hidden>
   ⚠️ 지금 보이는 공고는 <b>샘플 데이터</b>입니다 (2025년 실제 공고 기반).
   API 인증키를 등록하면 실제 공고로 자동 교체됩니다.
 </div>
 
-<nav class="topnav">
-  <a class="brand" href="home.html"><img src="assets/logo.png" alt="">GREENers-PM</a>
-  <div class="links">
-    <a href="home.html">홈</a>
-    <a href="index.html" class="on">파인더</a>
-    <a href="map.html">지도 조회</a>
-    <a href="manage.html">리스트 관리</a>
-    <a href="map-manage.html">지도 관리</a>
-    <span class="nav-user" id="navUser"></span>
-    <a href="#" id="navLogout" title="로그아웃">로그아웃</a>
-  </div>
-</nav>
-
 <header class="hub-hero">
-  <img class="hero-mark" src="assets/logo.png" alt="GREENers Finder">
   <h1>지원사업, 빠르게 찾고 바로 판단하세요</h1>
   <p id="heroSub">환경 분야 공고를 매일 아침 자동 수집합니다</p>
   <div class="searchbar">
@@ -76,13 +65,17 @@
 </main>
 
 <footer class="site-foot">
-  GREENers-PM · 매일 아침 자동 갱신 · 데이터 출처: 기업마당(중소벤처기업부), 나라장터(조달청)
+  Environment Project Management · 매일 아침 자동 갱신 · 데이터 출처: 기업마당(중소벤처기업부), 나라장터(조달청)
 </footer>
+
+</div><!-- /.main -->
+</div><!-- /.app -->
 
 <div class="modal-bk" id="modalBk" hidden>
   <div class="modal" id="detail"></div>
 </div>
 
+<script src="assets/shell.js"></script>
 <script>
 let DATA = null;
 let VIEW = [];
@@ -353,12 +346,6 @@ fetch("data/announcements.json?t=" + Date.now())
        (data/announcements.json 확인)</div>`;
   });
 renderProjects();
-
-(function () {
-  var u = gfUser();
-  if (u) document.getElementById("navUser").textContent = u.name + " (" + u.role + ")";
-  document.getElementById("navLogout").onclick = function (e) { e.preventDefault(); gfLogout(); };
-})();
 </script>
 </body>
 </html>

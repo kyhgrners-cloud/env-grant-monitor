@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1016">
-<title>GREENers-PM</title>
+<title>Environment Project Management</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
 <link rel="preload" as="font" type="font/woff" crossorigin
@@ -44,11 +44,14 @@ main{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:col
 .a1,.a2,.a3{opacity:0;transform:translateY(10px);animation:rise 1.5s var(--ease) forwards}
 .a1{animation-delay:.4s}.a2{animation-delay:.65s}.a3{animation-delay:.9s}
 @keyframes rise{to{opacity:1;transform:none}}
-.logo{width:92px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
-h1{margin:26px 0 0;font-weight:700;font-size:clamp(30px,5vw,56px);letter-spacing:.01em;line-height:1.05;
+h1{margin:0;font-weight:700;font-size:clamp(36px,6vw,66px);letter-spacing:.015em;line-height:1.05;
  background:linear-gradient(115deg,#f2fbf6 8%,#cfeeda 40%,#9fd9ba 78%,#cfeeda 100%);
  -webkit-background-clip:text;background-clip:text;color:transparent;
  filter:drop-shadow(0 4px 22px rgba(0,0,0,.45))}
+h1 b{background:none;-webkit-text-fill-color:#ffd277;color:#ffd277;font-weight:700}
+h1 .l1,h1 .l2,h1 .l3{display:block}
+h1 .l2{margin-top:9px;font-size:.64em;letter-spacing:.14em;text-indent:.07em}
+h1 .l3{margin-top:7px;font-size:.44em;letter-spacing:.32em;text-indent:.16em}
 .act{width:100%;display:flex;flex-direction:column;align-items:center}
 .fade{width:100%;display:flex;flex-direction:column;align-items:center;
  transition:opacity .9s ease,filter .9s ease,transform .9s var(--ease)}
@@ -91,7 +94,7 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 40p
 .foot{position:fixed;z-index:1;bottom:14px;left:0;right:0;text-align:center;
  font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.4)}
 .leaving .fade{opacity:0;filter:blur(6px);transform:translateY(-8px);pointer-events:none}
-.leaving .logo{filter:drop-shadow(0 0 26px rgba(255,240,214,.8)) drop-shadow(0 4px 18px rgba(40,30,16,.35))}
+.leaving h1{filter:drop-shadow(0 0 26px rgba(255,240,214,.55)) drop-shadow(0 4px 18px rgba(40,30,16,.35))}
 @media (max-height:620px){main{justify-content:flex-start}.start{margin-top:30px}form{margin-top:24px}}
 @media (prefers-reduced-motion:reduce){.cam{animation:none}.bg{transition-duration:.4s}
  .bg.b{transition-duration:.5s}.burst{display:none}
@@ -102,8 +105,7 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 40p
 <div class="scene" aria-hidden="true"><div class="cam"><div class="bg d"></div><div class="bg b"></div></div><div class="veil"></div><div class="burst"></div></div>
 <main>
   <div class="hero">
-    <img class="logo a1" src="assets/logo-sp.svg" alt="그리너스">
-    <h1 class="a2">GREENers-PM</h1>
+    <h1 class="a2"><span class="l1"><b>E</b>nvironment</span><span class="l2"><b>P</b>roject</span><span class="l3"><b>M</b>anagement</span></h1>
   </div>
   <div class="act a3"><div class="fade">
     <button class="start" id="start" type="button">시 작</button>

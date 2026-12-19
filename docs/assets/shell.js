@@ -13,8 +13,10 @@
   if (!el) return;
   const cur = (location.pathname.split("/").pop() || "index.html");
   el.innerHTML = `
-    <div class="sb-logo"><a href="home.html">
-      <img class="sb-mark" src="assets/logo.png" alt="">GREENers-PM</a></div>
+    <div class="sb-logo"><a href="home.html"><span class="sb-brand">
+      <span class="l1"><b>E</b>nvironment</span>
+      <span class="l2"><b>P</b>roject</span>
+      <span class="l3"><b>M</b>anagement</span></span></a></div>
     <div class="sb-cap">파인더 · 지도 · 프로젝트</div>
     <nav class="sb-nav">
       ${PAGES.map(([href, ic, label]) =>
