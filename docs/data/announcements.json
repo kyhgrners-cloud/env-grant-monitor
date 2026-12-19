@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-18 23:07",
+  "generated_at": "2026-12-19 10:35",
   "keywords": [
    "환경",
    "친환경",
@@ -374,7 +374,10 @@
   ],
   "total": 1160,
   "new_today": 0,
-  "errors": [],
+  "errors": [
+   "기업마당: <urlopen error timed out>",
+   "나라장터: <urlopen error timed out>"
+  ],
   "sample": false
  },
  "announcements": [
