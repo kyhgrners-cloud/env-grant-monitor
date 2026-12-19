@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1016">
+<title>GREENers-PM</title>
+<link rel="icon" href="assets/logo.png">
+<script src="assets/auth.js"></script>
+<script>gfGuard();</script>
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<style>
+@font-face{font-family:"Gmarket Sans";src:local("GmarketSansBold"),local("Gmarket Sans Bold"),
+ url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");
+ font-weight:100 900;font-style:normal;font-display:swap}
+:root{--ink:#0f3a2d;--mint:#c9f5df;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:#fff;font-weight:700;
+ font-family:"Gmarket Sans","Malgun Gothic","Apple SD Gothic Neo",-apple-system,"Segoe UI",sans-serif;
+ background:#0b1016 radial-gradient(120% 90% at 70% 0%,#1c2631 0%,#111821 45%,#0a0e13 100%) fixed}
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden}
+.bg{position:absolute;inset:0;background:url("assets/start-moss-bright-1440.webp") center/cover no-repeat}
+@media (min-width:1281px){.bg{background-image:url("assets/start-moss-bright-2560.webp")}}
+.veil{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(4,7,10,.5),rgba(4,7,10,.3) 60%,rgba(2,4,6,.72) 100%)}
+.top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:18px 26px}
+.top img{width:30px;height:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
+.top .name{font-size:17px;letter-spacing:.02em}
+.top .who{margin-left:auto;font-size:12px;color:rgba(255,255,255,.75)}
+.top a{color:rgba(255,255,255,.6);font-size:12px;text-decoration:none;margin-left:12px;
+ border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:5px 12px;transition:background .2s,color .2s}
+.top a:hover{background:rgba(255,255,255,.12);color:#fff}
+main{position:relative;z-index:1;min-height:calc(100% - 140px);display:flex;flex-direction:column;
+ align-items:center;justify-content:center;padding:20px 18px 60px}
+h1{margin:0 0 6px;font-size:clamp(22px,3vw,30px);letter-spacing:.01em;
+ background:linear-gradient(115deg,#f2fbf6 8%,#cfeeda 45%,#9fd9ba 85%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 16px rgba(0,0,0,.45))}
+.cap{margin:0 0 38px;font-size:13px;color:rgba(255,255,255,.65);letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:repeat(3,260px);gap:20px;max-width:100%}
+@media (max-width:900px){.grid{grid-template-columns:min(340px,92vw)}}
+.card{display:flex;flex-direction:column;gap:10px;padding:26px 24px 22px;border-radius:20px;
+ background:rgba(14,20,26,.5);border:1px solid rgba(255,255,255,.15);
+ -webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%);
+ box-shadow:0 16px 44px rgba(0,0,0,.35);text-decoration:none;color:#fff;
+ transition:transform .2s var(--ease),border-color .2s,background .2s;
+ opacity:0;transform:translateY(12px);animation:rise .9s var(--ease) forwards}
+.card:nth-child(1){animation-delay:.15s}.card:nth-child(2){animation-delay:.3s}.card:nth-child(3){animation-delay:.45s}
+@keyframes rise{to{opacity:1;transform:none}}
+a.card:hover{transform:translateY(-4px);border-color:rgba(201,245,223,.6);background:rgba(20,30,36,.62)}
+.card .ic{font-size:30px;line-height:1}
+.card h2{margin:2px 0 0;font-size:19px;letter-spacing:.02em}
+.card p{margin:0;font-size:12.5px;font-weight:400;line-height:1.65;color:rgba(255,255,255,.7);
+ font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+.card .go{margin-top:auto;padding-top:14px;font-size:12px;color:var(--mint);letter-spacing:.08em}
+.sub{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.sub a{flex:1;text-align:center;font-size:12px;color:#eafaf1;text-decoration:none;
+ border:1px solid rgba(201,245,223,.4);border-radius:10px;padding:9px 4px;transition:background .2s}
+.sub a:hover{background:rgba(201,245,223,.14)}
+.sub .soon{opacity:.55}
+.foot{position:fixed;z-index:1;bottom:14px;left:0;right:0;text-align:center;
+ font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.4)}
+@media (prefers-reduced-motion:reduce){.card{animation-duration:.01s;animation-delay:0s}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><div class="bg"></div><div class="veil"></div></div>
+
+<header class="top">
+  <img src="assets/logo-sp.svg" alt="그리너스">
+  <span class="name">GREENers-PM</span>
+  <span class="who" id="who"></span>
+  <a href="#" id="logout">로그아웃</a>
+</header>
+
+<main>
+  <h1>무엇을 하시겠어요?</h1>
+  <p class="cap">기능을 선택하세요</p>
+  <div class="grid">
+    <a class="card" href="index.html">
+      <span class="ic">🔍</span>
+      <h2>파인더</h2>
+      <p>지원사업·입찰 공고를 매일 수집하고 AI 요약과 함께 검색·조회합니다.</p>
+      <span class="go">공고 찾으러 가기 →</span>
+    </a>
+    <a class="card" href="map.html">
+      <span class="ic">🗺️</span>
+      <h2>지도</h2>
+      <p>공고와 관리 대상을 지역 기반으로 한눈에 보고 관리합니다.</p>
+      <span class="go">지도에서 보기 →</span>
+    </a>
+    <div class="card">
+      <span class="ic">📋</span>
+      <h2>프로젝트</h2>
+      <p>과제를 총괄 관리합니다. 신청 중인 과제의 진행 상황과, 선정되어 수행 중인 프로젝트를 나눠서 봅니다.</p>
+      <div class="sub">
+        <a href="manage.html?view=apply">신청 관리</a>
+        <a href="manage.html?view=run">진행 관리</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="foot">© GREENers</div>
+<script>
+var u = gfUser();
+if (u) document.getElementById("who").textContent = u.name + " (" + u.role + ") 님";
+document.getElementById("logout").onclick = function (e) { e.preventDefault(); gfLogout(); };
+</script>
+</body>
+</html>

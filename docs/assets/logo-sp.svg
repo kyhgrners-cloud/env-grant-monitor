@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 190" role="img" aria-label="그리너스">
+<g fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M60 6 L75 16 L75 30 L92 30 L92 52 L104 60 L104 92"/>
+ <path d="M60 6 L45 16 L45 40 L28 40 L28 60 L16 68 L16 92"/>
+ <path d="M60 6 L60 92"/><path d="M75 30 L75 92"/><path d="M45 40 L45 92"/>
+ <path d="M16 92 C14 118 34 138 60 138 C86 138 106 118 104 92"/>
+ <path d="M60 136 C44 116 30 104 10 100 C14 122 34 136 60 136 Z" fill="#fff" stroke="none"/>
+ <path d="M60 136 C76 116 90 104 110 100 C106 122 86 136 60 136 Z" fill="#fff" stroke="none"/>
+</g>
+<g fill="#fff"><rect x="32" y="50" width="5" height="5"/><rect x="32" y="60" width="5" height="5"/>
+ <rect x="51" y="30" width="5" height="5"/><rect x="51" y="40" width="5" height="5"/>
+ <rect x="81" y="44" width="5" height="5"/><rect x="81" y="54" width="5" height="5"/>
+ <rect x="64" y="22" width="5" height="5"/><rect x="64" y="66" width="5" height="5"/></g>
+<text x="60" y="180" text-anchor="middle" fill="#fff" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif"
+ font-weight="900" font-size="33" letter-spacing="-1">그리너스</text></svg>

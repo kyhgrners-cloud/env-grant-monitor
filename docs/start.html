@@ -4,71 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1016">
-<title>GREENers-R&D Finder</title>
+<title>GREENers-PM</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
 <link rel="preload" as="font" type="font/woff" crossorigin
       href="https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff">
 <style>
-@font-face{font-family:"GmarketSansBold";src:url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Gmarket Sans";src:local("GmarketSansBold"),local("Gmarket Sans Bold"),
+ url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");
+ font-weight:100 900;font-style:normal;font-display:swap}
+:root{--ink:#0f3a2d;--mint:#c9f5df;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
-  color:#eaf6ef;background:#0b1016;overflow:hidden}
-.scene{position:fixed;inset:0;z-index:0}
-.bg{position:absolute;inset:0;background-position:center;background-size:cover;transition:opacity 2.2s cubic-bezier(.45,.05,.2,1)}
+body{margin:0;overflow-x:hidden;color:#fff;font-weight:700;
+ font-family:"Gmarket Sans","Malgun Gothic","Apple SD Gothic Neo",-apple-system,"Segoe UI",sans-serif;
+ background:#0b1016 radial-gradient(120% 90% at 70% 0%,#1c2631 0%,#111821 45%,#0a0e13 100%) fixed}
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden}
+.cam{position:absolute;inset:0;transform-origin:30% 62%;animation:drift 46s ease-in-out infinite alternate;will-change:transform}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.06) translate3d(-1%,-.6%,0)}}
+.bg{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity 2.2s cubic-bezier(.45,.05,.2,1)}
 .bg.d{background-image:url("assets/start-moss-dark-1440.webp");opacity:1}
 .bg.b{background-image:url("assets/start-moss-bright-1440.webp");opacity:0}
 @media (min-width:1281px){
-  .bg.d{background-image:url("assets/start-moss-dark-2560.webp")}
-  .bg.b{background-image:url("assets/start-moss-bright-2560.webp")}
+ .bg.d{background-image:url("assets/start-moss-dark-2560.webp")}
+ .bg.b{background-image:url("assets/start-moss-bright-2560.webp")}
 }
-body.lit .bg.b{opacity:.55}
-body.on .bg.b{opacity:1}
-.veil{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,transparent 40%,rgba(5,10,8,.55) 100%)}
-main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:24px}
-.hero{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-.hero img{width:72px;height:72px;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
-h1{margin:0;font-family:"GmarketSansBold",sans-serif;font-size:clamp(28px,4.4vw,46px);
-  letter-spacing:.02em;color:#f2fbf6;text-shadow:0 2px 24px rgba(0,0,0,.5)}
-.sub{margin:0;font-size:14px;color:rgba(234,246,239,.75);letter-spacing:.06em}
-.act{width:min(360px,88vw);text-align:center}
-.start{width:100%;padding:15px 0;border:0;border-radius:12px;cursor:pointer;
-  font-family:"GmarketSansBold",sans-serif;font-size:17px;letter-spacing:.14em;
-  color:#06281c;background:#c9f5df;box-shadow:0 8px 30px rgba(12,60,40,.5);transition:transform .15s,box-shadow .15s}
-.start:hover{transform:translateY(-1px);box-shadow:0 12px 36px rgba(12,60,40,.6)}
-form{display:none;flex-direction:column;gap:9px;text-align:left;margin-top:4px}
-form.show{display:flex;animation:up .5s cubic-bezier(.2,.7,.2,1)}
-@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-label{font-size:12px;letter-spacing:.08em;color:rgba(234,246,239,.8)}
-input{width:100%;padding:12px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.22);
-  background:rgba(8,18,14,.66);color:#f2fbf6;font-size:15px;outline:none}
-input:focus{border-color:#8fe3bb;box-shadow:0 0 0 3px rgba(143,227,187,.18)}
+body.on .bg.b{opacity:1;transition-duration:1.2s}
+.veil{position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 62% 56% at 50% 48%,rgba(4,7,10,.45),rgba(4,7,10,.12) 62%,rgba(2,4,6,.62) 100%)}
+main{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:56px 16px 70px;text-align:center}
+.hero{display:flex;flex-direction:column;align-items:center}
+.a1,.a2,.a3{opacity:0;transform:translateY(10px);animation:rise 1.5s var(--ease) forwards}
+.a1{animation-delay:.4s}.a2{animation-delay:.65s}.a3{animation-delay:.9s}
+@keyframes rise{to{opacity:1;transform:none}}
+.logo{width:92px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+h1{margin:26px 0 0;font-weight:700;font-size:clamp(30px,5vw,56px);letter-spacing:.01em;line-height:1.05;
+ background:linear-gradient(115deg,#f2fbf6 8%,#cfeeda 40%,#9fd9ba 78%,#cfeeda 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 4px 22px rgba(0,0,0,.45))}
+.act{width:100%;display:flex;flex-direction:column;align-items:center}
+.fade{width:100%;display:flex;flex-direction:column;align-items:center;
+ transition:opacity .9s ease,filter .9s ease,transform .9s var(--ease)}
+.start{margin-top:46px;width:300px;max-width:100%;height:50px;border-radius:25px;
+ border:1px solid rgba(201,245,223,.45);background:rgba(255,255,255,.08);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ color:#eafaf1;font:inherit;font-size:15px;letter-spacing:.3em;text-indent:.3em;cursor:pointer;
+ transition:background .25s,border-color .25s,letter-spacing .45s var(--ease),box-shadow .25s}
+.start:hover{background:rgba(201,245,223,.14);border-color:rgba(201,245,223,.85);
+ letter-spacing:.42em;text-indent:.42em;box-shadow:0 0 28px rgba(201,245,223,.18)}
+.start:focus-visible,.go:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+form{margin-top:36px;width:360px;max-width:100%;text-align:left;display:none;padding:26px 26px 20px;border-radius:18px;
+ background:rgba(14,20,26,.44);border:1px solid rgba(255,255,255,.14);
+ -webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);
+ box-shadow:0 18px 48px rgba(0,0,0,.35)}
+form.show{display:block;animation:card .7s var(--ease)}
+@keyframes card{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+label{display:block;font-size:12px;font-weight:700;margin:0 0 7px;color:rgba(255,255,255,.72)}
+label[for=pw]{margin-top:16px}
 .field{position:relative}
-.field input{padding-right:58px}
-.eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;background:none;
-  color:rgba(234,246,239,.7);font-size:12px;cursor:pointer;padding:6px}
-.go{margin-top:8px;padding:13px 0;border:0;border-radius:10px;cursor:pointer;
-  font-family:"GmarketSansBold",sans-serif;font-size:15px;letter-spacing:.1em;
-  color:#06281c;background:#c9f5df}
-.go:disabled{opacity:.6;cursor:default}
-.err{min-height:18px;font-size:13px;color:#ffb3a7;text-align:center}
-.whoami{display:none;margin:10px 0 0;font-size:13px;color:rgba(234,246,239,.85);text-align:center}
-.whoami a{color:#c9f5df}
-.foot{position:fixed;bottom:16px;left:0;right:0;z-index:1;text-align:center;
-  font-size:12px;letter-spacing:.14em;color:rgba(234,246,239,.45)}
-@media (prefers-reduced-motion:reduce){.bg{transition-duration:.4s}form.show{animation-duration:.01s}}
+input{width:100%;height:46px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+ background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:15px;outline:none;caret-color:var(--mint);
+ transition:border-color .2s,background .2s,box-shadow .2s}
+.field input{padding-right:64px}
+input::placeholder{color:rgba(255,255,255,.42)}
+input:focus{border-color:rgba(201,245,223,.75);background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(201,245,223,.16)}
+input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 40px #18212a inset;caret-color:#fff}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;
+ color:rgba(255,255,255,.62);font:inherit;font-size:12px;cursor:pointer;padding:6px}
+.eye:hover{color:#fff}
+.go{margin-top:20px;width:100%;height:48px;border:none;border-radius:10px;
+ background:linear-gradient(90deg,#dcfaeb,#b3eed1);color:var(--ink);
+ font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25);
+ transition:filter .2s,transform .15s}
+.go:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.go:disabled{opacity:.75;cursor:default;transform:none}
+.err{min-height:20px;margin-top:10px;font-size:13px;color:#ffd2d2;text-align:center}
+.whoami{display:none;margin:16px 0 0;font-size:13px;line-height:1.6;color:rgba(255,255,255,.8);word-break:keep-all}
+.whoami a{color:#fff}
+.foot{position:fixed;z-index:1;bottom:14px;left:0;right:0;text-align:center;
+ font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.4)}
+.leaving .fade{opacity:0;filter:blur(6px);transform:translateY(-8px);pointer-events:none}
+.leaving .logo{filter:drop-shadow(0 0 26px rgba(255,240,214,.8)) drop-shadow(0 4px 18px rgba(40,30,16,.35))}
+@media (max-height:620px){main{justify-content:flex-start}.start{margin-top:30px}form{margin-top:24px}}
+@media (prefers-reduced-motion:reduce){.cam{animation:none}.bg{transition-duration:.4s}
+ .a1,.a2,.a3{animation-duration:.01s;animation-delay:0s}.fade{transition-duration:.4s}form.show{animation-duration:.01s}}
 </style>
 </head>
 <body>
-<div class="scene" aria-hidden="true"><div class="bg d"></div><div class="bg b"></div><div class="veil"></div></div>
+<div class="scene" aria-hidden="true"><div class="cam"><div class="bg d"></div><div class="bg b"></div></div><div class="veil"></div></div>
 <main>
   <div class="hero">
-    <img src="assets/logo.png" alt="GREENers">
-    <h1>GREENers-R&amp;D Finder</h1>
-    <p class="sub">환경 R&amp;D·지원사업 파인더</p>
+    <img class="logo a1" src="assets/logo-sp.svg" alt="그리너스">
+    <h1 class="a2">GREENers-PM</h1>
   </div>
-  <div class="act">
+  <div class="act a3"><div class="fade">
     <button class="start" id="start" type="button">시 작</button>
     <p class="whoami" id="who"><b id="whoName"></b> 님으로 로그인되어 있습니다 ·
       <a href="#" id="other">다른 담당자로 로그인</a></p>
@@ -83,7 +113,7 @@ input:focus{border-color:#8fe3bb;box-shadow:0 0 0 3px rgba(143,227,187,.18)}
       <button class="go" id="go">로그인</button>
       <div class="err" id="err" role="alert"></div>
     </form>
-  </div>
+  </div></div>
 </main>
 <div class="foot">© GREENers</div>
 <script src="assets/auth.js"></script>
@@ -93,15 +123,14 @@ var ME = gfUser();
 if (ME) { $("#who").style.display = "block"; $("#whoName").textContent = ME.name; }
 
 function enter() {
-  document.body.classList.add("on");
-  setTimeout(function () { location.replace("index.html"); }, 900);
+  document.body.classList.add("on", "leaving");
+  setTimeout(function () { location.replace("home.html"); }, 1600);
 }
 
 $("#start").onclick = function () {
   if (gfUser()) { enter(); return; }
   this.style.display = "none";
   $("#login").classList.add("show");
-  document.body.classList.add("lit");
   $("#name").focus();
 };
 $("#other").onclick = function (e) {
