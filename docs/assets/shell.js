@@ -13,14 +13,24 @@
   const cur = (location.pathname.split("/").pop() || "index.html");
   el.innerHTML = `
     <div class="sb-logo"><a href="index.html">
-      <img class="sb-mark" src="assets/logo.png" alt="">GREENers Finder</a></div>
+      <img class="sb-mark" src="assets/logo.png" alt="">GREENers-R&D Finder</a></div>
     <div class="sb-cap">환경 지원사업 파인더 · 프로젝트</div>
     <nav class="sb-nav">
       ${PAGES.map(([href, ic, label]) =>
         `<a href="${href}" class="${href === cur ? "on" : ""}">` +
         `<span class="ic">${ic}</span>${label}</a>`).join("")}
     </nav>
+    <div class="sb-user" id="sbUser"></div>
     <div class="sb-foot">마지막 갱신<b id="sbUpdated">—</b></div>`;
+  if (window.gfUser) {
+    const u = window.gfUser();
+    if (u) {
+      document.getElementById("sbUser").innerHTML =
+        `<span>${u.name} (${u.role})</span> <a href="#" id="sbLogout">로그아웃</a>`;
+      document.getElementById("sbLogout").onclick =
+        (e) => { e.preventDefault(); window.gfLogout(); };
+    }
+  }
   fetch("data/announcements.json?t=" + Date.now())
     .then(r => r.json())
     .then(d => {
