@@ -343,6 +343,9 @@ fetch("data/announcements.json?t=" + Date.now())
       `환경 공고 ${matched.toLocaleString()}건 · 전체 ${data.announcements.length.toLocaleString()}건에서 검색` +
       ` — 마지막 갱신 ${data.meta?.generated_at || "-"}`;
     render();
+    if (location.hash.length > 1) {
+      openDetail(decodeURIComponent(location.hash.slice(1)));
+    }
   })
   .catch(() => {
     document.getElementById("list").innerHTML =
