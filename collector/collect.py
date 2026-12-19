@@ -326,7 +326,7 @@ def ai_summarize(text_title, text_summary, api_key):
     """Claude API로 공고 개요를 구조화 요약. 실패하면 None."""
     body = json.dumps({
         "model": AI_MODEL,
-        "max_tokens": 400,
+        "max_tokens": 1500,
         "messages": [{
             "role": "user",
             "content": AI_PROMPT.replace("{title}", text_title)
@@ -351,6 +351,8 @@ def ai_summarize(text_title, text_summary, api_key):
         )
         m = re.search(r"\{.*\}", raw, re.S)
         if not m:
+            print(f"AI 요약 응답에 JSON 없음({text_title[:30]}…): "
+                  f"stop={out.get('stop_reason')} len={len(raw)}")
             return None
         parsed = json.loads(m.group(0))
         result = {}
