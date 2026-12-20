@@ -15,6 +15,8 @@ if (new URLSearchParams(location.search).has("embed"))
 <style>
   .embed .sidebar { display: none !important; }
   .embed .map-layout { height: 100vh; }
+  /* 파인더 안에서는 파인더의 검색 조건이 공고를 고르므로 자체 필터는 숨긴다 */
+  .embed .toolbar label:first-child { display: none; }
 </style>
 </head>
 <body>
@@ -53,10 +55,26 @@ function esc(s) {
   return d.innerHTML;
 }
 
+/* 파인더에 embed됐을 때: 파인더가 보내주는 검색 결과 id만 표시 */
+const IS_EMBED = document.documentElement.classList.contains("embed");
+let FILTER_IDS = null;   // Set<id> | null(아직 수신 전)
+
 function activeAnnouncements() {
+  if (IS_EMBED && FILTER_IDS)
+    return DATA.announcements.filter(a => FILTER_IDS.has(a.id));
   const matchedOnly = document.getElementById("matchedOnly").checked;
   return DATA.announcements.filter(a =>
     !matchedOnly || (a.matched_keywords || []).length);
+}
+
+if (IS_EMBED) {
+  window.addEventListener("message", e => {
+    if (e.origin !== location.origin) return;
+    if (e.data?.type === "gpm-filter" && Array.isArray(e.data.ids)) {
+      FILTER_IDS = new Set(e.data.ids);
+      if (map) renderRegionMarkers();
+    }
+  });
 }
 
 function byRegion(list) {
@@ -179,6 +197,8 @@ function renderLegend() {
   });
   document.getElementById("matchedOnly").addEventListener("input", renderRegionMarkers);
   document.getElementById("showClients").addEventListener("input", renderClientMarkers);
+  if (IS_EMBED && window.parent !== window)
+    window.parent.postMessage({ type: "gpm-map-ready" }, location.origin);
 })();
 </script>
 </body>

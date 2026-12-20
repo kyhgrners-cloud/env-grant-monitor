@@ -116,6 +116,7 @@
   }
   .vtab button.on { background: #0e7a4c; color: #fff; }
   #list { display: flex; flex-direction: column; gap: 9px; }
+  #list[hidden] { display: none; }
   .r-row {
     display: flex; align-items: center; gap: 13px; background: #fff; border-radius: 15px;
     padding: 13px 17px; cursor: pointer;
@@ -195,16 +196,11 @@
     .d-grid { grid-template-columns: 1fr; }
     .d-side { position: static; }
   }
-  .hub-content { max-width: 1200px; }
+  .hub-content { max-width: 1200px; width: 100%; align-self: center; }
   @media (max-width: 1360px) {
     .rtags { display: none; }
   }
-  /* 좁은 화면: 프로젝트 패널을 아래로 내려 가로 넘침 방지 */
-  @media (max-width: 1240px) {
-    .hub-content { flex-direction: column; }
-    .hub-side { width: auto; align-self: stretch; }
-    .latest { width: 100%; }
-  }
+  .latest { width: 100%; }
   @media (max-width: 760px) {
     .finder-top { padding: 16px 14px 0; }
     .cond { flex-wrap: wrap; }
@@ -316,21 +312,6 @@
     <iframe id="mapFrame" title="지도 조회" hidden></iframe>
   </section>
 
-  <aside class="hub-side">
-    <div class="panel pj-card">
-      <div class="pj-head">
-        <h2>📁 진행 중인 프로젝트</h2>
-        <span class="badge st-진행중" id="pjCount">0</span>
-      </div>
-      <div id="pjList" class="pj-list"></div>
-      <a class="btn pj-btn" href="manage.html">리스트 관리 열기</a>
-    </div>
-    <div class="tip-card">
-      <b>💡 선정되면 바로 프로젝트로</b>
-      공고 상세에서 '프로젝트로 전환'을 누르면 리스트 관리에서
-      후보 → 진행중 → 완료 상태로 관리할 수 있습니다.
-    </div>
-  </aside>
 </main>
 
 <footer class="site-foot">
@@ -620,6 +601,8 @@ function render() {
   const cond = currentCond();
   const list = filterBy(cond);
   VIEW = list.slice(0, CAP);
+  MAP_IDS = list.map(a => a.id);   // 지도에도 같은 검색 결과만 표시
+  syncMap();
   document.getElementById("count").textContent =
     `${list.length.toLocaleString()}건`;
 
@@ -818,23 +801,34 @@ document.getElementById("list").addEventListener("click", e => {
   if (row) openDetail(row.dataset.id);
 });
 
-/* ---- 목록 ↔ 지도 보기 전환 ---- */
+/* ---- 목록 ↔ 지도 보기 전환 (지도도 현재 검색 조건의 공고만 표시) ---- */
+let MAP_READY = false;
+let MAP_IDS = null;          // 현재 검색 결과 id 목록
+function syncMap() {
+  if (!MAP_READY || !MAP_IDS) return;
+  const fr = $f("mapFrame");
+  if (fr.contentWindow)
+    fr.contentWindow.postMessage({ type: "gpm-filter", ids: MAP_IDS }, location.origin);
+}
+window.addEventListener("message", e => {
+  if (e.origin === location.origin && e.data?.type === "gpm-map-ready") {
+    MAP_READY = true;
+    syncMap();
+  }
+});
 $f("vMap").addEventListener("click", () => {
   const fr = $f("mapFrame");
   if (!fr.src) fr.src = "map.html?embed=1";
   fr.hidden = false;
   $f("list").hidden = true;
   $f("moreWrap").hidden = true;
-  const side = document.querySelector(".hub-side");
-  if (side) side.hidden = true;           // 지도는 전체 폭으로
   $f("vMap").classList.add("on");
   $f("vList").classList.remove("on");
+  syncMap();
 });
 $f("vList").addEventListener("click", () => {
   $f("mapFrame").hidden = true;
   $f("list").hidden = false;
-  const side = document.querySelector(".hub-side");
-  if (side) side.hidden = false;
   $f("vMap").classList.remove("on");
   $f("vList").classList.add("on");
   render();
@@ -943,35 +937,6 @@ $f("ssSave").addEventListener("click", () => {
   renderSS();
 });
 
-/* ---- 진행 중인 프로젝트 (리스트 관리와 같은 저장소를 읽는다) ---- */
-async function renderProjects() {
-  let clients = [];
-  const local = localStorage.getItem("clients-data-v1");
-  if (local) {
-    try { clients = JSON.parse(local); } catch {}
-  } else {
-    try {
-      const r = await fetch("data/clients.json?t=" + Date.now());
-      clients = (await r.json()).clients || [];
-    } catch {}
-  }
-  const order = { "진행중": 0, "후보": 1, "완료": 2 };
-  clients.sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3));
-  const active = clients.filter(c => c.status !== "완료");
-  document.getElementById("pjCount").textContent = active.length;
-  const el = document.getElementById("pjList");
-  if (!clients.length) {
-    el.innerHTML = `<div class="pj-empty">아직 등록된 항목이 없습니다.<br>
-      공고 상세에서 '프로젝트로 전환'을 눌러 시작하세요.</div>`;
-    return;
-  }
-  el.innerHTML = clients.slice(0, 4).map(c => `
-    <div class="pj-row">
-      <span class="pj-name">${esc(c.name)}</span>
-      <span class="badge st-${esc(c.status || "후보")}">${esc(c.status || "후보")}</span>
-    </div>`).join("");
-}
-
 /* ---- 초기화 ---- */
 renderBuilder();
 
@@ -998,7 +963,6 @@ fetch("data/announcements.json?t=" + Date.now())
       `<div class="empty">데이터를 불러오지 못했습니다.
        (data/announcements.json 확인)</div>`;
   });
-renderProjects();
 </script>
 </body>
 </html>
