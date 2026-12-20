@@ -8,6 +8,18 @@
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/auth.js"></script>
 <script>gfGuard();</script>
+<style>
+  .s-hint { font-size: .73rem; color: var(--muted); }
+  .s-hint b { color: #3e6b52; }
+  .chips.saved { margin-top: 2px; align-items: center; }
+  .chip.ss { display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px 5px 13px; font-size: .78rem; }
+  .ss-cnt { font-size: .68rem; color: var(--muted); }
+  .chip.ss .ss-new { font-size: .66rem; font-weight: 700; color: var(--danger);
+    background: var(--danger-soft); padding: 1px 6px; border-radius: 999px; }
+  .ss-del { font-size: .68rem; opacity: .5; padding: 0 1px; }
+  .ss-del:hover { opacity: 1; color: var(--danger); }
+</style>
 </head>
 <body>
 <div class="app">
@@ -23,16 +35,20 @@
   <h1>지원사업, 빠르게 찾고 바로 판단하세요</h1>
   <p id="heroSub">환경 분야 공고를 매일 아침 자동 수집합니다</p>
   <div class="searchbar">
-    <input type="search" id="q" placeholder="🔍 키워드, 기관, 지역으로 검색 · 예: EPD 인증, 온실가스, 충남">
+    <input type="search" id="q" placeholder="🔍 키워드 검색 · 예: 온실가스 검증 / LCA|전과정평가 -건축">
     <button class="primary" id="goBtn">검색</button>
   </div>
+  <div class="s-hint">띄어쓰기 = <b>모두 포함(AND)</b> · <b>A|B</b> = 둘 중 하나 ·
+    <b>-단어</b> = 제외 — 제목·기관·개요·<b>첨부파일 본문</b>까지 검색합니다</div>
   <div class="chips">
     <button class="chip on" id="chipCore">★ 핵심만</button>
     <button class="chip" id="chipOpen">접수중</button>
     <button class="chip" data-src="기업마당">기업마당</button>
     <button class="chip" data-src="나라장터">나라장터</button>
     <button class="chip" id="chipAll">환경 외 포함</button>
+    <button class="chip" id="ssSave">💾 검색조건 저장</button>
   </div>
+  <div class="chips saved" id="ssRow" hidden></div>
 </header>
 
 <main class="hub-content">
@@ -121,20 +137,52 @@ function srcBadge(a) {
 const chip = id => document.getElementById(id);
 let srcSel = "";  // "" | 기업마당 | 나라장터
 
-function filterList() {
-  const q = document.getElementById("q").value.trim().toLowerCase();
-  const core = chip("chipCore").classList.contains("on");
-  const open = chip("chipOpen").classList.contains("on");
-  const incAll = chip("chipAll").classList.contains("on");
-
+/* 검색 대상 전문: 제목·기관·분야·키워드·개요·첨부 본문·AI 요약/키워드 */
+function hayOf(a) {
+  if (a._hay === undefined) {
+    a._hay = [
+      a.title, a.organization, a.field,
+      (a.matched_keywords || []).join(" "),
+      (a.ai_keywords || []).join(" "),
+      a.summary_raw, a.content_text,
+      a.ai_summary ? Object.values(a.ai_summary).flat().join(" ") : "",
+    ].filter(Boolean).join(" ").toLowerCase();
+  }
+  return a._hay;
+}
+/* 질의 문법: 공백 = AND, A|B = OR, -단어 = 제외 */
+function parseQuery(q) {
+  const must = [], not_ = [];
+  (q || "").toLowerCase().split(/\s+/).filter(Boolean).forEach(t => {
+    if (t.startsWith("-") && t.length > 1) not_.push(t.slice(1));
+    else {
+      const alts = t.split("|").filter(Boolean);
+      if (alts.length) must.push(alts);
+    }
+  });
+  return { must, not: not_ };
+}
+function currentCond() {
+  return {
+    q: document.getElementById("q").value.trim(),
+    core: chip("chipCore").classList.contains("on"),
+    open: chip("chipOpen").classList.contains("on"),
+    all: chip("chipAll").classList.contains("on"),
+    src: srcSel,
+  };
+}
+function filterBy(cond) {
+  const pq = parseQuery(cond.q);
   const list = DATA.announcements.filter(a => {
-    if (!incAll && !(a.matched_keywords || []).length) return false;
-    if (core && (a.priority ?? 99) > 1) return false;
-    if (srcSel && a.source !== srcSel) return false;
-    const hay = (a.title + " " + (a.organization || "") + " " +
-                 (a.field || "")).toLowerCase();
-    if (q && !hay.includes(q)) return false;
-    if (open) {
+    if (!cond.all && !(a.matched_keywords || []).length) return false;
+    if (cond.core && (a.priority ?? 99) > 1) return false;
+    if (cond.src && a.source !== cond.src) return false;
+    if (pq.must.length || pq.not.length) {
+      const hay = hayOf(a);
+      if (!pq.must.every(alts => alts.some(t => hay.includes(t)))) return false;
+      if (pq.not.some(t => hay.includes(t))) return false;
+    }
+    if (cond.open) {
       const d = dday(a);
       if (d === null || d < 0) return false;
     }
@@ -144,6 +192,7 @@ function filterList() {
     (y.published || "").localeCompare(x.published || ""));
   return list;
 }
+function filterList() { return filterBy(currentCond()); }
 
 function render() {
   const list = filterList();
@@ -200,10 +249,21 @@ function openDetail(id) {
     }).join("");
   }
 
+  // AI 핵심 키워드 (수집 봇이 본문에서 추출)
+  const aiKwHtml = (a.ai_keywords || []).length
+    ? `<div class="d-sec ai"><h3>✨ AI 핵심 키워드</h3><div class="d-tags">${
+        a.ai_keywords.map(k => `<span class="tag">#${esc(k)}</span>`).join("")}</div></div>` : "";
+
   // 사업 개요 (기업마당 본문)
   const sumHtml = a.summary_raw
     ? `<div class="d-sec"><h3>사업 개요</h3><div class="d-body">${
         esc(a.summary_raw.length > 600 ? a.summary_raw.slice(0, 600) + "…" : a.summary_raw)
+      }</div></div>` : "";
+
+  // 첨부파일 본문 발췌 (수집 봇이 HWP/PDF에서 추출)
+  const contentHtml = a.content_text
+    ? `<div class="d-sec"><h3>📂 첨부 본문 발췌</h3><div class="d-body">${
+        esc(a.content_text.length > 700 ? a.content_text.slice(0, 700) + "…" : a.content_text)
       }</div></div>` : "";
   const applyHtml = (!a.ai_summary && a.apply_method)
     ? `<div class="d-sec"><h3>신청 방법</h3><div class="d-body">${esc(a.apply_method)}</div></div>` : "";
@@ -224,7 +284,7 @@ function openDetail(id) {
              <span class="d-file-name">📄 ${esc(f.name)}</span>
              <span class="d-file-dl">다운로드</span></a>`).join("")}</div>` : "";
 
-  const noteHtml = (aiHtml || sumHtml || attHtml) ? "" :
+  const noteHtml = (aiHtml || sumHtml || contentHtml || attHtml) ? "" :
     `<div class="d-note">✨ <b>개요·첨부파일</b> — 이 공고는 아직 상세 정보가
       수집되지 않았습니다. 다음 자동 수집(매일 아침)부터 새 공고에 개요·첨부가
       함께 저장됩니다.</div>`;
@@ -242,7 +302,9 @@ function openDetail(id) {
       ${bidMeta}
     </div>
     ${aiHtml}
+    ${aiKwHtml}
     ${sumHtml}
+    ${contentHtml}
     ${applyHtml}
     ${tags}
     ${attHtml}
@@ -293,6 +355,66 @@ document.getElementById("moreBtn").addEventListener("click", () => {
   SHOW += STEP; render();
 });
 
+/* ---- 저장된 검색조건 (담당자별, 이 브라우저에 저장) ---- */
+const SS_KEY = "saved-search-v1:" +
+  ((typeof gfUser === "function" && gfUser() && gfUser().name) || "공용");
+function loadSS() {
+  try { return JSON.parse(localStorage.getItem(SS_KEY)) || []; } catch { return []; }
+}
+function saveSS(l) { localStorage.setItem(SS_KEY, JSON.stringify(l)); }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+function renderSS() {
+  const row = document.getElementById("ssRow");
+  const list = loadSS();
+  if (!DATA || !list.length) { row.hidden = true; row.innerHTML = ""; return; }
+  row.hidden = false;
+  row.innerHTML = `<span class="s-hint">저장된 검색:</span>` + list.map((s, i) => {
+    const matches = filterBy(s);
+    const nw = s.lastRun
+      ? matches.filter(a => (a.published || "") > s.lastRun).length : 0;
+    return `<button class="chip ss" data-i="${i}" title="${esc(s.q || "")}">
+      ${esc(s.name)} <span class="ss-cnt">${matches.length}건</span>
+      ${nw ? `<span class="ss-new">+${nw} NEW</span>` : ""}
+      <span class="ss-del" data-del="${i}" title="삭제">✕</span></button>`;
+  }).join("");
+}
+document.getElementById("ssRow").addEventListener("click", e => {
+  const del = e.target.closest(".ss-del");
+  if (del) {
+    e.stopPropagation();
+    const l = loadSS();
+    l.splice(+del.dataset.del, 1);
+    saveSS(l); renderSS();
+    return;
+  }
+  const btn = e.target.closest(".chip.ss");
+  if (!btn) return;
+  const idx = +btn.dataset.i;
+  const l = loadSS();
+  const s = l[idx];
+  if (!s) return;
+  document.getElementById("q").value = s.q || "";
+  chip("chipCore").classList.toggle("on", !!s.core);
+  chip("chipOpen").classList.toggle("on", !!s.open);
+  chip("chipAll").classList.toggle("on", !!s.all);
+  srcSel = s.src || "";
+  document.querySelectorAll(".chip[data-src]").forEach(x =>
+    x.classList.toggle("on", x.dataset.src === srcSel));
+  l[idx].lastRun = todayStr();
+  saveSS(l);
+  SHOW = 30; render(); renderSS();
+});
+document.getElementById("ssSave").addEventListener("click", () => {
+  const cond = currentCond();
+  const name = prompt("이 검색조건의 이름을 입력하세요", cond.q || "내 검색");
+  if (!name || !name.trim()) return;
+  const l = loadSS();
+  l.unshift(Object.assign({ name: name.trim().slice(0, 20), lastRun: todayStr() }, cond));
+  saveSS(l.slice(0, 10));
+  renderSS();
+});
+
 /* ---- 진행 중인 프로젝트 (리스트 관리와 같은 저장소를 읽는다) ---- */
 async function renderProjects() {
   let clients = [];
@@ -336,6 +458,7 @@ fetch("data/announcements.json?t=" + Date.now())
       `환경 공고 ${matched.toLocaleString()}건 · 전체 ${data.announcements.length.toLocaleString()}건에서 검색` +
       ` — 마지막 갱신 ${data.meta?.generated_at || "-"}`;
     render();
+    renderSS();
     if (location.hash.length > 1) {
       openDetail(decodeURIComponent(location.hash.slice(1)));
     }

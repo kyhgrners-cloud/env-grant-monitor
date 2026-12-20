@@ -294,7 +294,11 @@ function loadKw() {
 function saveKw(list) { localStorage.setItem(KW_KEY, JSON.stringify(list)); }
 
 function annHaystack(a) {
-  return [a.title, a.organization, (a.matched_keywords || []).join(" "), a.ai_summary]
+  return [a.title, a.organization,
+    (a.matched_keywords || []).join(" "),
+    (a.ai_keywords || []).join(" "),
+    a.summary_raw, a.content_text,
+    a.ai_summary ? Object.values(a.ai_summary).flat().join(" ") : ""]
     .filter(Boolean).join(" ").toLowerCase();
 }
 function kwHits(a, kws) {

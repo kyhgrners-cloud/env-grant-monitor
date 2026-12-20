@@ -19,9 +19,13 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from extract_text import extract_text  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(ROOT, "config", "keywords.json")
@@ -306,31 +310,174 @@ def _fetch_g2b_day(api_key, day):
     return results
 
 
+# ------------------------------------------------- 첨부파일 본문 추출
+
+ATTACH_RUN_CAP = 30          # 한 번 실행에 본문을 수집할 공고 수
+ATTACH_FILE_CAP = 3          # 공고당 내려받을 첨부 수
+ATTACH_MAX_BYTES = 15 * 1024 * 1024
+CONTENT_TEXT_LIMIT = 2500    # announcements.json에 저장할 발췌 길이
+
+# 나라장터 입찰공고정보서비스 (규격서/첨부 URL 제공).
+# data.go.kr에서 별도 '활용신청'이 필요하다. 미신청이면 403 → 건너뛴다.
+G2B_SPEC_URL = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService"
+G2B_SPEC_OPS = {
+    "용역": "getBidPblancListInfoServc",
+    "물품": "getBidPblancListInfoThng",
+    "공사": "getBidPblancListInfoCnstwk",
+    "외자": "getBidPblancListInfoFrgcpt",
+}
+
+
+def http_get_bytes(url, timeout=60, max_bytes=ATTACH_MAX_BYTES):
+    """파일 다운로드. 크기 초과면 빈 바이트를 돌려준다."""
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "Mozilla/5.0 (announcement-collector)"}
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = resp.read(max_bytes + 1)
+    return b"" if len(data) > max_bytes else data
+
+
+def fetch_g2b_spec_files(api_key, a):
+    """나라장터 공고의 규격서(첨부) 이름·URL 목록을 가져온다."""
+    m = re.fullmatch(r"g2b:(.+)-(\d+)", a["id"])
+    if not m:
+        return []
+    op = G2B_SPEC_OPS.get(str(a.get("field") or "").strip(),
+                          "getBidPblancListInfoServc")
+    params = {
+        "serviceKey": api_key, "pageNo": "1", "numOfRows": "30",
+        "type": "json", "inqryDiv": "2", "bidNtceNo": m.group(1),
+    }
+    data = http_get_json(G2B_SPEC_URL + "/" + op, params,
+                         timeout=40, retries=0)
+    body = (data.get("response") or {}).get("body") or {}
+    items = body.get("items") or []
+    if isinstance(items, dict):
+        items = items.get("item") or []
+    if isinstance(items, dict):
+        items = [items]
+    files, seen = [], set()
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        for i in range(1, 11):
+            u = str(it.get(f"ntceSpecDocUrl{i}") or "").strip()
+            nm = str(it.get(f"ntceSpecFileNm{i}") or "").strip()
+            if u and u not in seen:
+                seen.add(u)
+                files.append({"name": nm or f"규격서 {i}", "url": u})
+    return files[:8]
+
+
+def run_content_extraction(existing, g2b_key, prio_of):
+    """키워드 매칭 공고의 첨부파일을 내려받아 본문 텍스트를 추출하고,
+    본문에서 우선순위 키워드를 추가 매칭한다 (제목에 없던 과업 파악)."""
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    content_kws = sorted(prio_of.keys())  # 본문 매칭은 특이성 높은 키워드만
+
+    todo = [
+        a for a in existing.values()
+        if a.get("matched_keywords")
+        and not a.get("content_text")
+        and not a.get("content_checked")
+    ]
+    todo.sort(key=lambda x: (x.get("published") or ""), reverse=True)
+    todo.sort(key=lambda x: (x.get("priority") or 9))  # 우선순위 → 최신 순
+
+    g2b_spec_ok = bool(g2b_key)
+    done_ann = done_file = 0
+    for a in todo[:ATTACH_RUN_CAP]:
+        atts = a.get("attachments") or []
+        if not atts and a["source"] == "나라장터":
+            if not g2b_spec_ok:
+                continue  # 서비스 활용신청 후 다음 실행에서 다시 시도
+            try:
+                atts = fetch_g2b_spec_files(g2b_key, a)
+                if atts:
+                    a["attachments"] = atts
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403):
+                    g2b_spec_ok = False
+                    print("나라장터 입찰공고정보서비스 미신청(HTTP "
+                          f"{e.code}) → 규격서 수집 건너뜀. data.go.kr에서 "
+                          "'조달청_나라장터 입찰공고정보서비스'를 활용신청"
+                          "하면 자동으로 켜진다.")
+                    continue
+                print(f"규격서 조회 실패({a['id']}): {e}")
+            except Exception as e:  # noqa: BLE001
+                print(f"규격서 조회 실패({a['id']}): {e}")
+
+        a["content_checked"] = today
+        texts = []
+        for f in atts[:ATTACH_FILE_CAP]:
+            url = str(f.get("url") or "")
+            if url.startswith("/"):
+                url = "https://www.bizinfo.go.kr" + url
+            if not url.startswith("http"):
+                continue
+            try:
+                raw = http_get_bytes(url)
+            except Exception as e:  # noqa: BLE001
+                print(f"첨부 다운로드 실패({str(f.get('name'))[:30]}): {e}")
+                continue
+            text = extract_text(f.get("name") or "", raw)
+            if text:
+                texts.append(text)
+                done_file += 1
+
+        if not texts:
+            continue
+        full = " ".join(texts)
+        a["content_text"] = full[:CONTENT_TEXT_LIMIT]
+        done_ann += 1
+
+        # 본문에서 우선순위 키워드 추가 매칭 → 태그·우선순위 갱신
+        found = match_keywords(full, content_kws)
+        merged = list(a.get("matched_keywords") or [])
+        for k in found:
+            if k not in merged:
+                merged.append(k)
+        if merged:
+            merged.sort(key=lambda k: prio_of.get(k, 5))
+            a["matched_keywords"] = merged
+            new_p = min(prio_of.get(k, 5) for k in merged)
+            if (a.get("priority") or 9) > new_p:
+                a["priority"] = new_p
+    print(f"첨부 본문 추출: 공고 {done_ann}건 / 파일 {done_file}건 "
+          f"(대상 {len(todo)}건, 상한 {ATTACH_RUN_CAP})")
+
+
 # ---------------------------------------------------------------- AI 요약
 
 AI_MODEL = "claude-haiku-5-5"
 AI_DAILY_CAP = 50  # 하루 최대 요약 건수 (비용 안전장치)
 
 AI_PROMPT = (
-    "다음은 정부 지원사업/입찰 공고의 개요다. 컨설팅 회사가 참여 여부를 "
-    "빠르게 판단할 수 있게 요약하라. 반드시 아래 JSON만 출력한다 (설명 금지):\n"
+    "다음은 정부 지원사업/입찰 공고의 개요·본문이다. 환경 컨설팅·연구 회사"
+    "(온실가스, LCA/전과정평가, EPD, 탄소발자국, CCUS, 국제감축 분야)가 "
+    "참여 여부를 빠르게 판단할 수 있게 요약하라. "
+    "반드시 아래 JSON만 출력한다 (설명 금지):\n"
     '{"target": ["지원/참여 대상·자격요건, 최대 3개"], '
     '"content": ["지원 내용 또는 주요 과업, 최대 3개"], '
-    '"apply": ["신청 방법·제출물·마감 관련, 최대 3개"]}\n'
+    '"apply": ["신청 방법·제출물·마감 관련, 최대 3개"], '
+    '"keywords": ["이 공고의 과업을 나타내는 핵심 용어, 최대 6개 '
+    '(예: 전과정평가, 온실가스 검증, 감축설비)"]}\n'
     "각 항목은 한국어 한 문장(40자 이내). 해당 정보가 없으면 빈 배열.\n\n"
-    "공고 제목: {title}\n개요: {summary}"
+    "공고 제목: {title}\n개요: {summary}\n본문 발췌: {content}"
 )
 
 
-def ai_summarize(text_title, text_summary, api_key):
-    """Claude API로 공고 개요를 구조화 요약. 실패하면 None."""
+def ai_summarize(text_title, text_summary, text_content, api_key):
+    """Claude API로 공고 개요를 구조화 요약 + 핵심 키워드 추출. 실패하면 None."""
     body = json.dumps({
         "model": AI_MODEL,
         "max_tokens": 1500,
         "messages": [{
             "role": "user",
             "content": AI_PROMPT.replace("{title}", text_title)
-                                .replace("{summary}", text_summary[:1200]),
+                                .replace("{summary}", text_summary[:1200])
+                                .replace("{content}", text_content[:1500]),
         }],
     }).encode("utf-8")
     req = urllib.request.Request(
@@ -360,14 +507,20 @@ def ai_summarize(text_title, text_summary, api_key):
             vals = parsed.get(key)
             if isinstance(vals, list):
                 result[key] = [str(v)[:80] for v in vals[:3] if str(v).strip()]
-        return result or None
+        kws = parsed.get("keywords")
+        keywords = [str(v)[:30] for v in kws[:6] if str(v).strip()] \
+            if isinstance(kws, list) else []
+        if not result and not keywords:
+            return None
+        return {"summary": result, "keywords": keywords}
     except Exception as e:  # noqa: BLE001
         print(f"AI 요약 실패({text_title[:30]}…): {e}")
         return None
 
 
 def run_ai_summaries(existing):
-    """핵심(1~2순위) 공고 중 요약이 없는 것만 AI 요약. 키 없으면 건너뜀."""
+    """핵심(1~2순위) 공고 중 요약이 없는 것만 AI 요약. 키 없으면 건너뜀.
+    개요(기업마당)가 없어도 첨부 본문(content_text)이 있으면 요약한다."""
     api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not api_key:
         print("ANTHROPIC_API_KEY 없음 → AI 요약 건너뜀")
@@ -375,16 +528,20 @@ def run_ai_summaries(existing):
     todo = [
         a for a in existing.values()
         if (a.get("priority") or 9) <= 2
-        and a.get("summary_raw")
+        and (a.get("summary_raw") or a.get("content_text"))
         and not a.get("ai_summary")
     ]
     # 최신 게시 순으로 상한까지만
     todo.sort(key=lambda x: x.get("published") or "", reverse=True)
     done = 0
     for a in todo[:AI_DAILY_CAP]:
-        summary = ai_summarize(a["title"], a["summary_raw"], api_key)
-        if summary:
-            a["ai_summary"] = summary
+        out = ai_summarize(a["title"], a.get("summary_raw") or "",
+                           a.get("content_text") or "", api_key)
+        if out:
+            if out["summary"]:
+                a["ai_summary"] = out["summary"]
+            if out["keywords"]:
+                a["ai_keywords"] = out["keywords"]
             done += 1
     print(f"AI 요약: {done}건 생성 (대상 {len(todo)}건, 상한 {AI_DAILY_CAP})")
 
@@ -464,9 +621,20 @@ def main():
             a["collected_at"] = prev_a.get(
                 "collected_at", datetime.now(KST).strftime("%Y-%m-%d")
             )
-            # 이미 만들어 둔 AI 요약은 보존 (재호출 비용 방지)
-            if prev_a.get("ai_summary") and not a.get("ai_summary"):
-                a["ai_summary"] = prev_a["ai_summary"]
+            # 이미 수집해 둔 AI 요약·첨부 본문 등은 보존 (재호출 비용 방지)
+            for key in ("ai_summary", "ai_keywords", "content_text",
+                        "content_checked", "attachments"):
+                if prev_a.get(key) and not a.get(key):
+                    a[key] = prev_a[key]
+            # 본문에서 추가된 매칭 키워드·우선순위도 유지한다
+            merged = list(a.get("matched_keywords") or [])
+            for k in (prev_a.get("matched_keywords") or []):
+                if k not in merged:
+                    merged.append(k)
+            if merged:
+                merged.sort(key=lambda k: prio_of.get(k, 5))
+                a["matched_keywords"] = merged
+                a["priority"] = min(prio_of.get(k, 5) for k in merged)
         existing[a["id"]] = a
 
     # 보관 정리 (파일이 무한정 커지지 않게):
@@ -487,6 +655,12 @@ def main():
         return cutoff.strftime("%Y-%m-%d") >= today
 
     existing = {k: v for k, v in existing.items() if keep(v)}
+
+    # 첨부파일 본문 추출 → 본문 기반 추가 키워드 매칭
+    try:
+        run_content_extraction(existing, g2b_key, prio_of)
+    except Exception as e:  # noqa: BLE001 — 본문 수집 실패가 전체를 막지 않게
+        print(f"첨부 본문 추출 단계 오류: {e}")
 
     # 핵심 공고 AI 요약 (ANTHROPIC_API_KEY 있을 때만)
     run_ai_summaries(existing)

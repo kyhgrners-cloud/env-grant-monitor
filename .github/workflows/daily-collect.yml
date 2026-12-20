@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 의존성 설치 (첨부파일 HWP/PDF 텍스트 추출용)
+        run: pip install olefile pypdf
+
       - name: 공고 수집 실행
         env:
           BIZINFO_API_KEY: ${{ secrets.BIZINFO_API_KEY }}
