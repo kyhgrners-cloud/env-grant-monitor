@@ -87,11 +87,19 @@ def http_get_json(url, params, timeout=60, retries=2):
 
 
 def match_keywords(text, keywords):
-    """text에 포함된 키워드 목록을 반환한다 (대소문자 무시)."""
+    """text에 포함된 키워드 목록을 반환한다 (대소문자 무시).
+
+    영문/숫자 약어(CCS, DAC, PCF 등)는 단어 경계 일치만 인정한다 —
+    'KNCCS'의 'CCS' 같은 부분 문자열 오탐을 막는다."""
     found = []
     lowered = text.lower()
     for kw in keywords:
-        if kw.lower() in lowered:
+        k = kw.lower()
+        if re.fullmatch(r"[a-z0-9/\- ]+", k):
+            if re.search(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])",
+                         lowered):
+                found.append(kw)
+        elif k in lowered:
             found.append(kw)
     return found
 
@@ -314,6 +322,7 @@ def _fetch_g2b_day(api_key, day):
 
 ATTACH_RUN_CAP = 30          # 한 번 실행에 본문을 수집할 공고 수
 ATTACH_FILE_CAP = 3          # 공고당 내려받을 첨부 수
+DRAGNET_RUN_CAP = 25         # 환경 외(비매칭) 공고 첨부 스캔 수/실행
 ATTACH_MAX_BYTES = 15 * 1024 * 1024
 CONTENT_TEXT_LIMIT = 2500    # announcements.json에 저장할 발췌 길이
 
@@ -446,6 +455,113 @@ def run_content_extraction(existing, g2b_key, prio_of):
                 a["priority"] = new_p
     print(f"첨부 본문 추출: 공고 {done_ann}건 / 파일 {done_file}건 "
           f"(대상 {len(todo)}건, 상한 {ATTACH_RUN_CAP})")
+
+    # --- 저인망: 환경 외(비매칭) 공고의 첨부에서 핵심 키워드 탐지 ---
+    # 제목·개요는 환경과 무관해도 결과물이 LCA/EPD/온실가스 등인 과제를 건진다.
+    core_kws = sorted(k for k, v in prio_of.items() if v <= 2)
+    dragnet = [
+        a for a in existing.values()
+        if not a.get("matched_keywords")
+        and a.get("attachments")
+        and not a.get("content_checked")
+    ]
+    dragnet.sort(key=lambda x: (x.get("published") or ""), reverse=True)
+    scanned = rescued = 0
+    for a in dragnet[:DRAGNET_RUN_CAP]:
+        a["content_checked"] = today
+        texts = []
+        for f in (a.get("attachments") or [])[:2]:
+            url = str(f.get("url") or "")
+            if url.startswith("/"):
+                url = "https://www.bizinfo.go.kr" + url
+            if not url.startswith("http"):
+                continue
+            try:
+                raw = http_get_bytes(url)
+            except Exception:  # noqa: BLE001
+                continue
+            text = extract_text(f.get("name") or "", raw)
+            if text:
+                texts.append(text)
+        scanned += 1
+        if not texts:
+            continue
+        full = " ".join(texts)
+        found = match_keywords(full, core_kws)
+        if found:
+            found.sort(key=lambda k: prio_of.get(k, 5))
+            a["matched_keywords"] = found
+            a["priority"] = min(prio_of.get(k, 5) for k in found)
+            a["content_text"] = full[:CONTENT_TEXT_LIMIT]
+            a["deep_found"] = True
+            rescued += 1
+    print(f"저인망(환경 외 첨부 스캔): {scanned}건 스캔 / {rescued}건 편입 "
+          f"(대기 {len(dragnet)}건, 상한 {DRAGNET_RUN_CAP})")
+
+
+# 나라장터 저인망: 제목이 환경 외인 용역 공고 중 과업 성격 단어가 있는 것만
+G2B_DRAGNET_HINTS = ("평가", "인증", "시험", "분석", "연구", "조사", "진단",
+                     "검증", "컨설팅", "탄소", "환경", "에너지", "그린")
+G2B_DRAGNET_CAP = 15
+
+
+def run_g2b_dragnet(existing, candidates, g2b_key, prio_of):
+    """비매칭 나라장터 용역 공고의 규격서에서 핵심 키워드를 찾아 편입한다.
+    입찰공고정보서비스 활용신청 전(403)에는 건너뛴다."""
+    if not g2b_key or not candidates:
+        return
+    core_kws = sorted(k for k, v in prio_of.items() if v <= 2)
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    seen = set()
+    scanned = rescued = 0
+    for a in candidates:
+        if scanned >= G2B_DRAGNET_CAP:
+            break
+        if a["id"] in seen or a["id"] in existing:
+            continue
+        seen.add(a["id"])
+        try:
+            atts = fetch_g2b_spec_files(g2b_key, a)
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                print("나라장터 저인망: 입찰공고정보서비스 미신청 → 건너뜀")
+                return
+            continue
+        except Exception:  # noqa: BLE001
+            continue
+        if not atts:
+            continue
+        scanned += 1
+        texts = []
+        for f in atts[:2]:
+            url = str(f.get("url") or "")
+            if not url.startswith("http"):
+                continue
+            try:
+                raw = http_get_bytes(url)
+            except Exception:  # noqa: BLE001
+                continue
+            text = extract_text(f.get("name") or "", raw)
+            if text:
+                texts.append(text)
+        if not texts:
+            continue
+        full = " ".join(texts)
+        found = match_keywords(full, core_kws)
+        if not found:
+            continue
+        found.sort(key=lambda k: prio_of.get(k, 5))
+        a.pop("extra_text", None)
+        a["matched_keywords"] = found
+        a["priority"] = min(prio_of.get(k, 5) for k in found)
+        a["attachments"] = atts
+        a["content_text"] = full[:CONTENT_TEXT_LIMIT]
+        a["content_checked"] = today
+        a["deep_found"] = True
+        a["collected_at"] = today
+        existing[a["id"]] = a
+        rescued += 1
+    print(f"나라장터 저인망: 규격서 {scanned}건 스캔 / {rescued}건 편입")
 
 
 # ---------------------------------------------------------------- AI 요약
@@ -600,6 +716,7 @@ def main():
         for k in kws:
             prio_of[k] = min(int(level), prio_of.get(k, 9))
     new_count = 0
+    g2b_dragnet = []  # 비매칭 나라장터 용역 — 규격서 저인망 후보
     for a in fetched:
         haystack = a["title"] + " " + a.get("extra_text", "")
         if any(x and x.lower() in haystack.lower() for x in exclude):
@@ -607,6 +724,9 @@ def main():
         kws = g2b_keywords if a["source"] == "나라장터" else keywords
         matched = match_keywords(haystack, kws)
         if not matched and a["source"] == "나라장터":
+            if (str(a.get("field") or "") == "용역"
+                    and any(h in a["title"] for h in G2B_DRAGNET_HINTS)):
+                g2b_dragnet.append(a)
             continue
         matched.sort(key=lambda k: prio_of.get(k, 5))  # 핵심 키워드 태그를 앞에
         a["matched_keywords"] = matched
@@ -661,6 +781,12 @@ def main():
         run_content_extraction(existing, g2b_key, prio_of)
     except Exception as e:  # noqa: BLE001 — 본문 수집 실패가 전체를 막지 않게
         print(f"첨부 본문 추출 단계 오류: {e}")
+
+    # 나라장터 저인망: 제목이 환경 외인 용역 공고의 규격서 스캔
+    try:
+        run_g2b_dragnet(existing, g2b_dragnet, g2b_key, prio_of)
+    except Exception as e:  # noqa: BLE001
+        print(f"나라장터 저인망 단계 오류: {e}")
 
     # 핵심 공고 AI 요약 (ANTHROPIC_API_KEY 있을 때만)
     run_ai_summaries(existing)

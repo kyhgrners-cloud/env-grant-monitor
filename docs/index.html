@@ -9,16 +9,72 @@
 <script src="assets/auth.js"></script>
 <script>gfGuard();</script>
 <style>
-  .s-hint { font-size: .73rem; color: var(--muted); }
+  /* ---- 컴팩트 검색 조건 패널 ---- */
+  .finder-top { max-width: 1160px; margin: 0 auto; padding: 20px 30px 0; }
+  .ft-row1 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .ft-row1 h1 { font-size: 1.2rem; color: #143d2b; margin: 0; }
+  .ft-row1 .sub { font-size: .75rem; color: var(--muted); }
+  .cond-panel {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 13px 15px 11px;
+  }
+  .cond-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; gap: 10px 12px; }
+  .cond-grid label {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    font-size: .7rem; font-weight: 600; color: var(--muted);
+  }
+  .cond-grid input, .cond-grid select {
+    font: inherit; font-size: .82rem; padding: 7px 9px; min-width: 0;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit;
+  }
+  .cond-grid input:focus, .cond-grid select:focus { outline: none; border-color: var(--accent); }
+  .cond-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .s-hint { font-size: .71rem; color: var(--muted); }
   .s-hint b { color: #3e6b52; }
-  .chips.saved { margin-top: 2px; align-items: center; }
-  .chip.ss { display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 11px 5px 13px; font-size: .78rem; }
-  .ss-cnt { font-size: .68rem; color: var(--muted); }
-  .chip.ss .ss-new { font-size: .66rem; font-weight: 700; color: var(--danger);
-    background: var(--danger-soft); padding: 1px 6px; border-radius: 999px; }
-  .ss-del { font-size: .68rem; opacity: .5; padding: 0 1px; }
-  .ss-del:hover { opacity: 1; color: var(--danger); }
+  .cond-actions .s-hint { flex: 1; }
+  .cond-actions button {
+    font: inherit; font-size: .79rem; padding: 7px 16px; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; cursor: pointer;
+  }
+  .cond-actions button:hover { border-color: var(--accent); color: var(--accent); }
+  .cond-actions button.primary {
+    background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+  }
+  .cond-actions button.primary:hover { background: var(--accent-dark); color: #fff; }
+
+  /* ---- 저장된 검색 조건 목록 ---- */
+  .ss-list {
+    margin-top: 10px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 9px 15px 5px;
+  }
+  .ss-list .ss-head { font-size: .72rem; font-weight: 700; color: var(--muted); padding-bottom: 5px; }
+  .ss-item {
+    display: flex; align-items: center; gap: 10px; padding: 7px 0;
+    border-top: 1px solid var(--line-soft); cursor: pointer;
+  }
+  .ss-item:hover { background: #f7faf8; }
+  .ss-item b { font-size: .8rem; flex: none; }
+  .ss-item .ss-sum {
+    flex: 1; min-width: 0; font-size: .7rem; color: var(--muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ss-cnt { flex: none; font-size: .7rem; color: var(--accent); font-weight: 600; }
+  .ss-new {
+    flex: none; font-size: .66rem; font-weight: 700; color: var(--danger);
+    background: var(--danger-soft); padding: 1px 7px; border-radius: 999px;
+  }
+  .ss-del {
+    flex: none; border: 0; background: none; color: var(--closed);
+    cursor: pointer; font-size: .74rem; padding: 2px 5px; border-radius: 6px;
+  }
+  .ss-del:hover { color: var(--danger); background: var(--danger-soft); }
+  .badge.deep { background: var(--danger-soft); color: var(--danger); }
+
+  @media (max-width: 900px) {
+    .finder-top { padding: 14px 16px 0; }
+    .cond-grid { grid-template-columns: 1fr 1fr; }
+    .cond-grid label:first-child { grid-column: span 2; }
+  }
 </style>
 </head>
 <body>
@@ -31,30 +87,60 @@
   API 인증키를 등록하면 실제 공고로 자동 교체됩니다.
 </div>
 
-<header class="hub-hero">
-  <h1>지원사업, 빠르게 찾고 바로 판단하세요</h1>
-  <p id="heroSub">환경 분야 공고를 매일 아침 자동 수집합니다</p>
-  <div class="searchbar">
-    <input type="search" id="q" placeholder="🔍 키워드 검색 · 예: 온실가스 검증 / LCA|전과정평가 -건축">
-    <button class="primary" id="goBtn">검색</button>
+<header class="finder-top">
+  <div class="ft-row1">
+    <h1>파인더</h1>
+    <span class="sub" id="heroSub">—</span>
   </div>
-  <div class="s-hint">띄어쓰기 = <b>모두 포함(AND)</b> · <b>A|B</b> = 둘 중 하나 ·
-    <b>-단어</b> = 제외 — 제목·기관·개요·<b>첨부파일 본문</b>까지 검색합니다</div>
-  <div class="chips">
-    <button class="chip on" id="chipCore">★ 핵심만</button>
-    <button class="chip" id="chipOpen">접수중</button>
-    <button class="chip" data-src="기업마당">기업마당</button>
-    <button class="chip" data-src="나라장터">나라장터</button>
-    <button class="chip" id="chipAll">환경 외 포함</button>
-    <button class="chip" id="ssSave">💾 검색조건 저장</button>
+
+  <div class="cond-panel">
+    <div class="cond-grid">
+      <label>키워드
+        <input type="search" id="q" placeholder="예: 온실가스 검증 / LCA|전과정평가 -건축">
+      </label>
+      <label>지역
+        <input type="text" id="fRegion" placeholder="예: 경기, 서울">
+      </label>
+      <label>기관
+        <input type="text" id="fOrg" placeholder="예: 환경부">
+      </label>
+      <label>출처
+        <select id="fSrc">
+          <option value="">전체</option>
+          <option>기업마당</option>
+          <option>나라장터</option>
+        </select>
+      </label>
+      <label>범위
+        <select id="fScope">
+          <option value="core">★ 핵심만</option>
+          <option value="env" selected>환경 공고</option>
+          <option value="all">전체 포함</option>
+        </select>
+      </label>
+      <label>상태
+        <select id="fOpen">
+          <option value="">전체</option>
+          <option value="open">접수중</option>
+          <option value="due7">마감 7일 이내</option>
+        </select>
+      </label>
+    </div>
+    <div class="cond-actions">
+      <span class="s-hint">키워드: 띄어쓰기 = <b>AND</b> · <b>A|B</b> = 둘 중 하나 ·
+        <b>-단어</b> = 제외 — 제목·기관·개요·<b>첨부파일 본문</b>까지 검색</span>
+      <button id="ssSave">💾 조건 저장</button>
+      <button class="primary" id="goBtn">검색</button>
+    </div>
   </div>
-  <div class="chips saved" id="ssRow" hidden></div>
+
+  <div class="ss-list" id="ssRow" hidden></div>
 </header>
 
 <main class="hub-content">
   <section class="latest">
     <div class="sec-head">
-      <h2>최신 공고</h2>
+      <h2>검색 결과</h2>
       <span id="count"></span>
     </div>
     <div id="list"></div>
@@ -132,10 +218,13 @@ function srcBadge(a) {
   const cls = a.source === "나라장터" ? "src-g2b" : "src-biz";
   return `<span class="badge ${cls}">${esc(a.source)}</span>`;
 }
+/* 제목은 환경 외였지만 첨부 본문에서 핵심 키워드가 발견돼 편입된 공고 */
+function deepBadge(a) {
+  return a.deep_found ? `<span class="badge deep">본문 발견</span>` : "";
+}
 
-/* ---- 칩 상태 ---- */
-const chip = id => document.getElementById(id);
-let srcSel = "";  // "" | 기업마당 | 나라장터
+/* ---- 검색 조건 ---- */
+const $f = id => document.getElementById(id);
 
 /* 검색 대상 전문: 제목·기관·분야·키워드·개요·첨부 본문·AI 요약/키워드 */
 function hayOf(a) {
@@ -164,27 +253,50 @@ function parseQuery(q) {
 }
 function currentCond() {
   return {
-    q: document.getElementById("q").value.trim(),
-    core: chip("chipCore").classList.contains("on"),
-    open: chip("chipOpen").classList.contains("on"),
-    all: chip("chipAll").classList.contains("on"),
-    src: srcSel,
+    q: $f("q").value.trim(),
+    region: $f("fRegion").value.trim(),
+    org: $f("fOrg").value.trim(),
+    src: $f("fSrc").value,
+    scope: $f("fScope").value,
+    state: $f("fOpen").value,
   };
 }
+/* 이전 형식(핵심만/접수중 토글) 저장분 호환 */
+function normCond(c) {
+  if (c.scope === undefined) {
+    c = Object.assign({}, c, {
+      scope: c.core ? "core" : (c.all ? "all" : "env"),
+      state: c.open ? "open" : "",
+      region: c.region || "",
+      org: c.org || "",
+    });
+  }
+  return c;
+}
 function filterBy(cond) {
+  cond = normCond(cond);
   const pq = parseQuery(cond.q);
+  const regions = (cond.region || "").toLowerCase().split(/[,\s]+/).filter(Boolean);
+  const org = (cond.org || "").toLowerCase();
   const list = DATA.announcements.filter(a => {
-    if (!cond.all && !(a.matched_keywords || []).length) return false;
-    if (cond.core && (a.priority ?? 99) > 1) return false;
+    if (cond.scope !== "all" && !(a.matched_keywords || []).length) return false;
+    if (cond.scope === "core" && (a.priority ?? 99) > 1) return false;
     if (cond.src && a.source !== cond.src) return false;
+    if (regions.length) {
+      const rh = [a.region_limit, a.organization, a.title]
+        .filter(Boolean).join(" ").toLowerCase();
+      if (!regions.some(r => rh.includes(r))) return false;
+    }
+    if (org && !(a.organization || "").toLowerCase().includes(org)) return false;
     if (pq.must.length || pq.not.length) {
       const hay = hayOf(a);
       if (!pq.must.every(alts => alts.some(t => hay.includes(t)))) return false;
       if (pq.not.some(t => hay.includes(t))) return false;
     }
-    if (cond.open) {
+    if (cond.state) {
       const d = dday(a);
       if (d === null || d < 0) return false;
+      if (cond.state === "due7" && d > 7) return false;
     }
     return true;
   });
@@ -215,7 +327,7 @@ function render() {
         <h2>${esc(a.title)}</h2>
         <div class="org">${esc(a.organization || "기관 미상")}${a.published ? ` · 게시 ${esc(a.published)}` : ""}</div>
       </div>
-      <div class="fr-side">${prBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
+      <div class="fr-side">${prBadge(a)}${deepBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
     </article>`;
   }).join("");
 
@@ -291,7 +403,7 @@ function openDetail(id) {
 
   document.getElementById("detail").innerHTML = `
     <button class="m-close" onclick="closeDetail()" aria-label="닫기">✕</button>
-    <div class="d-badges">${prBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
+    <div class="d-badges">${prBadge(a)}${deepBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
     <h2>${esc(a.title)}</h2>
     <div class="d-meta">
       <span><b>기관</b>${esc(a.organization || "기관 미상")}</span>
@@ -331,23 +443,11 @@ document.getElementById("list").addEventListener("click", e => {
   if (row) openDetail(row.dataset.id);
 });
 
-/* ---- 칩 동작 ---- */
-["chipCore", "chipOpen", "chipAll"].forEach(id =>
-  chip(id).addEventListener("click", () => {
-    chip(id).classList.toggle("on");
-    SHOW = 10; render();
-  }));
-document.querySelectorAll(".chip[data-src]").forEach(c =>
-  c.addEventListener("click", () => {
-    const v = c.dataset.src;
-    srcSel = (srcSel === v) ? "" : v;
-    document.querySelectorAll(".chip[data-src]").forEach(x =>
-      x.classList.toggle("on", x.dataset.src === srcSel));
-    SHOW = 10; render();
-  }));
-document.getElementById("q").addEventListener("input", () => {
-  SHOW = 30; render();
-});
+/* ---- 조건 입력 동작 (입력 즉시 반영) ---- */
+["q", "fRegion", "fOrg"].forEach(id =>
+  $f(id).addEventListener("input", () => { SHOW = 30; render(); }));
+["fSrc", "fScope", "fOpen"].forEach(id =>
+  $f(id).addEventListener("change", () => { SHOW = 30; render(); }));
 document.getElementById("goBtn").addEventListener("click", () => {
   SHOW = 30; render();
 });
@@ -364,22 +464,39 @@ function loadSS() {
 function saveSS(l) { localStorage.setItem(SS_KEY, JSON.stringify(l)); }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
 
+const SCOPE_LABEL = { core: "★ 핵심만", env: "환경 공고", all: "전체 포함" };
+const STATE_LABEL = { open: "접수중", due7: "마감 7일 이내" };
+function condSummary(s) {
+  return [
+    s.q,
+    s.region ? "지역: " + s.region : "",
+    s.org ? "기관: " + s.org : "",
+    s.src,
+    s.scope !== "env" ? SCOPE_LABEL[s.scope] : "",
+    STATE_LABEL[s.state] || "",
+  ].filter(Boolean).join(" · ") || "조건 없음";
+}
 function renderSS() {
-  const row = document.getElementById("ssRow");
+  const row = $f("ssRow");
   const list = loadSS();
   if (!DATA || !list.length) { row.hidden = true; row.innerHTML = ""; return; }
   row.hidden = false;
-  row.innerHTML = `<span class="s-hint">저장된 검색:</span>` + list.map((s, i) => {
-    const matches = filterBy(s);
-    const nw = s.lastRun
-      ? matches.filter(a => (a.published || "") > s.lastRun).length : 0;
-    return `<button class="chip ss" data-i="${i}" title="${esc(s.q || "")}">
-      ${esc(s.name)} <span class="ss-cnt">${matches.length}건</span>
-      ${nw ? `<span class="ss-new">+${nw} NEW</span>` : ""}
-      <span class="ss-del" data-del="${i}" title="삭제">✕</span></button>`;
-  }).join("");
+  row.innerHTML = `<div class="ss-head">내 검색 조건 — 클릭하면 바로 검색됩니다</div>` +
+    list.map((s0, i) => {
+      const s = normCond(s0);
+      const matches = filterBy(s);
+      const nw = s0.lastRun
+        ? matches.filter(a => (a.published || "") > s0.lastRun).length : 0;
+      return `<div class="ss-item" data-i="${i}">
+        <b>${esc(s0.name)}</b>
+        <span class="ss-sum">${esc(condSummary(s))}</span>
+        ${nw ? `<span class="ss-new">+${nw} NEW</span>` : ""}
+        <span class="ss-cnt">${matches.length}건</span>
+        <button class="ss-del" data-del="${i}" title="삭제">✕</button>
+      </div>`;
+    }).join("");
 }
-document.getElementById("ssRow").addEventListener("click", e => {
+$f("ssRow").addEventListener("click", e => {
   const del = e.target.closest(".ss-del");
   if (del) {
     e.stopPropagation();
@@ -388,26 +505,26 @@ document.getElementById("ssRow").addEventListener("click", e => {
     saveSS(l); renderSS();
     return;
   }
-  const btn = e.target.closest(".chip.ss");
-  if (!btn) return;
-  const idx = +btn.dataset.i;
+  const item = e.target.closest(".ss-item");
+  if (!item) return;
+  const idx = +item.dataset.i;
   const l = loadSS();
-  const s = l[idx];
-  if (!s) return;
-  document.getElementById("q").value = s.q || "";
-  chip("chipCore").classList.toggle("on", !!s.core);
-  chip("chipOpen").classList.toggle("on", !!s.open);
-  chip("chipAll").classList.toggle("on", !!s.all);
-  srcSel = s.src || "";
-  document.querySelectorAll(".chip[data-src]").forEach(x =>
-    x.classList.toggle("on", x.dataset.src === srcSel));
+  if (!l[idx]) return;
+  const s = normCond(l[idx]);
+  $f("q").value = s.q || "";
+  $f("fRegion").value = s.region || "";
+  $f("fOrg").value = s.org || "";
+  $f("fSrc").value = s.src || "";
+  $f("fScope").value = s.scope || "env";
+  $f("fOpen").value = s.state || "";
   l[idx].lastRun = todayStr();
   saveSS(l);
   SHOW = 30; render(); renderSS();
 });
-document.getElementById("ssSave").addEventListener("click", () => {
+$f("ssSave").addEventListener("click", () => {
   const cond = currentCond();
-  const name = prompt("이 검색조건의 이름을 입력하세요", cond.q || "내 검색");
+  const name = prompt("이 검색조건의 이름을 입력하세요",
+    cond.q || cond.region || cond.org || "내 검색");
   if (!name || !name.trim()) return;
   const l = loadSS();
   l.unshift(Object.assign({ name: name.trim().slice(0, 20), lastRun: todayStr() }, cond));
