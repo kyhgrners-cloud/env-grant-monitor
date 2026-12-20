@@ -6,153 +6,210 @@
 <title>파인더 — G-PM</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="assets/auth.js"></script>
 <script>gfGuard();</script>
 <style>
-  /* ---- 컴팩트 검색 조건 패널 ---- */
-  .finder-top { max-width: 1160px; margin: 0 auto; padding: 20px 30px 0; }
-  .ft-row1 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
-  .ft-row1 h1 { font-size: 1.2rem; color: #143d2b; margin: 0; }
-  .ft-row1 .sub { font-size: .75rem; color: var(--muted); }
-  .cond-panel {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 12px; padding: 13px 15px 11px;
-  }
-  .cond-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr; gap: 10px 12px; }
-  .cond-grid label.w2 { grid-column: span 2; }
-  .cond-grid .r2 { display: flex; gap: 6px; }
-  .cond-grid .r2 > select { flex: 1; min-width: 0; }
-  .cond-grid label {
-    display: flex; flex-direction: column; gap: 4px; min-width: 0;
-    font-size: .7rem; font-weight: 600; color: var(--muted);
-  }
-  .cond-grid input, .cond-grid select {
-    font: inherit; font-size: .82rem; padding: 7px 9px; min-width: 0;
-    border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit;
-  }
-  .cond-grid input:focus, .cond-grid select:focus { outline: none; border-color: var(--accent); }
-  .cond-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-  .s-hint { font-size: .71rem; color: var(--muted); }
-  .s-hint b { color: #3e6b52; }
-  .cond-actions .s-hint { flex: 1; }
-  .cond-actions button {
-    font: inherit; font-size: .79rem; padding: 7px 16px; border-radius: 8px;
-    border: 1px solid var(--line); background: #fff; cursor: pointer;
-  }
-  .cond-actions button:hover { border-color: var(--accent); color: var(--accent); }
-  .cond-actions button.primary {
-    background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
-  }
-  .cond-actions button.primary:hover { background: var(--accent-dark); color: #fff; }
+  /* ============ 2안 소프트 모던 ============ */
+  body { font-family: "Pretendard Variable", Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.012em; }
+  .main { background: linear-gradient(160deg, #f4f8f5, #edf3ee 60%, #eaf1ec); }
 
-  /* ---- 저장된 검색 조건 목록 ---- */
-  .ss-list {
-    margin-top: 10px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 12px; padding: 9px 15px 5px;
-  }
-  .ss-list .ss-head { font-size: .72rem; font-weight: 700; color: var(--muted); padding-bottom: 5px; }
-  .ss-item {
-    display: flex; align-items: center; gap: 10px; padding: 7px 0;
-    border-top: 1px solid var(--line-soft); cursor: pointer;
-  }
-  .ss-item:hover { background: #f7faf8; }
-  .ss-item b { font-size: .8rem; flex: none; }
-  .ss-item .ss-sum {
-    flex: 1; min-width: 0; font-size: .7rem; color: var(--muted);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .ss-cnt { flex: none; font-size: .7rem; color: var(--accent); font-weight: 600; }
-  .ss-new {
-    flex: none; font-size: .66rem; font-weight: 700; color: var(--danger);
-    background: var(--danger-soft); padding: 1px 7px; border-radius: 999px;
-  }
-  .ss-del {
-    flex: none; border: 0; background: none; color: var(--closed);
-    cursor: pointer; font-size: .74rem; padding: 2px 5px; border-radius: 6px;
-  }
-  .ss-del:hover { color: var(--danger); background: var(--danger-soft); }
-  .badge.deep { background: var(--danger-soft); color: var(--danger); }
+  .finder-top { max-width: 1200px; width: 100%; margin: 0 auto; padding: 26px 30px 0; }
+  .ft-row1 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .ft-row1 h1 { font-size: 1.3rem; font-weight: 750; color: #17201b; margin: 0; }
+  .ft-row1 .sub { font-size: .76rem; color: #71836f; }
 
-  /* ---- 결과 행 별표 ---- */
-  .f-row { position: relative; }
-  .rstar {
-    flex: none; align-self: flex-start;
-    background: none; border: 0; cursor: pointer;
-    font-size: 1.05rem; line-height: 1; padding: 2px 4px;
-    color: #c8d2cc;
+  /* ---- 조건 빌더 카드 ---- */
+  .builder {
+    background: rgba(255,255,255,.88); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.9); border-radius: 20px; padding: 16px 18px;
+    box-shadow: 0 20px 50px rgba(23,46,34,.1);
   }
-  .rstar:hover { color: #e3a008; }
-  .rstar.on { color: #e3a008; }
+  .cond { display: flex; align-items: center; gap: 9px; padding: 4px 0; }
+  .joint {
+    width: 70px; flex: none; text-align: center; font-size: .72rem; font-weight: 800;
+    border-radius: 9px; padding: 9px 0; border: 0; font-family: inherit;
+    letter-spacing: 0; appearance: none; -webkit-appearance: none; cursor: pointer;
+    text-align-last: center;
+  }
+  span.joint.first { color: #9aab9c; font-size: .66rem; letter-spacing: .1em; font-weight: 700; background: none; cursor: default; }
+  .joint.and { background: #0e7a4c; color: #fff; box-shadow: 0 4px 12px rgba(14,122,76,.25); }
+  .joint.or  { background: #fff; color: #0e7a4c; border: 1.5px solid #0e7a4c; }
+  .joint.not { background: #fff; color: #d1402c; border: 1.5px solid #f3c4ba; }
+  .cond .scope {
+    flex: none; width: 108px; font: inherit; font-size: .78rem; font-weight: 650; color: #44544a;
+    background: #f2f6f2; border: 0; border-radius: 10px; padding: 10px 10px; cursor: pointer;
+  }
+  .cond .inp { flex: 1; background: #f2f6f2; border-radius: 10px; padding: 0 14px; display: flex; align-items: center; min-width: 0; }
+  .cond .inp input {
+    border: 0; outline: 0; background: transparent; font: inherit; font-size: .88rem;
+    width: 100%; padding: 10px 0; color: #17201b;
+  }
+  .cond .inp input::placeholder { color: #9aab9c; }
+  .cond .cx {
+    flex: none; width: 26px; border: 0; background: none; color: #c3cfc4;
+    font-size: .85rem; cursor: pointer; border-radius: 6px; padding: 3px 0;
+  }
+  .cond .cx:hover { color: #d1402c; background: #ffe9e4; }
+  .cond .cx-ph { flex: none; width: 26px; }
 
-  /* ---- 목록 ↔ 지도 전환 탭 ---- */
+  .addrow { display: flex; gap: 8px; padding: 9px 0 3px 79px; align-items: center; flex-wrap: wrap; }
+  .addbtn {
+    font: inherit; font-size: .74rem; font-weight: 700; border-radius: 999px; padding: 7px 15px;
+    border: 1.5px dashed #c9d6ca; color: #44544a; background: transparent; cursor: pointer;
+  }
+  .addbtn b { color: #0e7a4c; }
+  .addbtn.not b { color: #d1402c; }
+  .addbtn:hover { border-style: solid; border-color: #0e7a4c; }
+  .addbtn.not:hover { border-color: #d1402c; }
+  .gobtn {
+    margin-left: auto; background: linear-gradient(135deg, #10b85c, #0a6a40); color: #fff;
+    border: 0; font: inherit; font-size: .84rem; font-weight: 750; padding: 10px 28px;
+    border-radius: 12px; cursor: pointer; box-shadow: 0 8px 22px rgba(14,122,76,.32);
+  }
+  .gobtn:hover { filter: brightness(1.05); }
+
+  /* ---- 보조 필터 (출처·범위·게시·마감·예산·정렬·옵션) ---- */
+  .subrow {
+    display: flex; gap: 7px; margin-top: 11px; padding-top: 11px;
+    border-top: 1px solid #edf2ed; flex-wrap: wrap; align-items: center;
+  }
+  .fsel {
+    display: flex; align-items: center; gap: 5px;
+    font-size: .72rem; font-weight: 650; color: #8d9e8d;
+    background: #fff; border: 1px solid #e2eae3; border-radius: 999px; padding: 4px 6px 4px 12px;
+  }
+  .fsel select, .fsel input {
+    font: inherit; font-size: .74rem; font-weight: 650; color: #0e7a4c;
+    border: 0; background: transparent; outline: 0; cursor: pointer; max-width: 110px;
+  }
+  .fsel input { width: 64px; cursor: text; }
+
+  /* ---- 저장 조건 칩 ---- */
+  .saverow { display: flex; gap: 7px; align-items: center; margin-top: 11px; padding-top: 11px; border-top: 1px solid #edf2ed; flex-wrap: wrap; }
+  .saverow .cap { font-size: .66rem; font-weight: 700; letter-spacing: .12em; color: #9aab9c; flex: none; }
+  .sschips { display: flex; gap: 7px; flex-wrap: wrap; flex: 1; min-width: 0; }
+  .schip {
+    font-size: .74rem; font-weight: 650; color: #0a5c39; background: #e3f2e8;
+    border-radius: 999px; padding: 5px 7px 5px 13px; display: flex; gap: 6px; align-items: center;
+    cursor: pointer; border: 1px solid transparent;
+  }
+  .schip:hover { border-color: #0e7a4c; }
+  .schip .n { background: #ff5d45; color: #fff; font-size: .6rem; font-weight: 800; border-radius: 999px; padding: 2px 6px; }
+  .schip .scnt { font-size: .66rem; color: #71836f; font-weight: 600; }
+  .schip .sdel { border: 0; background: none; color: #9ec4ab; cursor: pointer; font-size: .72rem; padding: 0 3px; border-radius: 99px; }
+  .schip .sdel:hover { color: #d1402c; }
+  .ss-none { font-size: .72rem; color: #9aab9c; }
+  .keep {
+    margin-left: auto; font: inherit; font-size: .74rem; font-weight: 650; color: #44544a;
+    border: 1px solid #e2eae3; background: #fff; border-radius: 999px; padding: 6px 15px; cursor: pointer; flex: none;
+  }
+  .keep:hover { border-color: #0e7a4c; color: #0e7a4c; }
+
+  /* ---- 결과 목록 (흰 카드 행) ---- */
   .sec-head { gap: 10px; }
-  .vtab { display: flex; gap: 4px; margin-left: auto; }
+  .sec-head h2 { font-weight: 750; }
+  .vtab { display: flex; gap: 4px; margin-left: auto; background: #fff; border-radius: 11px; padding: 3px; box-shadow: 0 2px 10px rgba(23,46,34,.07); }
   .vtab button {
-    font: inherit; font-size: .78rem; padding: 5px 12px; cursor: pointer;
-    border: 1px solid var(--line-soft); background: var(--card);
-    border-radius: 8px; color: var(--muted);
+    font: inherit; font-size: .76rem; font-weight: 600; padding: 5px 14px; cursor: pointer;
+    border: 0; background: transparent; border-radius: 8px; color: #71836f;
   }
-  .vtab button.on {
-    background: var(--accent-soft); border-color: var(--accent);
-    color: var(--accent-dark); font-weight: 600;
+  .vtab button.on { background: #0e7a4c; color: #fff; }
+  #list { display: flex; flex-direction: column; gap: 9px; }
+  .r-row {
+    display: flex; align-items: center; gap: 13px; background: #fff; border-radius: 15px;
+    padding: 13px 17px; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(23,46,34,.05); border: 1px solid rgba(226,234,227,.6);
+    transition: box-shadow .15s, transform .15s;
   }
-  #mapFrame {
-    width: 100%; height: 640px; border: 1px solid var(--line-soft);
-    border-radius: 14px; background: #fff; display: block;
+  .r-row:hover { box-shadow: 0 8px 24px rgba(23,46,34,.1); transform: translateY(-1px); }
+  .r-row.hot { border: 1.5px solid #ffd9d2; }
+  .r-row.closed { opacity: .55; }
+  .rstar { flex: none; background: none; border: 0; cursor: pointer; font-size: .95rem; line-height: 1; padding: 2px; color: #d6ddd6; }
+  .rstar:hover, .rstar.on { color: #f4b812; }
+  .r-row .body { flex: 1; min-width: 0; }
+  .r-row h2 { font-size: .92rem; font-weight: 700; letter-spacing: -.015em; display: inline; line-height: 1.4; }
+  .badge.deep { background: #ffe9e4; color: #d1402c; }
+  .r-row .sub { font-size: .71rem; color: #8d9e8d; margin-top: 4px; }
+  .r-row .sub b { color: #44544a; font-weight: 600; }
+  .hit {
+    font-size: .66rem; color: #0a6a40; background: #eaf5ec; border-radius: 5px;
+    padding: 2px 7px; margin-right: 6px; font-weight: 700;
   }
+  .r-row .body { flex: 1 1 0; min-width: 220px; }
+  .rtags { flex: none; display: flex; gap: 5px; max-width: 200px; overflow: hidden; }
+  .rtag { font-size: .66rem; font-weight: 650; color: #0a6a40; background: #f0f7f1; border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+  .rtag.core { color: #9a6b00; background: #fff4d6; }
+  .rsrc { flex: none; width: 58px; font-size: .64rem; font-weight: 700; text-align: center; border-radius: 7px; padding: 4px 0; }
+  .rsrc.g { color: #2d5bbf; background: #e7eefc; }
+  .rsrc.b { color: #0a6a40; background: #e3f2e8; }
+  .rdd { flex: none; width: 64px; text-align: right; }
+  .rdd .num { font-size: .98rem; font-weight: 800; letter-spacing: -.02em; color: #9a6b00; }
+  .rdd .num.hot { color: #e04630; }
+  .rdd .num.off { color: #9aab9c; font-size: .78rem; font-weight: 700; }
+  .rdd small { display: block; font-size: .62rem; color: #9aab9c; }
+  #moreWrap button {
+    font: inherit; font-size: .78rem; font-weight: 600; color: #44544a; cursor: pointer;
+    background: #fff; border: 0; padding: 10px 28px; border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(23,46,34,.07);
+  }
+  #mapFrame { width: 100%; height: 640px; border: 1px solid rgba(226,234,227,.8); border-radius: 16px; background: #fff; display: block; }
 
   /* ---- 상세 모달: 넓은 2단 레이아웃 ---- */
-  .modal { max-width: 1060px; }
-  .modal > #detail > h2, .modal h2 { line-height: 1.35; }
-  .d-grid {
-    display: grid; grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 18px; margin-top: 14px; align-items: start;
-  }
+  .modal { max-width: 1060px; border-radius: 20px; }
+  .modal h2 { line-height: 1.35; letter-spacing: -.02em; }
+  .d-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; margin-top: 14px; align-items: start; }
   .d-main { min-width: 0; }
-  .d-side {
-    display: flex; flex-direction: column; gap: 10px;
-    position: sticky; top: 0;
-  }
+  .d-side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; }
   .d-dday {
-    text-align: center; border-radius: 12px; padding: 12px;
-    background: var(--accent-soft); color: var(--accent-dark);
-    font-size: 1.3rem; font-weight: 700;
+    text-align: center; border-radius: 14px; padding: 12px;
+    background: #e3f2e8; color: #0a5c39; font-size: 1.3rem; font-weight: 800;
   }
   .d-dday small { display: block; font-size: .75rem; font-weight: 500; margin-top: 2px; opacity: .8; }
-  .d-dday.hot { background: var(--danger-soft); color: var(--danger); }
+  .d-dday.hot { background: #ffe9e4; color: #e04630; }
   .d-dday.over { background: #eef1ef; color: var(--closed); }
-  .d-side-sec {
-    background: #f6faf7; border-radius: 10px; padding: 10px 12px; font-size: .8rem;
-  }
-  .d-side-sec h4 { font-size: .75rem; color: var(--accent); margin-bottom: 6px; }
+  .d-side-sec { background: #f4f8f5; border-radius: 12px; padding: 10px 12px; font-size: .8rem; }
+  .d-side-sec h4 { font-size: .73rem; color: #0e7a4c; margin-bottom: 6px; }
   .d-fact { display: flex; gap: 8px; padding: 3px 0; align-items: baseline; }
-  .d-fact b { flex: none; width: 56px; color: var(--muted); font-weight: 600; font-size: .74rem; }
-  .d-fact span { color: var(--ink); min-width: 0; word-break: break-all; }
+  .d-fact b { flex: none; width: 56px; color: #8d9e8d; font-weight: 600; font-size: .72rem; }
+  .d-fact span { color: #17201b; min-width: 0; word-break: break-all; }
   .d-acts { display: flex; flex-direction: column; gap: 6px; }
   .d-acts .btn {
     text-align: center; text-decoration: none; display: block; cursor: pointer;
-    padding: 9px 12px; border-radius: 10px; font-size: .83rem; font: inherit;
-    border: 1px solid var(--line); color: var(--ink); background: var(--card);
+    padding: 9px 12px; border-radius: 11px; font-size: .82rem; font: inherit;
+    border: 1px solid #e2eae3; color: #17201b; background: #fff;
   }
-  .d-acts .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .d-acts .btn.primary:hover { background: var(--accent-dark); }
-  .d-acts .btn:hover { border-color: var(--accent); }
+  .d-acts .btn.primary {
+    background: linear-gradient(135deg, #10b85c, #0a6a40); border: 0; color: #fff; font-weight: 700;
+    box-shadow: 0 6px 16px rgba(14,122,76,.28);
+  }
+  .d-acts .btn:hover { border-color: #0e7a4c; }
+  .d-acts .btn.primary:hover { filter: brightness(1.05); }
   .d-li { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
   .d-num {
     flex: none; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--accent); color: #fff; font-size: .68rem; font-weight: 700;
-    display: inline-flex; align-items: center; justify-content: center;
-    transform: translateY(2px);
+    background: #0e7a4c; color: #fff; font-size: .66rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; transform: translateY(2px);
   }
   @media (max-width: 860px) {
     .d-grid { grid-template-columns: 1fr; }
     .d-side { position: static; }
   }
-
-  @media (max-width: 900px) {
-    .finder-top { padding: 14px 16px 0; }
-    .cond-grid { grid-template-columns: 1fr 1fr; }
-    .cond-grid label:first-child { grid-column: span 2; }
+  .hub-content { max-width: 1200px; }
+  @media (max-width: 1360px) {
+    .rtags { display: none; }
+  }
+  /* 좁은 화면: 프로젝트 패널을 아래로 내려 가로 넘침 방지 */
+  @media (max-width: 1240px) {
+    .hub-content { flex-direction: column; }
+    .hub-side { width: auto; align-self: stretch; }
+    .latest { width: 100%; }
+  }
+  @media (max-width: 760px) {
+    .finder-top { padding: 16px 14px 0; }
+    .cond { flex-wrap: wrap; }
+    .cond .scope { width: 90px; }
+    .addrow { padding-left: 0; }
   }
 </style>
 </head>
@@ -172,36 +229,32 @@
     <span class="sub" id="heroSub">—</span>
   </div>
 
-  <div class="cond-panel">
-    <div class="cond-grid">
-      <label class="w2">키워드
-        <input type="search" id="q" placeholder="예: 온실가스 검증 / LCA|전과정평가 -건축">
-      </label>
-      <label>지역
-        <input type="text" id="fRegion" placeholder="예: 경기, 서울">
-      </label>
-      <label>기관
-        <input type="text" id="fOrg" placeholder="예: 환경부">
-      </label>
-      <label>출처
+  <div class="builder">
+    <!-- 조건 빌더: AND / OR / 제외 행을 쌓는다 -->
+    <div id="condRows"></div>
+    <div class="addrow">
+      <button id="addAnd" class="addbtn" type="button"><b>+ AND</b> 조건</button>
+      <button id="addOr" class="addbtn" type="button"><b>+ OR</b> 조건</button>
+      <button id="addNot" class="addbtn not" type="button"><b>+ 제외</b> 조건</button>
+      <button class="gobtn" id="goBtn" type="button">⌕ 검색</button>
+    </div>
+
+    <div class="subrow">
+      <label class="fsel">출처
         <select id="fSrc">
           <option value="">전체</option>
           <option>기업마당</option>
           <option>나라장터</option>
         </select>
       </label>
-      <label>범위
+      <label class="fsel">범위
         <select id="fScope">
           <option value="core">★ 핵심만</option>
           <option value="env" selected>환경 공고</option>
           <option value="all">전체 포함</option>
         </select>
       </label>
-
-      <label class="w2">매칭 태그 (키워드 태그에서만 찾기)
-        <input type="text" id="fTag" placeholder="예: EPD 배출권 (모두 포함)">
-      </label>
-      <label>게시 기간
+      <label class="fsel">게시
         <select id="fPub">
           <option value="">전체</option>
           <option value="1">오늘</option>
@@ -209,7 +262,7 @@
           <option value="30">최근 30일</option>
         </select>
       </label>
-      <label>마감
+      <label class="fsel">마감
         <select id="fDue">
           <option value="">전체</option>
           <option value="open">접수중</option>
@@ -218,34 +271,32 @@
           <option value="30">30일 이내</option>
         </select>
       </label>
-      <label>최소 예산 (백만원)
-        <input type="number" id="fBudget" min="0" step="10" placeholder="예: 100">
+      <label class="fsel">최소 예산(백만)
+        <input type="number" id="fBudget" min="0" step="10" placeholder="-">
       </label>
-      <label>정렬 · 옵션
-        <div class="r2">
-          <select id="fSort" title="정렬">
-            <option value="pr">우선순위순</option>
-            <option value="new">최신 게시순</option>
-            <option value="due">마감 임박순</option>
-          </select>
-          <select id="fEtc" title="옵션">
-            <option value="">전체</option>
-            <option value="star">★ 별표만</option>
-            <option value="deep">본문 발견만</option>
-            <option value="ai">AI 요약 있음</option>
-          </select>
-        </div>
+      <label class="fsel">정렬
+        <select id="fSort">
+          <option value="pr">우선순위순</option>
+          <option value="new">최신 게시순</option>
+          <option value="due">마감 임박순</option>
+        </select>
+      </label>
+      <label class="fsel">옵션
+        <select id="fEtc">
+          <option value="">전체</option>
+          <option value="star">★ 별표만</option>
+          <option value="deep">본문 발견만</option>
+          <option value="ai">AI 요약 있음</option>
+        </select>
       </label>
     </div>
-    <div class="cond-actions">
-      <span class="s-hint">키워드: 띄어쓰기 = <b>AND</b> · <b>A|B</b> = 둘 중 하나 ·
-        <b>-단어</b> = 제외 — 제목·기관·개요·<b>첨부파일 본문</b>까지 검색</span>
-      <button id="ssSave">💾 조건 저장</button>
-      <button class="primary" id="goBtn">검색</button>
+
+    <div class="saverow">
+      <span class="cap">내 조건</span>
+      <span class="sschips" id="ssRow"></span>
+      <button id="ssSave" class="keep" type="button">💾 현재 조건 저장</button>
     </div>
   </div>
-
-  <div class="ss-list" id="ssRow" hidden></div>
 </header>
 
 <main class="hub-content">
@@ -355,7 +406,7 @@ function hayOf(a) {
   }
   return a._hay;
 }
-/* 질의 문법: 공백 = AND, A|B = OR, -단어 = 제외 */
+/* (구버전 저장 조건 변환용) 공백 = AND, A|B = OR, -단어 = 제외 */
 function parseQuery(q) {
   const must = [], not_ = [];
   (q || "").toLowerCase().split(/\s+/).filter(Boolean).forEach(t => {
@@ -367,6 +418,7 @@ function parseQuery(q) {
   });
   return { must, not: not_ };
 }
+
 /* ---- 별표 (홈과 같은 저장소 공유) ---- */
 const STAR_KEY = "star-data-v1";
 let STARS = (() => {
@@ -378,14 +430,120 @@ function toggleStar(id) {
   localStorage.setItem(STAR_KEY, JSON.stringify([...STARS]));
 }
 
+/* ============ 조건 빌더 ============ */
+/* 행: { j: "first"|"and"|"or"|"not", sc: 대상, v: 검색어 }
+   행 안의 쉼표·띄어쓰기·| = 둘 중 하나(OR), 행과 행은 AND/OR/제외로 연결 */
+let ROWS = [{ j: "first", sc: "all", v: "" }];
+const SC_OPTS = [
+  ["all", "전체"], ["title", "제목"], ["tag", "매칭 태그"],
+  ["org", "기관"], ["region", "지역"], ["content", "개요·본문"],
+];
+const SC_LABEL = Object.fromEntries(SC_OPTS);
+const J_LABEL = { and: "AND", or: "OR", not: "제외" };
+
+function renderBuilder(focusLast) {
+  const el = $f("condRows");
+  el.innerHTML = ROWS.map((r, i) => `
+    <div class="cond" data-i="${i}">
+      ${i === 0
+        ? `<span class="joint first">조건 1</span>`
+        : `<select class="cj joint ${r.j}">${["and", "or", "not"].map(v =>
+            `<option value="${v}" ${r.j === v ? "selected" : ""}>${J_LABEL[v]}</option>`).join("")}</select>`}
+      <select class="cs scope">${SC_OPTS.map(([v, l]) =>
+        `<option value="${v}" ${r.sc === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <div class="inp"><input class="cv" value="${esc(r.v)}"
+        placeholder="${i === 0 ? "예: LCA — 쉼표·띄어쓰기로 여러 단어를 쓰면 둘 중 하나만 있어도 일치" : "검색어"}"></div>
+      ${i > 0 ? `<button class="cx" type="button" title="조건 삭제">✕</button>` : `<span class="cx-ph"></span>`}
+    </div>`).join("");
+  if (focusLast) {
+    const inps = el.querySelectorAll(".cv");
+    if (inps.length) inps[inps.length - 1].focus();
+  }
+}
+$f("condRows").addEventListener("input", e => {
+  const inp = e.target.closest(".cv");
+  if (!inp) return;
+  const i = +inp.closest(".cond").dataset.i;
+  ROWS[i].v = inp.value;
+  SHOW = 30; render();
+});
+$f("condRows").addEventListener("change", e => {
+  const cond = e.target.closest(".cond");
+  if (!cond) return;
+  const i = +cond.dataset.i;
+  if (e.target.classList.contains("cj")) {
+    ROWS[i].j = e.target.value;
+    e.target.className = "cj joint " + e.target.value;
+  } else if (e.target.classList.contains("cs")) {
+    ROWS[i].sc = e.target.value;
+  }
+  SHOW = 30; render();
+});
+$f("condRows").addEventListener("click", e => {
+  const x = e.target.closest(".cx");
+  if (!x) return;
+  ROWS.splice(+x.closest(".cond").dataset.i, 1);
+  renderBuilder();
+  SHOW = 30; render();
+});
+function addRow(j) {
+  ROWS.push({ j, sc: "all", v: "" });
+  renderBuilder(true);
+}
+$f("addAnd").addEventListener("click", () => addRow("and"));
+$f("addOr").addEventListener("click", () => addRow("or"));
+$f("addNot").addEventListener("click", () => addRow("not"));
+
+/* 행 평가 */
+function rowHay(a, sc) {
+  switch (sc) {
+    case "title": return (a.title || "").toLowerCase();
+    case "tag": return [...(a.matched_keywords || []), ...(a.ai_keywords || [])].join(" ").toLowerCase();
+    case "org": return (a.organization || "").toLowerCase();
+    case "region": return [a.region_limit, a.organization, a.title].filter(Boolean).join(" ").toLowerCase();
+    case "content": return [a.summary_raw, a.content_text].filter(Boolean).join(" ").toLowerCase();
+    default: return hayOf(a);
+  }
+}
+function rowTerms(v) {
+  return (v || "").toLowerCase().split(/[,\s|]+/).filter(t => t && t !== "또는");
+}
+function evalRows(a, rows) {
+  let r = null;
+  for (const row of rows || []) {
+    const terms = rowTerms(row.v);
+    if (!terms.length) continue;
+    const hay = rowHay(a, row.sc);
+    const m = terms.some(t => hay.includes(t));
+    if (r === null) r = row.j === "not" ? !m : m;
+    else if (row.j === "or") r = r || m;
+    else if (row.j === "not") r = r && !m;
+    else r = r && m;
+  }
+  return r === null ? true : r;
+}
+/* 어느 자리에서 걸렸는지 근거 표시 */
+function hitInfo(a, rows) {
+  for (const row of rows || []) {
+    if (row.j === "not") continue;
+    const raw = (row.v || "").split(/[,\s|]+/).filter(t => t && t !== "또는");
+    for (const t of raw) {
+      const tl = t.toLowerCase();
+      if ((a.title || "").toLowerCase().includes(tl)) return { label: "제목", term: t };
+      const tagHay = [...(a.matched_keywords || []), ...(a.ai_keywords || [])].join(" ").toLowerCase();
+      if (tagHay.includes(tl)) return { label: "태그", term: t };
+      if ((a.summary_raw || "").toLowerCase().includes(tl)) return { label: "개요", term: t };
+      if ((a.content_text || "").toLowerCase().includes(tl)) return { label: "본문", term: t };
+    }
+  }
+  return null;
+}
+
 function currentCond() {
   return {
-    q: $f("q").value.trim(),
-    region: $f("fRegion").value.trim(),
-    org: $f("fOrg").value.trim(),
+    rows: ROWS.filter(r => (r.v || "").trim()).map(r => ({ j: r.j, sc: r.sc, v: r.v.trim() })),
     src: $f("fSrc").value,
     scope: $f("fScope").value,
-    tag: $f("fTag").value.trim(),
     pub: $f("fPub").value,
     due: $f("fDue").value,
     budget: $f("fBudget").value,
@@ -393,47 +551,39 @@ function currentCond() {
     etc: $f("fEtc").value,
   };
 }
-/* 이전 형식 저장분 호환 */
+/* 이전 형식 저장분 호환: q/지역/기관/태그 필드를 빌더 행으로 변환 */
 function normCond(c) {
   const n = Object.assign({
-    q: "", region: "", org: "", src: "", scope: "env",
-    tag: "", pub: "", due: "", budget: "", sort: "pr", etc: "",
+    src: "", scope: "env", pub: "", due: "", budget: "", sort: "pr", etc: "",
   }, c);
-  if (c.scope === undefined) {       // 1세대(칩 토글) 형식
+  if (!Array.isArray(n.rows)) {
+    const rows = [];
+    const pq = parseQuery(c.q || "");
+    pq.must.forEach(alts => rows.push({ j: "and", sc: "all", v: alts.join(", ") }));
+    pq.not.forEach(t => rows.push({ j: "not", sc: "all", v: t }));
+    if (c.region) rows.push({ j: "and", sc: "region", v: c.region });
+    if (c.org) rows.push({ j: "and", sc: "org", v: c.org });
+    (c.tag || "").split(/[,\s]+/).filter(Boolean).forEach(t =>
+      rows.push({ j: "and", sc: "tag", v: t }));
+    if (rows.length && rows[0].j === "and") rows[0] = Object.assign({}, rows[0], { j: "first" });
+    n.rows = rows;
+  }
+  if (c.scope === undefined &&
+      (c.core !== undefined || c.all !== undefined || c.open !== undefined)) {
     n.scope = c.core ? "core" : (c.all ? "all" : "env");
     if (c.open) n.due = "open";
   }
-  if (c.state !== undefined && c.state) // 2세대(상태 select) 형식
-    n.due = c.state === "due7" ? "7" : c.state;
+  if (c.state) n.due = c.state === "due7" ? "7" : c.state;
   return n;
 }
 function filterBy(cond) {
   cond = normCond(cond);
-  const pq = parseQuery(cond.q);
-  const regions = (cond.region || "").toLowerCase().split(/[,\s]+/).filter(Boolean);
-  const org = (cond.org || "").toLowerCase();
-  const tags = (cond.tag || "").toLowerCase().split(/[,\s]+/).filter(Boolean);
   const minBudget = +cond.budget > 0 ? +cond.budget * 1e6 : 0;
   const list = DATA.announcements.filter(a => {
     if (cond.scope !== "all" && !(a.matched_keywords || []).length) return false;
     if (cond.scope === "core" && (a.priority ?? 99) > 1) return false;
     if (cond.src && a.source !== cond.src) return false;
-    if (regions.length) {
-      const rh = [a.region_limit, a.organization, a.title]
-        .filter(Boolean).join(" ").toLowerCase();
-      if (!regions.some(r => rh.includes(r))) return false;
-    }
-    if (org && !(a.organization || "").toLowerCase().includes(org)) return false;
-    if (tags.length) {
-      const th = [...(a.matched_keywords || []), ...(a.ai_keywords || [])]
-        .join(" ").toLowerCase();
-      if (!tags.every(t => th.includes(t))) return false;
-    }
-    if (pq.must.length || pq.not.length) {
-      const hay = hayOf(a);
-      if (!pq.must.every(alts => alts.some(t => hay.includes(t)))) return false;
-      if (pq.not.some(t => hay.includes(t))) return false;
-    }
+    if (!evalRows(a, cond.rows)) return false;
     if (cond.pub) {
       const p = parseDate(a.published);
       if (!p || (Date.now() - p.getTime()) > +cond.pub * 86400000) return false;
@@ -462,8 +612,13 @@ function filterBy(cond) {
 }
 function filterList() { return filterBy(currentCond()); }
 
+function mmdd(s) {
+  const m = String(s || "").match(/\d{4}-(\d{2})-(\d{2})/);
+  return m ? `${m[1]}.${m[2]}` : "";
+}
 function render() {
-  const list = filterList();
+  const cond = currentCond();
+  const list = filterBy(cond);
   VIEW = list.slice(0, CAP);
   document.getElementById("count").textContent =
     `${list.length.toLocaleString()}건`;
@@ -477,15 +632,32 @@ function render() {
   const shown = VIEW.slice(0, SHOW);
   el.innerHTML = shown.map(a => {
     const d = dday(a);
+    const hot = d !== null && d >= 0 && d <= 7;
+    const hit = hitInfo(a, cond.rows);
+    const ddHtml = d === null
+      ? `<span class="num off">상시</span>`
+      : d < 0
+        ? `<span class="num off">마감</span>`
+        : `<span class="num ${hot ? "hot" : ""}">D-${d === 0 ? "DAY" : d}</span>
+           <small>${mmdd(a.end_date)}</small>`;
+    const tags = [];
+    if ((a.priority ?? 9) <= 1) tags.push(`<span class="rtag core">★ 핵심</span>`);
+    (a.matched_keywords || []).slice(0, tags.length ? 1 : 2).forEach(k =>
+      tags.push(`<span class="rtag">#${esc(k)}</span>`));
     return `
-    <article class="f-row ${d !== null && d < 0 ? "closed" : ""}" data-id="${esc(a.id)}">
+    <article class="r-row ${d !== null && d < 0 ? "closed" : ""} ${hot ? "hot" : ""}" data-id="${esc(a.id)}">
       <button class="rstar ${STARS.has(a.id) ? "on" : ""}" data-star="${esc(a.id)}"
         title="별표 (홈 주요 일정에 표시)">${STARS.has(a.id) ? "★" : "☆"}</button>
-      <div class="t">
-        <h2>${esc(a.title)}</h2>
-        <div class="org">${esc(a.organization || "기관 미상")}${a.published ? ` · 게시 ${esc(a.published)}` : ""}</div>
+      <div class="body">
+        <h2>${esc(a.title)}</h2>${deepBadge(a)}
+        <div class="sub">
+          ${hit ? `<span class="hit">${hit.label} "${esc(hit.term)}"</span>` : ""}
+          <b>${esc(a.organization || "기관 미상")}</b>${a.published ? ` · 게시 ${esc(a.published)}` : ""}
+        </div>
       </div>
-      <div class="fr-side">${prBadge(a)}${deepBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
+      <div class="rtags">${tags.join("")}</div>
+      <span class="rsrc ${a.source === "나라장터" ? "g" : "b"}">${esc(a.source)}</span>
+      <div class="rdd">${ddHtml}</div>
     </article>`;
   }).join("");
 
@@ -642,7 +814,7 @@ document.addEventListener("keydown", e => {
 document.getElementById("list").addEventListener("click", e => {
   const st = e.target.closest("[data-star]");
   if (st) { toggleStar(st.dataset.star); render(); return; }
-  const row = e.target.closest(".f-row");
+  const row = e.target.closest(".r-row");
   if (row) openDetail(row.dataset.id);
 });
 
@@ -668,11 +840,10 @@ $f("vList").addEventListener("click", () => {
   render();
 });
 
-/* ---- 조건 입력 동작 (입력 즉시 반영) ---- */
-["q", "fRegion", "fOrg", "fTag", "fBudget"].forEach(id =>
-  $f(id).addEventListener("input", () => { SHOW = 30; render(); }));
+/* ---- 보조 필터 동작 (입력 즉시 반영) ---- */
 ["fSrc", "fScope", "fPub", "fDue", "fSort", "fEtc"].forEach(id =>
   $f(id).addEventListener("change", () => { SHOW = 30; render(); }));
+$f("fBudget").addEventListener("input", () => { SHOW = 30; render(); });
 document.getElementById("goBtn").addEventListener("click", () => {
   SHOW = 30; render();
 });
@@ -694,11 +865,13 @@ const DUE_LABEL = { open: "접수중", 7: "마감 7일", 14: "마감 14일", 30:
 const SORT_LABEL = { new: "최신순", due: "마감 임박순" };
 const ETC_LABEL = { star: "★ 별표만", deep: "본문 발견만", ai: "AI 요약 있음" };
 function condSummary(s) {
+  const rowsTxt = (s.rows || []).map((r, i) => {
+    const pre = i === 0 ? "" : (J_LABEL[r.j] || "AND") + " ";
+    const sc = r.sc !== "all" ? SC_LABEL[r.sc] + ":" : "";
+    return pre + sc + r.v;
+  }).join(" ");
   return [
-    s.q,
-    s.tag ? "태그: " + s.tag : "",
-    s.region ? "지역: " + s.region : "",
-    s.org ? "기관: " + s.org : "",
+    rowsTxt,
     s.src,
     s.scope !== "env" ? SCOPE_LABEL[s.scope] : "",
     s.pub ? "게시 " + s.pub + "일 내" : "",
@@ -711,25 +884,25 @@ function condSummary(s) {
 function renderSS() {
   const row = $f("ssRow");
   const list = loadSS();
-  if (!DATA || !list.length) { row.hidden = true; row.innerHTML = ""; return; }
-  row.hidden = false;
-  row.innerHTML = `<div class="ss-head">내 검색 조건 — 클릭하면 바로 검색됩니다</div>` +
-    list.map((s0, i) => {
-      const s = normCond(s0);
-      const matches = filterBy(s);
-      const nw = s0.lastRun
-        ? matches.filter(a => (a.published || "") > s0.lastRun).length : 0;
-      return `<div class="ss-item" data-i="${i}">
-        <b>${esc(s0.name)}</b>
-        <span class="ss-sum">${esc(condSummary(s))}</span>
-        ${nw ? `<span class="ss-new">+${nw} NEW</span>` : ""}
-        <span class="ss-cnt">${matches.length}건</span>
-        <button class="ss-del" data-del="${i}" title="삭제">✕</button>
-      </div>`;
-    }).join("");
+  if (!DATA || !list.length) {
+    row.innerHTML = `<span class="ss-none">저장된 조건이 없습니다 — 조건을 만들고 💾 저장을 누르세요</span>`;
+    return;
+  }
+  row.innerHTML = list.map((s0, i) => {
+    const s = normCond(s0);
+    const matches = filterBy(s);
+    const nw = s0.lastRun
+      ? matches.filter(a => (a.published || "") > s0.lastRun).length : 0;
+    return `<span class="schip" data-i="${i}" title="${esc(condSummary(s))}">
+      ${esc(s0.name)}
+      ${nw ? `<span class="n">+${nw}</span>` : ""}
+      <span class="scnt">${matches.length}건</span>
+      <button class="sdel" data-del="${i}" title="삭제">✕</button>
+    </span>`;
+  }).join("");
 }
 $f("ssRow").addEventListener("click", e => {
-  const del = e.target.closest(".ss-del");
+  const del = e.target.closest(".sdel");
   if (del) {
     e.stopPropagation();
     const l = loadSS();
@@ -737,18 +910,19 @@ $f("ssRow").addEventListener("click", e => {
     saveSS(l); renderSS();
     return;
   }
-  const item = e.target.closest(".ss-item");
-  if (!item) return;
-  const idx = +item.dataset.i;
+  const chip = e.target.closest(".schip");
+  if (!chip) return;
+  const idx = +chip.dataset.i;
   const l = loadSS();
   if (!l[idx]) return;
   const s = normCond(l[idx]);
-  $f("q").value = s.q || "";
-  $f("fRegion").value = s.region || "";
-  $f("fOrg").value = s.org || "";
+  ROWS = (s.rows && s.rows.length)
+    ? s.rows.map(r => ({ j: r.j, sc: r.sc || "all", v: r.v || "" }))
+    : [{ j: "first", sc: "all", v: "" }];
+  if (ROWS[0].j !== "first" && ROWS[0].j !== "not") ROWS[0].j = "first";
+  renderBuilder();
   $f("fSrc").value = s.src || "";
   $f("fScope").value = s.scope || "env";
-  $f("fTag").value = s.tag || "";
   $f("fPub").value = s.pub || "";
   $f("fDue").value = s.due || "";
   $f("fBudget").value = s.budget || "";
@@ -761,7 +935,7 @@ $f("ssRow").addEventListener("click", e => {
 $f("ssSave").addEventListener("click", () => {
   const cond = currentCond();
   const name = prompt("이 검색조건의 이름을 입력하세요",
-    cond.q || cond.region || cond.org || "내 검색");
+    (cond.rows[0] && cond.rows[0].v) || "내 검색");
   if (!name || !name.trim()) return;
   const l = loadSS();
   l.unshift(Object.assign({ name: name.trim().slice(0, 20), lastRun: todayStr() }, cond));
@@ -798,7 +972,9 @@ async function renderProjects() {
     </div>`).join("");
 }
 
-/* ---- 데이터 로드 ---- */
+/* ---- 초기화 ---- */
+renderBuilder();
+
 fetch("data/announcements.json?t=" + Date.now())
   .then(r => r.json())
   .then(data => {
@@ -809,8 +985,8 @@ fetch("data/announcements.json?t=" + Date.now())
     const matched = data.announcements
       .filter(a => (a.matched_keywords || []).length).length;
     document.getElementById("heroSub").textContent =
-      `환경 공고 ${matched.toLocaleString()}건 · 전체 ${data.announcements.length.toLocaleString()}건에서 검색` +
-      ` — 마지막 갱신 ${data.meta?.generated_at || "-"}`;
+      `환경 공고 ${matched.toLocaleString()}건 · 전체 ${data.announcements.length.toLocaleString()}건 — ` +
+      `AND·OR 조건으로 첨부 본문까지 검색 · 갱신 ${data.meta?.generated_at || "-"}`;
     render();
     renderSS();
     if (location.hash.length > 1) {
