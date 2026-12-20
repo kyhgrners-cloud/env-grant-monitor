@@ -102,7 +102,7 @@ function renderRegionMarkers() {
     el.addEventListener("click", (e) => {
       e.stopPropagation();
       showRegionPanel(region, list);
-      map.easeTo({ center: REGIONS[region], zoom: 8, duration: 700 });
+      map.easeTo({ center: REGIONS[region], zoom: 7.3, duration: 600 });
     });
     regionMarkers.push(new maplibregl.Marker({ element: el })
       .setLngLat(REGIONS[region]).addTo(map));
@@ -150,11 +150,19 @@ function card(a) {
   </div>`;
 }
 
+/* 전체 보기로 복귀: 한국 전도 + 요약 패널 */
+function resetOverview() {
+  renderOverviewPanel(byRegion(activeAnnouncements()));
+  if (map) map.fitBounds(KOREA_BOUNDS, { padding: 30, duration: 700 });
+}
 function showRegionPanel(region, list) {
   list = [...list].sort((x, y) => ((x.priority ?? 9) - (y.priority ?? 9)) ||
     (y.published || "").localeCompare(x.published || ""));
-  document.getElementById("panelTitle").textContent =
-    `${region} 공고 ${list.length}건`;
+  document.getElementById("panelTitle").innerHTML =
+    `<button id="backAll" type="button" style="border:0;background:#e3f2e8;color:#0a5c39;
+       border-radius:8px;padding:3px 11px;cursor:pointer;font:inherit;font-size:.78rem;
+       font-weight:600;margin-right:8px">← 전체 보기</button>${esc(region)} 공고 ${list.length}건`;
+  document.getElementById("backAll").addEventListener("click", resetOverview);
   document.getElementById("panelBody").innerHTML =
     list.map(card).join("") || `<div class="muted">해당 공고가 없습니다.</div>`;
 }

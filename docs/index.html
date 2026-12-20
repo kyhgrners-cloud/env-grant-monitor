@@ -816,9 +816,13 @@ window.addEventListener("message", e => {
     syncMap();
   }
 });
+/* 지도 문서가 다 뜨면 즉시 필터 전달 (ready 메시지가 유실돼도 동작) */
+$f("mapFrame").addEventListener("load", () => {
+  if ($f("mapFrame").src) { MAP_READY = true; syncMap(); }
+});
 $f("vMap").addEventListener("click", () => {
   const fr = $f("mapFrame");
-  if (!fr.src) fr.src = "map.html?embed=1";
+  if (!fr.src) fr.src = "map.html?embed=1&v=2";
   fr.hidden = false;
   $f("list").hidden = true;
   $f("moreWrap").hidden = true;
