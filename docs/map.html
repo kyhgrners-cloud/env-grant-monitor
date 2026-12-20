@@ -7,7 +7,15 @@
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/auth.js"></script>
-<script>gfGuard();</script>
+<script>gfGuard();
+/* 파인더에 iframe으로 들어갈 때는 사이드바를 숨긴다 */
+if (new URLSearchParams(location.search).has("embed"))
+  document.documentElement.classList.add("embed");
+</script>
+<style>
+  .embed .sidebar { display: none !important; }
+  .embed .map-layout { height: 100vh; }
+</style>
 </head>
 <body>
 <div class="app">

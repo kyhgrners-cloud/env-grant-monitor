@@ -74,6 +74,23 @@
     <p class="muted" id="count" style="margin-top:8px; font-size:.82rem"></p>
   </div>
 
+  <script>
+  /* 파인더 '프로젝트로 전환'으로 넘어온 공고를 추가 폼에 미리 채운다 */
+  window.addEventListener("DOMContentLoaded", function () {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem("pj-prefill-v1")); } catch (e) {}
+    if (!p || !p.name) return;
+    localStorage.removeItem("pj-prefill-v1");
+    document.getElementById("f-type").value = p.type || "기관";
+    document.getElementById("f-name").value = p.name;
+    document.getElementById("f-memo").value = p.memo || "";
+    document.getElementById("f-status").value = "후보";
+    document.getElementById("formTitle").textContent =
+      "파인더에서 가져온 공고 — 확인 후 저장하세요";
+    document.getElementById("f-name").scrollIntoView({ block: "center" });
+  });
+  </script>
+
   <div class="panel muted" style="font-size:.82rem">
     수정 내용은 <b>이 브라우저</b>에 저장됩니다. 공개 사이트(다른 사람·다른 기기)에도 반영하려면
     <b>JSON 내보내기</b>로 받은 <code>clients.json</code> 파일을 저장소의

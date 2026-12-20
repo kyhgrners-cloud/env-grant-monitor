@@ -5,7 +5,6 @@
   const PAGES = [
     ["home.html", "🏠", "홈"],
     ["index.html", "🔍", "파인더"],
-    ["map.html", "🗺️", "지도 조회"],
     ["manage.html", "🗂️", "리스트 관리"],
     ["map-manage.html", "📍", "지도 관리"],
   ];

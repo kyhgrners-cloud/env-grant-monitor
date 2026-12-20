@@ -16,6 +16,8 @@ OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 
 def _clean(text, limit):
     text = re.sub(r"[\x00-\x08\x0b-\x1f\ufffe\uffff]", " ", text)
+    # 깨진 UTF-16에서 나온 고립 서러게이트 제거 (JSON 저장 시 오류 원인)
+    text = re.sub(r"[\ud800-\udfff]", "", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text[:limit]
 

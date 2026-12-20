@@ -18,7 +18,10 @@
     background: var(--card); border: 1px solid var(--line);
     border-radius: 12px; padding: 13px 15px 11px;
   }
-  .cond-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; gap: 10px 12px; }
+  .cond-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr; gap: 10px 12px; }
+  .cond-grid label.w2 { grid-column: span 2; }
+  .cond-grid .r2 { display: flex; gap: 6px; }
+  .cond-grid .r2 > select { flex: 1; min-width: 0; }
   .cond-grid label {
     display: flex; flex-direction: column; gap: 4px; min-width: 0;
     font-size: .7rem; font-weight: 600; color: var(--muted);
@@ -70,6 +73,82 @@
   .ss-del:hover { color: var(--danger); background: var(--danger-soft); }
   .badge.deep { background: var(--danger-soft); color: var(--danger); }
 
+  /* ---- 결과 행 별표 ---- */
+  .f-row { position: relative; }
+  .rstar {
+    flex: none; align-self: flex-start;
+    background: none; border: 0; cursor: pointer;
+    font-size: 1.05rem; line-height: 1; padding: 2px 4px;
+    color: #c8d2cc;
+  }
+  .rstar:hover { color: #e3a008; }
+  .rstar.on { color: #e3a008; }
+
+  /* ---- 목록 ↔ 지도 전환 탭 ---- */
+  .sec-head { gap: 10px; }
+  .vtab { display: flex; gap: 4px; margin-left: auto; }
+  .vtab button {
+    font: inherit; font-size: .78rem; padding: 5px 12px; cursor: pointer;
+    border: 1px solid var(--line-soft); background: var(--card);
+    border-radius: 8px; color: var(--muted);
+  }
+  .vtab button.on {
+    background: var(--accent-soft); border-color: var(--accent);
+    color: var(--accent-dark); font-weight: 600;
+  }
+  #mapFrame {
+    width: 100%; height: 640px; border: 1px solid var(--line-soft);
+    border-radius: 14px; background: #fff; display: block;
+  }
+
+  /* ---- 상세 모달: 넓은 2단 레이아웃 ---- */
+  .modal { max-width: 1060px; }
+  .modal > #detail > h2, .modal h2 { line-height: 1.35; }
+  .d-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 18px; margin-top: 14px; align-items: start;
+  }
+  .d-main { min-width: 0; }
+  .d-side {
+    display: flex; flex-direction: column; gap: 10px;
+    position: sticky; top: 0;
+  }
+  .d-dday {
+    text-align: center; border-radius: 12px; padding: 12px;
+    background: var(--accent-soft); color: var(--accent-dark);
+    font-size: 1.3rem; font-weight: 700;
+  }
+  .d-dday small { display: block; font-size: .75rem; font-weight: 500; margin-top: 2px; opacity: .8; }
+  .d-dday.hot { background: var(--danger-soft); color: var(--danger); }
+  .d-dday.over { background: #eef1ef; color: var(--closed); }
+  .d-side-sec {
+    background: #f6faf7; border-radius: 10px; padding: 10px 12px; font-size: .8rem;
+  }
+  .d-side-sec h4 { font-size: .75rem; color: var(--accent); margin-bottom: 6px; }
+  .d-fact { display: flex; gap: 8px; padding: 3px 0; align-items: baseline; }
+  .d-fact b { flex: none; width: 56px; color: var(--muted); font-weight: 600; font-size: .74rem; }
+  .d-fact span { color: var(--ink); min-width: 0; word-break: break-all; }
+  .d-acts { display: flex; flex-direction: column; gap: 6px; }
+  .d-acts .btn {
+    text-align: center; text-decoration: none; display: block; cursor: pointer;
+    padding: 9px 12px; border-radius: 10px; font-size: .83rem; font: inherit;
+    border: 1px solid var(--line); color: var(--ink); background: var(--card);
+  }
+  .d-acts .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .d-acts .btn.primary:hover { background: var(--accent-dark); }
+  .d-acts .btn:hover { border-color: var(--accent); }
+  .d-li { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
+  .d-num {
+    flex: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: .68rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    transform: translateY(2px);
+  }
+  @media (max-width: 860px) {
+    .d-grid { grid-template-columns: 1fr; }
+    .d-side { position: static; }
+  }
+
   @media (max-width: 900px) {
     .finder-top { padding: 14px 16px 0; }
     .cond-grid { grid-template-columns: 1fr 1fr; }
@@ -95,7 +174,7 @@
 
   <div class="cond-panel">
     <div class="cond-grid">
-      <label>키워드
+      <label class="w2">키워드
         <input type="search" id="q" placeholder="예: 온실가스 검증 / LCA|전과정평가 -건축">
       </label>
       <label>지역
@@ -118,12 +197,44 @@
           <option value="all">전체 포함</option>
         </select>
       </label>
-      <label>상태
-        <select id="fOpen">
+
+      <label class="w2">매칭 태그 (키워드 태그에서만 찾기)
+        <input type="text" id="fTag" placeholder="예: EPD 배출권 (모두 포함)">
+      </label>
+      <label>게시 기간
+        <select id="fPub">
+          <option value="">전체</option>
+          <option value="1">오늘</option>
+          <option value="7">최근 7일</option>
+          <option value="30">최근 30일</option>
+        </select>
+      </label>
+      <label>마감
+        <select id="fDue">
           <option value="">전체</option>
           <option value="open">접수중</option>
-          <option value="due7">마감 7일 이내</option>
+          <option value="7">7일 이내</option>
+          <option value="14">14일 이내</option>
+          <option value="30">30일 이내</option>
         </select>
+      </label>
+      <label>최소 예산 (백만원)
+        <input type="number" id="fBudget" min="0" step="10" placeholder="예: 100">
+      </label>
+      <label>정렬 · 옵션
+        <div class="r2">
+          <select id="fSort" title="정렬">
+            <option value="pr">우선순위순</option>
+            <option value="new">최신 게시순</option>
+            <option value="due">마감 임박순</option>
+          </select>
+          <select id="fEtc" title="옵션">
+            <option value="">전체</option>
+            <option value="star">★ 별표만</option>
+            <option value="deep">본문 발견만</option>
+            <option value="ai">AI 요약 있음</option>
+          </select>
+        </div>
       </label>
     </div>
     <div class="cond-actions">
@@ -142,11 +253,16 @@
     <div class="sec-head">
       <h2>검색 결과</h2>
       <span id="count"></span>
+      <div class="vtab">
+        <button id="vList" class="on" type="button">목록</button>
+        <button id="vMap" type="button">🗺️ 지도</button>
+      </div>
     </div>
     <div id="list"></div>
     <div id="moreWrap" hidden>
       <button id="moreBtn">더 보기</button>
     </div>
+    <iframe id="mapFrame" title="지도 조회" hidden></iframe>
   </section>
 
   <aside class="hub-side">
@@ -251,6 +367,17 @@ function parseQuery(q) {
   });
   return { must, not: not_ };
 }
+/* ---- 별표 (홈과 같은 저장소 공유) ---- */
+const STAR_KEY = "star-data-v1";
+let STARS = (() => {
+  try { return new Set(JSON.parse(localStorage.getItem(STAR_KEY)) || []); }
+  catch { return new Set(); }
+})();
+function toggleStar(id) {
+  STARS.has(id) ? STARS.delete(id) : STARS.add(id);
+  localStorage.setItem(STAR_KEY, JSON.stringify([...STARS]));
+}
+
 function currentCond() {
   return {
     q: $f("q").value.trim(),
@@ -258,26 +385,35 @@ function currentCond() {
     org: $f("fOrg").value.trim(),
     src: $f("fSrc").value,
     scope: $f("fScope").value,
-    state: $f("fOpen").value,
+    tag: $f("fTag").value.trim(),
+    pub: $f("fPub").value,
+    due: $f("fDue").value,
+    budget: $f("fBudget").value,
+    sort: $f("fSort").value,
+    etc: $f("fEtc").value,
   };
 }
-/* 이전 형식(핵심만/접수중 토글) 저장분 호환 */
+/* 이전 형식 저장분 호환 */
 function normCond(c) {
-  if (c.scope === undefined) {
-    c = Object.assign({}, c, {
-      scope: c.core ? "core" : (c.all ? "all" : "env"),
-      state: c.open ? "open" : "",
-      region: c.region || "",
-      org: c.org || "",
-    });
+  const n = Object.assign({
+    q: "", region: "", org: "", src: "", scope: "env",
+    tag: "", pub: "", due: "", budget: "", sort: "pr", etc: "",
+  }, c);
+  if (c.scope === undefined) {       // 1세대(칩 토글) 형식
+    n.scope = c.core ? "core" : (c.all ? "all" : "env");
+    if (c.open) n.due = "open";
   }
-  return c;
+  if (c.state !== undefined && c.state) // 2세대(상태 select) 형식
+    n.due = c.state === "due7" ? "7" : c.state;
+  return n;
 }
 function filterBy(cond) {
   cond = normCond(cond);
   const pq = parseQuery(cond.q);
   const regions = (cond.region || "").toLowerCase().split(/[,\s]+/).filter(Boolean);
   const org = (cond.org || "").toLowerCase();
+  const tags = (cond.tag || "").toLowerCase().split(/[,\s]+/).filter(Boolean);
+  const minBudget = +cond.budget > 0 ? +cond.budget * 1e6 : 0;
   const list = DATA.announcements.filter(a => {
     if (cond.scope !== "all" && !(a.matched_keywords || []).length) return false;
     if (cond.scope === "core" && (a.priority ?? 99) > 1) return false;
@@ -288,20 +424,40 @@ function filterBy(cond) {
       if (!regions.some(r => rh.includes(r))) return false;
     }
     if (org && !(a.organization || "").toLowerCase().includes(org)) return false;
+    if (tags.length) {
+      const th = [...(a.matched_keywords || []), ...(a.ai_keywords || [])]
+        .join(" ").toLowerCase();
+      if (!tags.every(t => th.includes(t))) return false;
+    }
     if (pq.must.length || pq.not.length) {
       const hay = hayOf(a);
       if (!pq.must.every(alts => alts.some(t => hay.includes(t)))) return false;
       if (pq.not.some(t => hay.includes(t))) return false;
     }
-    if (cond.state) {
+    if (cond.pub) {
+      const p = parseDate(a.published);
+      if (!p || (Date.now() - p.getTime()) > +cond.pub * 86400000) return false;
+    }
+    if (cond.due) {
       const d = dday(a);
       if (d === null || d < 0) return false;
-      if (cond.state === "due7" && d > 7) return false;
+      if (cond.due !== "open" && d > +cond.due) return false;
     }
+    if (minBudget && !(+a.budget >= minBudget)) return false;
+    if (cond.etc === "star" && !STARS.has(a.id)) return false;
+    if (cond.etc === "deep" && !a.deep_found) return false;
+    if (cond.etc === "ai" && !a.ai_summary) return false;
     return true;
   });
-  list.sort((x, y) => ((x.priority ?? 9) - (y.priority ?? 9)) ||
-    (y.published || "").localeCompare(x.published || ""));
+  if (cond.sort === "new") {
+    list.sort((x, y) => (y.published || "").localeCompare(x.published || ""));
+  } else if (cond.sort === "due") {
+    const key = a => { const d = dday(a); return d === null ? 99999 : (d < 0 ? 90000 - d : d); };
+    list.sort((x, y) => key(x) - key(y));
+  } else {
+    list.sort((x, y) => ((x.priority ?? 9) - (y.priority ?? 9)) ||
+      (y.published || "").localeCompare(x.published || ""));
+  }
   return list;
 }
 function filterList() { return filterBy(currentCond()); }
@@ -323,6 +479,8 @@ function render() {
     const d = dday(a);
     return `
     <article class="f-row ${d !== null && d < 0 ? "closed" : ""}" data-id="${esc(a.id)}">
+      <button class="rstar ${STARS.has(a.id) ? "on" : ""}" data-star="${esc(a.id)}"
+        title="별표 (홈 주요 일정에 표시)">${STARS.has(a.id) ? "★" : "☆"}</button>
       <div class="t">
         <h2>${esc(a.title)}</h2>
         <div class="org">${esc(a.organization || "기관 미상")}${a.published ? ` · 게시 ${esc(a.published)}` : ""}</div>
@@ -345,11 +503,8 @@ function openDetail(id) {
     DATA.announcements.find(x => x.id === id);
   if (!a) return;
   const mk = a.matched_keywords || [];
-  const tags = mk.length
-    ? `<div class="d-sec"><h3>매칭 키워드</h3><div class="d-tags">${
-        mk.map(k => `<span class="tag">#${esc(k)}</span>`).join("")}</div></div>` : "";
 
-  // AI 요약 (수집 봇이 생성; ANTHROPIC_API_KEY 등록 시)
+  // AI 요약 — 항목에 1, 2, 3 번호를 붙여 핵심 요소를 정리
   const AI_SEC = { target: "대상 · 자격요건", content: "지원 내용 · 주요 과업", apply: "신청 · 제출" };
   let aiHtml = "";
   if (a.ai_summary) {
@@ -357,77 +512,123 @@ function openDetail(id) {
       const items = a.ai_summary[key] || [];
       if (!items.length) return "";
       return `<div class="d-sec ai"><h3>✨ ${label}</h3>${
-        items.map(t => `<div class="d-li">· ${esc(t)}</div>`).join("")}</div>`;
+        items.map((t, i) =>
+          `<div class="d-li"><span class="d-num">${i + 1}</span><span>${esc(t)}</span></div>`
+        ).join("")}</div>`;
     }).join("");
   }
-
-  // AI 핵심 키워드 (수집 봇이 본문에서 추출)
-  const aiKwHtml = (a.ai_keywords || []).length
-    ? `<div class="d-sec ai"><h3>✨ AI 핵심 키워드</h3><div class="d-tags">${
-        a.ai_keywords.map(k => `<span class="tag">#${esc(k)}</span>`).join("")}</div></div>` : "";
 
   // 사업 개요 (기업마당 본문)
   const sumHtml = a.summary_raw
     ? `<div class="d-sec"><h3>사업 개요</h3><div class="d-body">${
-        esc(a.summary_raw.length > 600 ? a.summary_raw.slice(0, 600) + "…" : a.summary_raw)
+        esc(a.summary_raw.length > 900 ? a.summary_raw.slice(0, 900) + "…" : a.summary_raw)
       }</div></div>` : "";
 
   // 첨부파일 본문 발췌 (수집 봇이 HWP/PDF에서 추출)
   const contentHtml = a.content_text
-    ? `<div class="d-sec"><h3>📂 첨부 본문 발췌</h3><div class="d-body">${
-        esc(a.content_text.length > 700 ? a.content_text.slice(0, 700) + "…" : a.content_text)
+    ? `<div class="d-sec"><h3>📂 첨부파일 내용 정리</h3><div class="d-body">${
+        esc(a.content_text.length > 1200 ? a.content_text.slice(0, 1200) + "…" : a.content_text)
       }</div></div>` : "";
   const applyHtml = (!a.ai_summary && a.apply_method)
     ? `<div class="d-sec"><h3>신청 방법</h3><div class="d-body">${esc(a.apply_method)}</div></div>` : "";
 
-  // 입찰 조건 (나라장터)
-  const bidMeta = [
-    a.budget ? `<span><b>예산</b>${(+a.budget).toLocaleString()}원</span>` : "",
-    a.region_limit ? `<span><b>지역제한</b>${esc(a.region_limit)}</span>` : "",
-    a.industry ? `<span><b>업종</b>${esc(a.industry)}</span>` : "",
-    a.contract ? `<span><b>계약</b>${esc(a.contract)}</span>` : "",
-  ].join("");
-
-  // 첨부파일
-  const attHtml = (a.attachments || []).length
-    ? `<div class="d-sec"><h3>📎 첨부파일</h3>${
-        a.attachments.map(f =>
-          `<a class="d-file" href="${esc(f.url)}" target="_blank" rel="noopener">
-             <span class="d-file-name">📄 ${esc(f.name)}</span>
-             <span class="d-file-dl">다운로드</span></a>`).join("")}</div>` : "";
-
-  const noteHtml = (aiHtml || sumHtml || contentHtml || attHtml) ? "" :
+  const noteHtml = (aiHtml || sumHtml || contentHtml || (a.attachments || []).length) ? "" :
     `<div class="d-note">✨ <b>개요·첨부파일</b> — 이 공고는 아직 상세 정보가
       수집되지 않았습니다. 다음 자동 수집(매일 아침)부터 새 공고에 개요·첨부가
       함께 저장됩니다.</div>`;
+
+  // ---- 우측: 핵심 정보 패널 ----
+  const d = dday(a);
+  const ddayBig = d === null ? "" :
+    `<div class="d-dday ${d < 0 ? "over" : (d <= 7 ? "hot" : "")}">
+       ${d < 0 ? "마감됨" : (d === 0 ? "오늘 마감" : "D-" + d)}
+       ${a.end_date ? `<small>${esc(a.end_date)}</small>` : ""}
+     </div>`;
+  const facts = [
+    ["기관", a.organization || "기관 미상"],
+    ["분야", a.field],
+    ["접수", a.period],
+    ["게시", a.published],
+    ["예산", a.budget ? (+a.budget).toLocaleString() + "원" : ""],
+    ["지역제한", a.region_limit],
+    ["업종", a.industry],
+    ["계약", a.contract],
+  ].filter(([, v]) => v)
+   .map(([k, v]) => `<div class="d-fact"><b>${k}</b><span>${esc(String(v))}</span></div>`).join("");
+
+  const tagsSide = mk.length
+    ? `<div class="d-side-sec"><h4>매칭 키워드</h4><div class="d-tags">${
+        mk.map(k => `<span class="tag">#${esc(k)}</span>`).join("")}</div></div>` : "";
+  const aiKwSide = (a.ai_keywords || []).length
+    ? `<div class="d-side-sec"><h4>✨ AI 핵심 키워드</h4><div class="d-tags">${
+        a.ai_keywords.map(k => `<span class="tag">#${esc(k)}</span>`).join("")}</div></div>` : "";
+  const attSide = (a.attachments || []).length
+    ? `<div class="d-side-sec"><h4>📎 첨부파일</h4>${
+        a.attachments.map(f =>
+          `<a class="d-file" href="${esc(f.url)}" target="_blank" rel="noopener">
+             <span class="d-file-name">📄 ${esc(f.name)}</span>
+             <span class="d-file-dl">받기</span></a>`).join("")}</div>` : "";
 
   document.getElementById("detail").innerHTML = `
     <button class="m-close" onclick="closeDetail()" aria-label="닫기">✕</button>
     <div class="d-badges">${prBadge(a)}${deepBadge(a)}${srcBadge(a)}${ddayBadge(a)}</div>
     <h2>${esc(a.title)}</h2>
-    <div class="d-meta">
-      <span><b>기관</b>${esc(a.organization || "기관 미상")}</span>
-      ${a.field ? `<span><b>분야</b>${esc(a.field)}</span>` : ""}
-      ${a.period ? `<span><b>접수</b>${esc(a.period)}</span>` : ""}
-      ${a.end_date ? `<span><b>마감</b>${esc(a.end_date)}</span>` : ""}
-      ${a.published ? `<span><b>게시</b>${esc(a.published)}</span>` : ""}
-      ${bidMeta}
-    </div>
-    ${aiHtml}
-    ${aiKwHtml}
-    ${sumHtml}
-    ${contentHtml}
-    ${applyHtml}
-    ${tags}
-    ${attHtml}
-    ${noteHtml}
-    <div class="d-btns">
-      <a class="btn primary" href="${esc(a.url)}" target="_blank" rel="noopener">원문 공고 열기</a>
-      <a class="btn" href="manage.html">프로젝트로 전환</a>
+    <div class="d-grid">
+      <div class="d-main">
+        ${aiHtml}
+        ${sumHtml}
+        ${contentHtml}
+        ${applyHtml}
+        ${noteHtml}
+      </div>
+      <aside class="d-side">
+        ${ddayBig}
+        <div class="d-side-sec">${facts}</div>
+        ${tagsSide}
+        ${aiKwSide}
+        ${attSide}
+        <div class="d-acts">
+          <a class="btn primary" href="${esc(a.url)}" target="_blank" rel="noopener">원문 공고 열기</a>
+          <button class="btn" data-act="star">${STARS.has(a.id) ? "★ 별표 해제" : "☆ 별표 (홈 일정에 표시)"}</button>
+          <button class="btn" data-act="apply">📝 신청 목록에 추가</button>
+          <button class="btn" data-act="pj">🗂️ 프로젝트로 전환</button>
+        </div>
+      </aside>
     </div>`;
+  document.getElementById("detail").dataset.id = a.id;
   document.getElementById("modalBk").hidden = false;
   document.body.style.overflow = "hidden";
 }
+
+/* ---- 모달 안 작업 버튼 (별표 / 신청 추가 / 프로젝트 전환) ---- */
+document.getElementById("detail").addEventListener("click", e => {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const id = document.getElementById("detail").dataset.id;
+  const a = DATA.announcements.find(x => x.id === id);
+  if (!a) return;
+  if (btn.dataset.act === "star") {
+    toggleStar(id);
+    btn.textContent = STARS.has(id) ? "★ 별표 해제" : "☆ 별표 (홈 일정에 표시)";
+    render();
+  } else if (btn.dataset.act === "apply") {
+    let l = [];
+    try { l = JSON.parse(localStorage.getItem("apply-data-v1")) || []; } catch {}
+    if (l.some(p => p.srcId === a.id)) { btn.textContent = "✓ 이미 신청 목록에 있음"; return; }
+    l.unshift({
+      id: "ap-" + Date.now(), srcId: a.id, title: a.title,
+      deadline: a.end_date || "", stage: "서류 준비", memo: a.organization || "",
+    });
+    localStorage.setItem("apply-data-v1", JSON.stringify(l));
+    btn.textContent = "✓ 홈 '신청 중'에 추가됨";
+  } else if (btn.dataset.act === "pj") {
+    localStorage.setItem("pj-prefill-v1", JSON.stringify({
+      name: a.title, type: "기관",
+      memo: (a.organization || "") + (a.end_date ? " · 마감 " + a.end_date : ""),
+    }));
+    location.href = "manage.html";
+  }
+});
 function closeDetail() {
   document.getElementById("modalBk").hidden = true;
   document.body.style.overflow = "";
@@ -439,14 +640,38 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeDetail();
 });
 document.getElementById("list").addEventListener("click", e => {
+  const st = e.target.closest("[data-star]");
+  if (st) { toggleStar(st.dataset.star); render(); return; }
   const row = e.target.closest(".f-row");
   if (row) openDetail(row.dataset.id);
 });
 
+/* ---- 목록 ↔ 지도 보기 전환 ---- */
+$f("vMap").addEventListener("click", () => {
+  const fr = $f("mapFrame");
+  if (!fr.src) fr.src = "map.html?embed=1";
+  fr.hidden = false;
+  $f("list").hidden = true;
+  $f("moreWrap").hidden = true;
+  const side = document.querySelector(".hub-side");
+  if (side) side.hidden = true;           // 지도는 전체 폭으로
+  $f("vMap").classList.add("on");
+  $f("vList").classList.remove("on");
+});
+$f("vList").addEventListener("click", () => {
+  $f("mapFrame").hidden = true;
+  $f("list").hidden = false;
+  const side = document.querySelector(".hub-side");
+  if (side) side.hidden = false;
+  $f("vMap").classList.remove("on");
+  $f("vList").classList.add("on");
+  render();
+});
+
 /* ---- 조건 입력 동작 (입력 즉시 반영) ---- */
-["q", "fRegion", "fOrg"].forEach(id =>
+["q", "fRegion", "fOrg", "fTag", "fBudget"].forEach(id =>
   $f(id).addEventListener("input", () => { SHOW = 30; render(); }));
-["fSrc", "fScope", "fOpen"].forEach(id =>
+["fSrc", "fScope", "fPub", "fDue", "fSort", "fEtc"].forEach(id =>
   $f(id).addEventListener("change", () => { SHOW = 30; render(); }));
 document.getElementById("goBtn").addEventListener("click", () => {
   SHOW = 30; render();
@@ -465,15 +690,22 @@ function saveSS(l) { localStorage.setItem(SS_KEY, JSON.stringify(l)); }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
 
 const SCOPE_LABEL = { core: "★ 핵심만", env: "환경 공고", all: "전체 포함" };
-const STATE_LABEL = { open: "접수중", due7: "마감 7일 이내" };
+const DUE_LABEL = { open: "접수중", 7: "마감 7일", 14: "마감 14일", 30: "마감 30일" };
+const SORT_LABEL = { new: "최신순", due: "마감 임박순" };
+const ETC_LABEL = { star: "★ 별표만", deep: "본문 발견만", ai: "AI 요약 있음" };
 function condSummary(s) {
   return [
     s.q,
+    s.tag ? "태그: " + s.tag : "",
     s.region ? "지역: " + s.region : "",
     s.org ? "기관: " + s.org : "",
     s.src,
     s.scope !== "env" ? SCOPE_LABEL[s.scope] : "",
-    STATE_LABEL[s.state] || "",
+    s.pub ? "게시 " + s.pub + "일 내" : "",
+    DUE_LABEL[s.due] || "",
+    s.budget ? "예산 ≥ " + s.budget + "백만" : "",
+    SORT_LABEL[s.sort] || "",
+    ETC_LABEL[s.etc] || "",
   ].filter(Boolean).join(" · ") || "조건 없음";
 }
 function renderSS() {
@@ -516,7 +748,12 @@ $f("ssRow").addEventListener("click", e => {
   $f("fOrg").value = s.org || "";
   $f("fSrc").value = s.src || "";
   $f("fScope").value = s.scope || "env";
-  $f("fOpen").value = s.state || "";
+  $f("fTag").value = s.tag || "";
+  $f("fPub").value = s.pub || "";
+  $f("fDue").value = s.due || "";
+  $f("fBudget").value = s.budget || "";
+  $f("fSort").value = s.sort || "pr";
+  $f("fEtc").value = s.etc || "";
   l[idx].lastRun = todayStr();
   saveSS(l);
   SHOW = 30; render(); renderSS();

@@ -320,9 +320,10 @@ def _fetch_g2b_day(api_key, day):
 
 # ------------------------------------------------- 첨부파일 본문 추출
 
-ATTACH_RUN_CAP = 30          # 한 번 실행에 본문을 수집할 공고 수
+ATTACH_RUN_CAP = int(os.environ.get("ATTACH_CAP", "40"))   # 본문 수집 공고 수/실행
 ATTACH_FILE_CAP = 3          # 공고당 내려받을 첨부 수
-DRAGNET_RUN_CAP = 25         # 환경 외(비매칭) 공고 첨부 스캔 수/실행
+# 환경 외(비매칭) 공고 첨부 스캔 수/실행. 환경변수로 일괄 소급 스캔 가능
+DRAGNET_RUN_CAP = int(os.environ.get("DRAGNET_CAP", "60"))
 ATTACH_MAX_BYTES = 15 * 1024 * 1024
 CONTENT_TEXT_LIMIT = 2500    # announcements.json에 저장할 발췌 길이
 
@@ -743,7 +744,7 @@ def main():
             )
             # 이미 수집해 둔 AI 요약·첨부 본문 등은 보존 (재호출 비용 방지)
             for key in ("ai_summary", "ai_keywords", "content_text",
-                        "content_checked", "attachments"):
+                        "content_checked", "attachments", "deep_found"):
                 if prev_a.get(key) and not a.get(key):
                     a[key] = prev_a[key]
             # 본문에서 추가된 매칭 키워드·우선순위도 유지한다
@@ -816,8 +817,14 @@ def main():
         "announcements": announcements,
     }
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
+    # 문자열로 먼저 직렬화하고 임시 파일에 쓴 뒤 교체한다 —
+    # 인코딩 오류가 나도 기존 파일이 깨지지 않는다 (원자적 쓰기)
+    payload = json.dumps(out, ensure_ascii=False, indent=1)
+    payload = payload.encode("utf-8", "replace").decode("utf-8")
+    tmp_path = OUTPUT_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write(payload)
+    os.replace(tmp_path, OUTPUT_PATH)
     print(f"저장 완료: 총 {len(announcements)}건 (신규 {new_count}건)")
     if errors:
         print("오류:", "; ".join(errors))
