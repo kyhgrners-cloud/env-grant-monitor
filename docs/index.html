@@ -25,10 +25,10 @@
     border: 1px solid rgba(255,255,255,.9); border-radius: 20px; padding: 16px 18px;
     box-shadow: 0 20px 50px rgba(23,46,34,.1);
   }
-  .cond { display: flex; align-items: center; gap: 9px; padding: 4px 0; }
+  .cond { display: flex; align-items: center; gap: 9px; padding: 2px 0; }
   .joint {
     width: 70px; flex: none; text-align: center; font-size: .72rem; font-weight: 800;
-    border-radius: 9px; padding: 9px 0; border: 0; font-family: inherit;
+    border-radius: 9px; padding: 6px 0; border: 0; font-family: inherit;
     letter-spacing: 0; appearance: none; -webkit-appearance: none; cursor: pointer;
     text-align-last: center;
   }
@@ -38,12 +38,12 @@
   .joint.not { background: #fff; color: #d1402c; border: 1.5px solid #f3c4ba; }
   .cond .scope {
     flex: none; width: 108px; font: inherit; font-size: .78rem; font-weight: 650; color: #44544a;
-    background: #f2f6f2; border: 0; border-radius: 10px; padding: 10px 10px; cursor: pointer;
+    background: #f2f6f2; border: 0; border-radius: 10px; padding: 6px 10px; cursor: pointer;
   }
   .cond .inp { flex: 1; background: #f2f6f2; border-radius: 10px; padding: 0 14px; display: flex; align-items: center; min-width: 0; }
   .cond .inp input {
     border: 0; outline: 0; background: transparent; font: inherit; font-size: .88rem;
-    width: 100%; padding: 10px 0; color: #17201b;
+    width: 100%; padding: 6px 0; color: #17201b;
   }
   .cond .inp input::placeholder { color: #9aab9c; }
   .cond .cx {
@@ -53,9 +53,9 @@
   .cond .cx:hover { color: #d1402c; background: #ffe9e4; }
   .cond .cx-ph { flex: none; width: 26px; }
 
-  .addrow { display: flex; gap: 8px; padding: 9px 0 3px 79px; align-items: center; flex-wrap: wrap; }
+  .addrow { display: flex; gap: 8px; padding: 6px 0 0 79px; align-items: center; flex-wrap: wrap; }
   .addbtn {
-    font: inherit; font-size: .74rem; font-weight: 700; border-radius: 999px; padding: 7px 15px;
+    font: inherit; font-size: .74rem; font-weight: 700; border-radius: 999px; padding: 5px 14px;
     border: 1.5px dashed #c9d6ca; color: #44544a; background: transparent; cursor: pointer;
   }
   .addbtn b { color: #0e7a4c; }
@@ -64,7 +64,7 @@
   .addbtn.not:hover { border-color: #d1402c; }
   .gobtn {
     margin-left: auto; background: linear-gradient(135deg, #10b85c, #0a6a40); color: #fff;
-    border: 0; font: inherit; font-size: .84rem; font-weight: 750; padding: 10px 28px;
+    border: 0; font: inherit; font-size: .84rem; font-weight: 750; padding: 8px 28px;
     border-radius: 12px; cursor: pointer; box-shadow: 0 8px 22px rgba(14,122,76,.32);
   }
   .gobtn:hover { filter: brightness(1.05); }
@@ -84,6 +84,21 @@
     border: 0; background: transparent; outline: 0; cursor: pointer; max-width: 110px;
   }
   .fsel input { width: 64px; cursor: text; }
+
+  /* ---- 검색창 접기 ---- */
+  .b-fold {
+    font: inherit; font-size: .76rem; font-weight: 700; color: #fff; background: #0e7a4c;
+    border: 1px solid #0e7a4c; border-radius: 999px; padding: 6px 15px; cursor: pointer; flex: none;
+  }
+  .b-fold:hover { filter: brightness(1.1); }
+  .b-sum {
+    font: inherit; font-size: .76rem; color: #44544a; background: none; border: 0; cursor: pointer;
+    flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .b-sum[hidden], #bBody[hidden] { display: none; }
+  .builder.folded { padding: 9px 14px; }
+  .builder.folded .saverow { margin-top: 0; padding-top: 0; border-top: 0; }
+  .builder.folded .ss-reset { display: none; }
 
   /* ---- 내 조건: 버튼으로 펼치고 접는 목록 ---- */
   .saverow { display: flex; gap: 7px; align-items: center; margin-top: 11px; padding-top: 11px; border-top: 1px solid #edf2ed; flex-wrap: wrap; }
@@ -242,7 +257,8 @@
   </div>
 
   <div class="builder">
-    <!-- 조건 빌더: AND / OR / 제외 행을 쌓는다 -->
+    <!-- 조건 빌더: AND / OR / 제외 행을 쌓는다 (접을 수 있음) -->
+    <div id="bBody">
     <div id="condRows"></div>
     <div class="addrow">
       <button id="addAnd" class="addbtn" type="button"><b>+ AND</b> 조건</button>
@@ -303,11 +319,15 @@
       </label>
     </div>
 
+    </div><!-- /#bBody -->
+
     <div class="saverow">
+      <button id="bFold" class="b-fold" type="button" aria-expanded="true" aria-controls="bBody">▲ 검색창 접기</button>
       <button id="ssToggle" class="ss-toggle" type="button" aria-expanded="false" aria-controls="ssPanel">
         <span>내 조건 <span id="ssTotal">0</span>개</span><span class="ss-new" id="ssNewAll" hidden></span><span class="arr">▼</span>
       </button>
       <button id="ssReset" class="ss-reset" type="button">검색 초기화</button>
+      <button id="bSum" class="b-sum" type="button" title="눌러서 검색창 펼치기" hidden></button>
       <button id="ssSave" class="keep" type="button">💾 현재 조건 저장</button>
     </div>
     <div id="ssPanel" hidden></div>
@@ -619,6 +639,7 @@ function mmdd(s) {
 function render() {
   saveDraft();
   const cond = currentCond();
+  $f("bSum").textContent = condSummary(cond);   // 접었을 때 보이는 요약
   const list = filterBy(cond);
   VIEW = list.slice(0, CAP);
   MAP_IDS = list.map(a => a.id);   // 지도에도 같은 검색 결과만 표시
@@ -1003,10 +1024,24 @@ $f("ssReset").addEventListener("click", () => {
   SHOW = 30; render();
 });
 
+/* ---- 검색창 접기·펼치기 (마지막 상태 기억) ---- */
+const FOLD_KEY = "finder-fold-v1";
+function foldSearch(folded) {
+  $f("bBody").hidden = folded;
+  $f("bSum").hidden = !folded;
+  document.querySelector(".builder").classList.toggle("folded", folded);
+  $f("bFold").textContent = folded ? "▼ 검색창 펼치기" : "▲ 검색창 접기";
+  $f("bFold").setAttribute("aria-expanded", String(!folded));
+  localStorage.setItem(FOLD_KEY, folded ? "1" : "");
+}
+$f("bFold").addEventListener("click", () => foldSearch(!$f("bBody").hidden));
+$f("bSum").addEventListener("click", () => foldSearch(false));
+
 /* ---- 초기화 ---- */
 renderBuilder();
 restoreDraft();
 renderSS();
+foldSearch(!!localStorage.getItem(FOLD_KEY));
 
 fetch("data/announcements.json?t=" + Date.now())
   .then(r => r.json())
