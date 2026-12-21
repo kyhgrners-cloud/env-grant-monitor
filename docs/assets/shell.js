@@ -7,6 +7,8 @@
     ["index.html", "🔍", "파인더"],
     ["manage.html", "🗂️", "리스트 관리"],
     ["map-manage.html", "📍", "지도 관리"],
+    // 접근 코드로 잠긴 별도 사이트라 새 탭으로 연다. 데이터는 이 공개 저장소에 넣지 않는다.
+    ["https://c-epd-map.vercel.app/", "🏗️", "EPD 지도 ↗"],
   ];
   const el = document.getElementById("sidebar");
   if (!el) return;
@@ -18,7 +20,8 @@
     <div class="sb-cap">파인더 · 지도 · 프로젝트</div>
     <nav class="sb-nav">
       ${PAGES.map(([href, ic, label]) =>
-        `<a href="${href}" class="${href === cur ? "on" : ""}">` +
+        `<a href="${href}" class="${href === cur ? "on" : ""}"` +
+        `${href.startsWith("https://") ? ' target="_blank" rel="noopener"' : ""}>` +
         `<span class="ic">${ic}</span>${label}</a>`).join("")}
     </nav>
     <div class="sb-user" id="sbUser"></div>
