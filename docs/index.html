@@ -85,6 +85,21 @@
   }
   .fsel input { width: 64px; cursor: text; }
 
+  /* ---- 결과 내 검색·정렬 ---- */
+  .rbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .rq {
+    flex: 1 1 240px; display: flex; align-items: center; gap: 8px; background: #fff;
+    border: 1px solid #e2eae3; border-radius: 11px; padding: 0 12px; font-size: .78rem;
+  }
+  .rq:focus-within { border-color: #0e7a4c; }
+  .rq input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: .82rem; padding: 8px 0; color: #17201b; }
+  .rsort { display: flex; gap: 3px; background: #fff; border-radius: 11px; padding: 3px; border: 1px solid #e2eae3; }
+  .rsort button, .ropen { font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; border-radius: 8px; color: #71836f; white-space: nowrap; }
+  .rsort button { border: 0; background: transparent; padding: 5px 11px; }
+  .rsort button.on { background: #0e7a4c; color: #fff; }
+  .ropen { border: 1px solid #e2eae3; background: #fff; padding: 8px 13px; border-radius: 11px; }
+  .ropen[aria-pressed="true"] { background: #e3f2e8; border-color: #0e7a4c; color: #0a5c39; }
+
   /* ---- 검색창 접기 ---- */
   .b-fold {
     font: inherit; font-size: .76rem; font-weight: 700; color: #fff; background: #0e7a4c;
@@ -302,13 +317,6 @@
       <label class="fsel">최소 예산(백만)
         <input type="number" id="fBudget" min="0" step="10" placeholder="-">
       </label>
-      <label class="fsel">정렬
-        <select id="fSort">
-          <option value="pr">우선순위순</option>
-          <option value="new">최신 게시순</option>
-          <option value="due">마감 임박순</option>
-        </select>
-      </label>
       <label class="fsel">옵션
         <select id="fEtc">
           <option value="">전체</option>
@@ -343,6 +351,22 @@
         <button id="vList" class="on" type="button">목록</button>
         <button id="vMap" type="button">🗺️ 지도</button>
       </div>
+    </div>
+    <div class="rbar">
+      <label class="rq">🔎<input type="search" id="rq" placeholder="결과 내 검색 — 띄어 쓰면 모두 포함된 공고만" autocomplete="off"></label>
+      <div class="rsort" role="group" aria-label="정렬">
+        <button type="button" data-sort="pr">우선순위</button>
+        <button type="button" data-sort="new,old">게시일</button>
+        <button type="button" data-sort="due,duelate">마감일</button>
+      </div>
+      <button type="button" id="rOpen" class="ropen" aria-pressed="false">마감 제외</button>
+      <select id="fSort" hidden>
+        <option value="pr">우선순위순</option>
+        <option value="new">최신 게시순</option>
+        <option value="old">오래된 게시순</option>
+        <option value="due">마감 임박순</option>
+        <option value="duelate">마감 늦은순</option>
+      </select>
     </div>
     <div id="list"></div>
     <div id="moreWrap" hidden>
@@ -379,7 +403,7 @@ function parseDate(s) {
 function dday(a) {
   const end = parseDate(a.end_date);
   if (!end) return null;
-  return Math.ceil((end - new Date()) / 86400000);
+  return Math.floor((end - new Date()) / 86400000);
 }
 function esc(s) {
   const d = document.createElement("div");
@@ -619,11 +643,18 @@ function filterBy(cond) {
     if (cond.etc === "ai" && !a.ai_summary) return false;
     return true;
   });
-  if (cond.sort === "new") {
-    list.sort((x, y) => (y.published || "").localeCompare(x.published || ""));
-  } else if (cond.sort === "due") {
-    const key = a => { const d = dday(a); return d === null ? 99999 : (d < 0 ? 90000 - d : d); };
-    list.sort((x, y) => key(x) - key(y));
+  if (cond.sort === "new" || cond.sort === "old") {
+    const dir = cond.sort === "new" ? -1 : 1;
+    list.sort((x, y) => dir * (x.published || "").localeCompare(y.published || ""));
+  } else if (cond.sort === "due" || cond.sort === "duelate") {
+    const dir = cond.sort === "due" ? 1 : -1;
+    const group = d => d === null ? 1 : (d < 0 ? 2 : 0);
+    list.sort((x, y) => {
+      const a = dday(x), b = dday(y);
+      if (group(a) !== group(b)) return group(a) - group(b);
+      if (a === null) return 0;
+      return a < 0 ? b - a : dir * (a - b);
+    });
   } else {
     list.sort((x, y) => ((x.priority ?? 9) - (y.priority ?? 9)) ||
       (y.published || "").localeCompare(x.published || ""));
@@ -631,6 +662,28 @@ function filterBy(cond) {
   return list;
 }
 function filterList() { return filterBy(currentCond()); }
+
+/* ---- 결과 내 검색·마감 제외 (저장 조건에는 포함되지 않음) ---- */
+const HIDE_KEY = "finder-hide-closed-v1";
+function refine(list) {
+  const words = $f("rq").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const hideClosed = $f("rOpen").getAttribute("aria-pressed") === "true";
+  return list.filter(a => {
+    if (hideClosed) { const d = dday(a); if (d !== null && d < 0) return false; }
+    return words.every(w => hayOf(a).includes(w));
+  });
+}
+/* 정렬 버튼: 켜진 것과 방향 표시 */
+function syncSortUI() {
+  const v = $f("fSort").value;
+  document.querySelectorAll(".rsort button").forEach(btn => {
+    const keys = btn.dataset.sort.split(",");
+    btn.classList.toggle("on", keys.includes(v));
+    const name = { pr: "우선순위", new: "게시일", due: "마감일" }[keys[0]];
+    const way = { new: " 최신순", old: " 오래된순", due: " 임박순", duelate: " 늦은순" }[v];
+    btn.textContent = name + (keys.includes(v) && way ? way : "");
+  });
+}
 
 function mmdd(s) {
   const m = String(s || "").match(/\d{4}-(\d{2})-(\d{2})/);
@@ -640,16 +693,19 @@ function render() {
   saveDraft();
   const cond = currentCond();
   $f("bSum").textContent = condSummary(cond);   // 접었을 때 보이는 요약
-  const list = filterBy(cond);
+  const base = filterBy(cond);
+  const list = refine(base);
+  const refined = list.length !== base.length;
+  syncSortUI();
   VIEW = list.slice(0, CAP);
   MAP_IDS = list.map(a => a.id);   // 지도에도 같은 검색 결과만 표시
   syncMap();
   document.getElementById("count").textContent =
-    `${list.length.toLocaleString()}건`;
+    `${list.length.toLocaleString()}건` + (refined ? ` / 검색 ${base.length.toLocaleString()}건 중` : "");
 
   const el = document.getElementById("list");
   if (!list.length) {
-    el.innerHTML = `<div class="empty">조건에 맞는 공고가 없습니다.</div>`;
+    el.innerHTML = `<div class="empty">${refined ? "결과 내 검색·마감 제외에 맞는 공고가 없습니다." : "조건에 맞는 공고가 없습니다."}</div>`;
     document.getElementById("moreWrap").hidden = true;
     return;
   }
@@ -886,6 +942,21 @@ $f("fBudget").addEventListener("input", () => { SHOW = 30; render(); });
 document.getElementById("goBtn").addEventListener("click", () => {
   SHOW = 30; render();
 });
+document.querySelector(".rsort").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const keys = btn.dataset.sort.split(",");
+  const cur = keys.indexOf($f("fSort").value);
+  $f("fSort").value = keys[(cur + 1) % keys.length];   // 다시 누르면 방향 전환
+  SHOW = 30; render();
+});
+$f("rq").addEventListener("input", () => { SHOW = 30; render(); });
+$f("rOpen").addEventListener("click", () => {
+  const on = $f("rOpen").getAttribute("aria-pressed") !== "true";
+  $f("rOpen").setAttribute("aria-pressed", String(on));
+  localStorage.setItem(HIDE_KEY, on ? "1" : "");
+  SHOW = 30; render();
+});
 document.getElementById("moreBtn").addEventListener("click", () => {
   SHOW += STEP; render();
 });
@@ -929,7 +1000,7 @@ function restoreDraft() {
 
 const SCOPE_LABEL = { core: "★ 핵심만", env: "환경 공고", all: "전체 포함" };
 const DUE_LABEL = { open: "접수중", 7: "마감 7일", 14: "마감 14일", 30: "마감 30일" };
-const SORT_LABEL = { new: "최신순", due: "마감 임박순" };
+const SORT_LABEL = { new: "최신순", old: "오래된순", due: "마감 임박순", duelate: "마감 늦은순" };
 const ETC_LABEL = { star: "★ 별표만", deep: "본문 발견만", ai: "AI 요약 있음" };
 function condSummary(s) {
   const rowsTxt = (s.rows || []).map((r, i) => {
@@ -1020,6 +1091,7 @@ $f("ssSave").addEventListener("click", () => {
 });
 
 $f("ssReset").addEventListener("click", () => {
+  $f("rq").value = "";
   applyCond({});
   SHOW = 30; render();
 });
@@ -1038,6 +1110,7 @@ $f("bFold").addEventListener("click", () => foldSearch(!$f("bBody").hidden));
 $f("bSum").addEventListener("click", () => foldSearch(false));
 
 /* ---- 초기화 ---- */
+$f("rOpen").setAttribute("aria-pressed", String(!!localStorage.getItem(HIDE_KEY)));
 renderBuilder();
 restoreDraft();
 renderSS();

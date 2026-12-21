@@ -252,7 +252,7 @@ function parseDate(s) {
 }
 function ddayOf(s) {
   const end = parseDate(s);
-  return end ? Math.ceil((end - new Date()) / 86400000) : null;
+  return end ? Math.floor((end - new Date()) / 86400000) : null;
 }
 function ddayBadge(s) {
   const d = ddayOf(s);

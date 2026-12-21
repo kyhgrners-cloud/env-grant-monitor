@@ -137,7 +137,7 @@ function showRegionFor(region) {
 
 const PR_LABEL = { 1: "★ 핵심", 2: "높음", 3: "중간", 4: "낮음", 5: "참고" };
 function card(a) {
-  const d = a.end_date ? Math.ceil((new Date(a.end_date + "T23:59") - new Date()) / 86400000) : null;
+  const d = a.end_date ? Math.floor((new Date(a.end_date + "T23:59") - new Date()) / 86400000) : null;
   const dday = d === null ? "" : d >= 0
     ? ` <span class="badge st-후보">D-${d === 0 ? "DAY" : d}</span>`
     : ` <span class="badge st-완료">마감</span>`;
