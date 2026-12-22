@@ -74,6 +74,13 @@
   .qdur button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 3px 11px; font-size: .76rem; font-weight: 700; color: var(--accent); cursor: pointer; }
   .qdur button:hover { background: var(--accent-soft); border-color: var(--accent); }
   .qdur small { font-size: .68rem; color: var(--muted); font-weight: 400; }
+  .co-head, .co-row { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr 30px; gap: 6px; align-items: center; }
+  .co-head { font-size: .7rem; color: var(--muted); font-weight: 700; margin: 8px 0 0; }
+  .co-head span { padding-left: 2px; }
+  .co-row { margin-top: 6px; }
+  .co-row .co-x { width: 28px; height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 8px; color: var(--muted); cursor: pointer; font-size: .95rem; line-height: 1; padding: 0; }
+  .co-row .co-x:hover { color: var(--bad); border-color: var(--bad); }
+  .g-l .ad.cp { background: #eef1fb; color: #2457a7; }
   .save-st { font-size: .74rem; color: var(--muted); margin-right: 4px; white-space: nowrap; }
   .save-st.ok b { color: var(--accent); }
   .save-st.pulse { animation: svp .9s ease; }
@@ -632,7 +639,7 @@ function ganttInner(p, dz) {
     const label = f.progress + "%";
     return `<div class="g-row ${g ? "grp" : ""}" data-id="${t.id}">
       <div class="g-l" style="width:${LEFT}px"><span class="no">${no}</span>
-        <div class="nm" style="padding-left:${lv * 14}px" data-edit="${t.id}">${g ? `<button class="tg" data-tog="${t.id}">${collapsed[t.id] ? "▶" : "▼"}</button>` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span>${t.pred && predOf(p, t) ? `<span class="lnk" title="선행: ${esc(predOf(p, t).name)} — 선행이 지연되면 함께 밀립니다">⛓</span>` : ""}${dz && lv < MAXLV ? `<button class="ad" data-addch="${t.id}" title="이 과업 아래에 세부 과업 추가 (${no}.${kidsOf(p, t.id).length + 1})">＋</button>` : ""}${dz && g && t.tpl ? `<button class="ad co" data-addco="${t.id}" title="업체 추가 — 단계가 자동으로 들어갑니다">🏢＋</button>` : ""}</div>
+        <div class="nm" style="padding-left:${lv * 14}px" data-edit="${t.id}">${g ? `<button class="tg" data-tog="${t.id}">${collapsed[t.id] ? "▶" : "▼"}</button>` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span>${t.pred && predOf(p, t) ? `<span class="lnk" title="선행: ${esc(predOf(p, t).name)} — 선행이 지연되면 함께 밀립니다">⛓</span>` : ""}${dz && lv < MAXLV ? `<button class="ad" data-addch="${t.id}" title="이 과업 아래에 세부 과업 추가 (${no}.${kidsOf(p, t.id).length + 1})">＋</button>` : ""}${dz && g && t.tpl ? `<button class="ad co" data-addco="${t.id}" title="업체 추가 — 단계가 자동으로 들어갑니다">🏢＋</button>` : ""}${dz && g && t.company ? `<button class="ad cp" data-cpt="${t.id}" title="세부 과업 복사 — 이 업체의 구성을 같은 그룹의 다른 업체에 붙여넣습니다 (담당은 업체별 실무자로 자동)">⧉</button>` : ""}</div>
         <span class="ow">${esc(t.owner || "")}</span><span class="pd">${PM.md(f.start)}~${PM.md(f.end)}</span>
         <span class="pg"><div class="bar ${st === "지연" ? "red" : ""}"><i style="width:${f.progress}%"></i></div>${f.progress}</span></div>
       <div class="g-r" style="width:${H.W}px">
@@ -666,7 +673,7 @@ function renderGanttTab() {
   const dz = canDesign(p);
   if (!p.tasks.length) {
     el.innerHTML = dz ? `<div class="pcard"><div class="empty-box"><b>등록된 과업이 없습니다</b>총괄이 연차별 과업 틀을 자동으로 만들거나, 과업을 직접 추가해 시작하세요. 과업 아래에 1.1, 1.1.1 처럼 세부 과업을 계속 추가할 수 있습니다.
-      <div class="btn-row"><button class="primary" data-act="addGroup">🏢 업무 그룹(기업별 자동) 만들기</button><button data-act="tplTasks">연차별 기본 과업 틀 만들기</button><button data-act="addTask">+ 과업 직접 추가</button></div></div></div>`
+      <div class="btn-row"><button class="primary" data-act="addGroup">🏢 기업별 과업 자동 생성</button><button data-act="tplTasks">연차별 기본 과업 틀 만들기</button><button data-act="addTask">+ 과업 직접 추가</button></div></div></div>`
       : `<div class="pcard"><div class="empty-box"><b>아직 설계된 과업이 없습니다</b>과업·간트 설계는 총괄(PM)${p.pm ? " " + esc(p.pm) : ""}이 만듭니다. 설계가 끝나면 이곳에서 진행률을 입력할 수 있습니다.</div></div>`;
     return;
   }
@@ -678,7 +685,7 @@ function renderGanttTab() {
       <button class="btn-s" data-act="today">오늘로 이동</button>
       <div class="g-legend">${Object.keys(TS_COLOR).map(k => `<span><i style="background:${TS_COLOR[k]}"></i>${k}</span>`).join("")}<span><span class="dm" style="color:#6b46c1">◆</span> 산출물</span></div>
       <div class="sp"></div>
-      ${dz ? `<button class="btn-s pri" data-act="addGroup">🏢 업무 그룹(기업별 자동)</button><button class="btn-s" data-act="addTask">+ 과업</button><button class="btn-s" data-act="addSub">+ 세부 과업</button>` : `<span class="lockn">🔒 총괄만 과업·일정을 수정합니다</span>`}
+      ${dz ? `<button class="btn-s pri" data-act="addGroup" title="기업 목록과 단계를 넣으면 기업마다 같은 세부 과업이 자동으로 만들어집니다">🏢 기업별 과업 자동 생성</button><button class="btn-s" data-act="addTask">+ 과업</button><button class="btn-s" data-act="addSub">+ 세부 과업</button>` : `<span class="lockn">🔒 총괄만 과업·일정을 수정합니다</span>`}
       <button class="btn-s btn-ghost" data-act="csv" title="과업 목록 CSV">CSV</button>
     </div>
     <div class="g-scroll ${dz ? "" : "ro"}" id="gScroll">${G.html}</div>
@@ -688,7 +695,7 @@ function renderGanttTab() {
       <button class="zb" data-zm="1" title="확대 — 기간이 넓게 펼쳐집니다">＋</button>
       <output id="gzOut">${gz}%</output>
       <button class="btn-s" data-zm="fit" title="전체 기간이 한 화면에 들어오게 맞춥니다">전체 보기</button></div>
-    <p class="muted" style="font-size:.72rem; margin-top:8px">${dz ? "막대를 끌어 일정을 옮기고, 양쪽 끝을 끌어 기간을 조정합니다. 과업명 오른쪽 ＋ 로 1.1 → 1.1.1 처럼 세부 과업을 계속 추가합니다. 상위 과업은 세부 과업에서 자동 집계됩니다." : "막대나 과업명을 누르면 진행률·비고를 입력할 수 있습니다. 과업·일정 설계는 총괄이 만든 그대로 따르며, 상위 과업은 세부 과업에서 자동 집계됩니다."}</p>`;
+    <p class="muted" style="font-size:.72rem; margin-top:8px">${dz ? "막대를 끌어 일정을 옮기고, 양쪽 끝을 끌어 기간을 조정합니다. 과업명 오른쪽 ＋ 로 1.1 → 1.1.1 처럼 세부 과업을 계속 추가합니다. 세부 과업을 다 짠 업체 이름 옆 <b>⧉</b> 를 누르면 그 구성을 같은 그룹의 다른 업체로 복사합니다(담당은 업체별 실무자로 자동). 상위 과업은 세부 과업에서 자동 집계됩니다." : "막대나 과업명을 누르면 진행률·비고를 입력할 수 있습니다. 과업·일정 설계는 총괄이 만든 그대로 따르며, 상위 과업은 세부 과업에서 자동 집계됩니다."}</p>`;
   const sc = document.getElementById("gScroll");
   const t = TODAY();
   if (t >= R.s && t <= R.e) sc.scrollLeft = Math.max(0, X(t) - 160);
@@ -1178,6 +1185,27 @@ function buildCompany(p, g, c, steps, S, E) {
   ensureSub(p, c.name, c.owner, S, E, g.name);
 }
 function stepsTxt(steps) { return steps.map(s => s.deliver ? s.name + " | " + s.deliver : s.name).join("\n"); }
+/* 기업 입력 줄 (기업명 · 담당 실무자 · 성과물) — 담당 칸은 계정 이름 자동완성(data-who) */
+const coRowHtml = c => `<div class="co-row"><input type="text" data-con placeholder="예: ○○산업(주)" value="${esc(c && c.name || "")}"><input type="text" data-cow data-who autocomplete="off" placeholder="담당 실무자" value="${esc(c && c.owner || "")}"><input type="text" data-cod placeholder="성과물(선택)" value="${esc(c && c.deliver || "")}"><button type="button" class="co-x" data-codel title="이 줄 삭제">×</button></div>`;
+function readCoRows(root, dflt) {
+  return [...root.querySelectorAll(".co-row")].map(r => ({
+    name: r.querySelector("[data-con]").value.trim(),
+    owner: r.querySelector("[data-cow]").value.trim(),
+    deliver: r.querySelector("[data-cod]").value.trim() || dflt || "",
+  })).filter(c => c.name);
+}
+function initCoRows(root, boxId, addId, rows, onCh) {
+  const box = root.querySelector("#" + boxId);
+  box.innerHTML = coRowHtml().repeat(rows || 3);
+  root.querySelector("#" + addId).addEventListener("click", () => {
+    box.insertAdjacentHTML("beforeend", coRowHtml());
+    const i = box.lastElementChild.querySelector("[data-con]"); if (i) i.focus();
+    if (onCh) onCh();
+  });
+  box.addEventListener("click", e => { const d = e.target.closest("[data-codel]"); if (d) { d.closest(".co-row").remove(); if (onCh) onCh(); } });
+  if (onCh) box.addEventListener("input", onCh);
+}
+const CO_HEAD = '<div class="co-head"><span>기업명</span><span>담당 실무자</span><span>성과물(선택)</span><span></span></div>';
 async function groupWizard() {
   await ACC_READY;
   const p = P(); if (!p || !needPm(p)) return;
@@ -1189,17 +1217,18 @@ async function groupWizard() {
       <div class="fgrid"><label class="fld">업무 유형(템플릿)<select id="wzPre">${Object.keys(STEP_PRESETS).map(k => `<option>${k}</option>`).join("")}</select></label>
       <label class="fld">업무명 *<input type="text" id="wzName" value="환경성적표지 인증 취득"></label>
       <label class="fld">시작일 *<input type="date" id="wzS" value="${p.start || PM.todayS()}"></label><label class="fld">종료일 *<input type="date" id="wzE" value="${p.end || PM.ds(dn(PM.todayS()) + 180)}"></label>
-      <label class="fld full">기업 목록 * <small>— 한 줄에 한 기업: <b>기업명 | 담당 실무자 | 성과물</b> (뒤의 둘은 생략 가능)</small>
-        <textarea id="wzCo" data-whol style="min-height:110px" placeholder="A기업 | 홍길동 | 환경성적표지 인증서&#10;B기업 | 김영화&#10;C기업"></textarea></label>
+      <div class="fld full">참여 기업 * <small>— 기업명만 필수. 담당 칸은 이름 일부만 쳐도 계정 목록에서 고를 수 있습니다</small>
+        ${CO_HEAD}<div id="wzRows"></div>
+        <button type="button" class="btn-s" id="wzAdd" style="margin-top:7px">＋ 기업 줄 추가</button></div>
       <label class="fld full">세부 업무 단계 — 한 줄에 하나: <b>단계명 | 성과물(선택)</b><textarea id="wzSt" style="min-height:130px">${esc(stepsTxt(pr0.steps.map(n => ({ name: n, deliver: "" }))))}</textarea></label>
       <label class="fld full">기업별 기본 성과물<input type="text" id="wzDel" value="${esc(pr0.deliver)}" placeholder="기업 줄에 성과물을 적지 않으면 이 값이 들어갑니다"></label></div>
       <p class="muted" style="font-size:.74rem;margin-top:8px" id="wzInfo"></p>`,
     buttons: [{ label: "취소" }, { label: "만들기", cls: "primary", onClick: (root, close) => {
       const name = PM.v(root, "wzName"), S = root.querySelector("#wzS").value, E = root.querySelector("#wzE").value;
-      const cos = parseCo(root.querySelector("#wzCo").value, PM.v(root, "wzDel")), steps = parseSteps(root.querySelector("#wzSt").value);
+      const cos = readCoRows(root, PM.v(root, "wzDel")), steps = parseSteps(root.querySelector("#wzSt").value);
       if (!name) { root.querySelector("#wzName").focus(); return; }
       if (!S || !E || dn(S) > dn(E)) { PM.toast("시작일·종료일을 확인하세요"); return; }
-      if (!cos.length) { PM.toast("기업을 한 곳 이상 입력하세요"); root.querySelector("#wzCo").focus(); return; }
+      if (!cos.length) { PM.toast("기업을 한 곳 이상 입력하세요"); const i = root.querySelector("[data-con]"); if (i) i.focus(); return; }
       if (cos.length > 40 || steps.length > 30) { PM.toast("기업은 40곳, 단계는 30개까지입니다"); return; }
       const g = { id: PM.uid("t"), parent: "", name, owner: p.pm, start: S, end: E, progress: 0, tpl: { steps: steps.map(s => ({ ...s })), deliver: PM.v(root, "wzDel") } };
       p.tasks.push(g); cos.forEach(c => buildCompany(p, g, c, steps, S, E));
@@ -1207,9 +1236,10 @@ async function groupWizard() {
       save(); close(); refreshAll(); PM.toast("기업 " + cos.length + "곳에 세부 업무 " + cos.length * steps.length + "개를 만들었습니다");
     } }],
     onOpen: root => {
-      const info = () => { const c = parseCo(root.querySelector("#wzCo").value).length, s = parseSteps(root.querySelector("#wzSt").value).length; root.querySelector("#wzInfo").textContent = c ? "기업 " + c + "곳 × 단계 " + s + "개 = 세부 업무 " + c * s + "개가 만들어집니다 (기간 안에서 단계별로 균등 배분)." : ""; };
+      const info = () => { const c = readCoRows(root).length, s = parseSteps(root.querySelector("#wzSt").value).length; root.querySelector("#wzInfo").textContent = c ? "기업 " + c + "곳 × 단계 " + s + "개 = 세부 업무 " + c * s + "개가 만들어집니다 (기간 안에서 단계별로 균등 배분)." : ""; };
+      initCoRows(root, "wzRows", "wzAdd", 3, info);
       root.querySelector("#wzPre").addEventListener("change", e => { const pr = STEP_PRESETS[e.target.value]; if (e.target.value !== "직접 입력") root.querySelector("#wzName").value = e.target.value; root.querySelector("#wzSt").value = stepsTxt(pr.steps.map(n => ({ name: n, deliver: "" }))); root.querySelector("#wzDel").value = pr.deliver; info(); });
-      ["wzCo", "wzSt"].forEach(i => root.querySelector("#" + i).addEventListener("input", info));
+      root.querySelector("#wzSt").addEventListener("input", info);
     },
   });
 }
@@ -1218,18 +1248,75 @@ function companyDialog(gid) {
   const f = eff(p, g), tpl = g.tpl || { steps: [], deliver: "" };
   PM.dialog({
     title: "업체 추가 — " + g.name,
-    body: `<div class="fgrid"><label class="fld full">기업 목록 * <small>— 기업명 | 담당 실무자 | 성과물</small><textarea id="coTx" data-whol style="min-height:90px" placeholder="D기업 | 홍길동"></textarea></label>
+    body: `<div class="fgrid"><div class="fld full">추가할 기업 *
+      ${CO_HEAD}<div id="coRows"></div>
+      <button type="button" class="btn-s" id="coAdd" style="margin-top:7px">＋ 기업 줄 추가</button></div>
       <label class="fld">시작일<input type="date" id="coS" value="${f.start}"></label><label class="fld">종료일<input type="date" id="coE" value="${f.end}"></label>
       <label class="fld full">세부 업무 단계 (이 그룹의 템플릿 — 수정하면 이번 추가분에만 적용)<textarea id="coSt" style="min-height:110px">${esc(stepsTxt(tpl.steps || []))}</textarea></label></div>`,
+    onOpen: root => initCoRows(root, "coRows", "coAdd", 1),
     buttons: [{ label: "취소" }, { label: "추가", cls: "primary", onClick: (root, close) => {
-      const cos = parseCo(root.querySelector("#coTx").value, tpl.deliver), steps = parseSteps(root.querySelector("#coSt").value), S = root.querySelector("#coS").value, E = root.querySelector("#coE").value;
-      if (!cos.length) { root.querySelector("#coTx").focus(); return; }
+      const cos = readCoRows(root, tpl.deliver), steps = parseSteps(root.querySelector("#coSt").value), S = root.querySelector("#coS").value, E = root.querySelector("#coE").value;
+      if (!cos.length) { const i = root.querySelector("[data-con]"); if (i) i.focus(); return; }
       if (!S || !E || dn(S) > dn(E)) { PM.toast("기간을 확인하세요"); return; }
       cos.forEach(c => buildCompany(p, g, c, steps, S, E)); PM.logAct(p, "업체 추가: " + cos.map(c => c.name).join(", ") + " → " + g.name);
       save(); close(); refreshAll();
     } }],
   });
 }
+/* ===== 세부 과업 복사 — 한 업체의 과업 구성을 다른 업체에 배포 =====
+ * 담당은 대상 업체의 실무자로 바꾸고, 일정은 원본 그대로, 진행률은 0부터.
+ * 복사 뒤에는 서로 독립이라 업체별로 자유롭게 수정된다. */
+function copySubtree(p, src, tgt) {
+  const olds = descIds(p, tgt.id);
+  if (olds.length) {
+    p.tasks = p.tasks.filter(x => !olds.includes(x.id));
+    p.tasks.forEach(x => { if (x.pred && olds.includes(x.pred)) delete x.pred; });
+  }
+  const who = tgt.owner || (p.subs.find(s => s.name === tgt.company) || {}).manager || "";
+  if (who && !tgt.owner) tgt.owner = who;
+  const map = {}; let cnt = 0;
+  const rec = (origId, newPid) => {
+    kidsOf(p, origId).slice().forEach(c => {
+      if (map[c.id]) return;
+      const nc = { id: PM.uid("t"), parent: newPid, name: c.name, owner: who, start: c.start, end: c.end, progress: 0, deliverable: c.deliverable || "" };
+      map[c.id] = nc.id; p.tasks.push(nc); cnt++; rec(c.id, nc.id);
+    });
+  };
+  rec(src.id, tgt.id);
+  // 원본 안에서 연결된 선행 관계는 복사본끼리 다시 연결
+  Object.keys(map).forEach(oid => {
+    const o = p.tasks.find(x => x.id === oid);
+    if (o && o.pred && map[o.pred]) { const nn = p.tasks.find(x => x.id === map[oid]); if (nn) nn.pred = map[o.pred]; }
+  });
+  return cnt;
+}
+function copyTasksDialog(srcId) {
+  const p = P(), src = p.tasks.find(x => x.id === srcId); if (!p || !src || !needPm(p)) return;
+  const n = descIds(p, src.id).length;
+  if (!n) { PM.toast("복사할 세부 과업이 없습니다"); return; }
+  const sibs = p.tasks.filter(x => (x.parent || "") === (src.parent || "") && x.id !== src.id);
+  if (!sibs.length) { PM.toast("같은 그룹에 복사할 다른 업체가 없습니다"); return; }
+  const f = eff(p, src);
+  PM.dialog({
+    title: "세부 과업 복사 — " + src.name,
+    body: `<p class="muted" style="font-size:.8rem;margin:0 0 10px;line-height:1.7"><b>${esc(src.name)}</b>의 세부 과업 <b>${n}개</b> (${PM.md(f.start)}~${PM.md(f.end)}) 를 선택한 업체에 그대로 복사합니다.<br>
+      · 담당은 <b>각 업체에 배정된 실무자</b>로 자동 지정됩니다<br>
+      · 일정은 원본과 같게 들어가고, 복사한 뒤에는 업체마다 따로 수정됩니다 (진행률 0%부터)</p>
+      <div class="ps-staff" style="flex-direction:column;align-items:stretch">${sibs.map(s => {
+        const k = descIds(p, s.id).length, who = s.owner || (p.subs.find(z => z.name === s.company) || {}).manager || "";
+        return `<label class="ps-chip" style="justify-content:flex-start"><input type="checkbox" data-cpto="${s.id}" ${k ? "" : "checked"}> <b>${esc(s.name)}</b>&nbsp;<small>담당 ${esc(who || "미지정")}${k ? ` · <span style="color:var(--warn)">기존 세부 과업 ${k}개를 지우고 덮어씁니다</span>` : ""}</small></label>`;
+      }).join("")}</div>`,
+    buttons: [{ label: "취소" }, { label: "복사", cls: "primary", onClick: (root, close) => {
+      const sel = [...root.querySelectorAll("[data-cpto]:checked")].map(x => x.dataset.cpto);
+      if (!sel.length) { PM.toast("업체를 선택하세요"); return; }
+      let tot = 0;
+      sel.forEach(id => { const tgt = p.tasks.find(x => x.id === id); if (tgt) tot += copySubtree(p, src, tgt); });
+      PM.logAct(p, "세부 과업 복사: " + src.name + " → " + sel.length + "곳 (과업 " + tot + "개)");
+      save(); close(); refreshAll(); PM.toast(sel.length + "개 업체에 세부 과업 " + tot + "개를 복사했습니다");
+    } }],
+  });
+}
+
 /* 업체(세부 프로젝트) 일정·진행률을 과업에서 자동 동기화 — 프로젝트 허브의 간트와 맞춘다 */
 function syncSubs(p) {
   (p.subs || []).forEach(s => {
@@ -1361,6 +1448,7 @@ ws.addEventListener("click", e => {
   if ((b = e.target.closest("[data-tab]"))) { tab = b.dataset.tab; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); renderTab(); return; }
   if ((b = e.target.closest("[data-kpi]"))) { const on = !KPI_OPEN(); localStorage.setItem("run-kpi-open", on ? "1" : "0"); const kb = document.getElementById("kpiBox"); if (kb) kb.style.display = on ? "" : "none"; b.classList.toggle("on", on); b.setAttribute("aria-expanded", on); const ic = b.querySelector("i"); if (ic) ic.textContent = on ? "▴" : "▾"; return; }
   if ((b = e.target.closest("[data-addco]"))) return companyDialog(b.dataset.addco);
+  if ((b = e.target.closest("[data-cpt]"))) return copyTasksDialog(b.dataset.cpt);
   if ((b = e.target.closest("[data-fmode]"))) { fMode = b.dataset.fmode; renderFilesTab(); return; }
   if ((b = e.target.closest("[data-fdl2]"))) { const r = FROWS.find(x => x.f.id === b.dataset.fdl2); return dlFile(b.dataset.fdl2, r && r.f.name); }
   if ((b = e.target.closest("[data-fzip]"))) { const k = b.dataset.fzip; return zipRows(FROWS.filter(r => fKey(r) === k), k, safe(p.name) + "_" + safe(k) + "_산출물.zip"); }
