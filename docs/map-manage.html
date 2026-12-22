@@ -85,6 +85,26 @@ function esc(s) {
   return d.innerHTML;
 }
 
+const SEOUL = { lng: 126.9780, lat: 37.5665 };
+
+function filtered() {
+  const q = document.getElementById("s-q").value.trim().toLowerCase();
+  const t = document.getElementById("s-type").value;
+  const st = document.getElementById("s-status").value;
+  return LIST.filter(c =>
+    (!t || c.type === t) &&
+    (!st || c.status === st) &&
+    (!q || (c.name + " " + (c.memo || "")).toLowerCase().includes(q)));
+}
+
+// 위치 미지정 항목의 표시 좌표: 서울시청 기준, 겹치지 않게 살짝 둘러 배치
+function displayPos(c, unplacedIdx) {
+  if (c.lat && c.lng) return { lng: c.lng, lat: c.lat, placed: true };
+  const a = unplacedIdx * 2.4;
+  const r = 0.012 * Math.sqrt(unplacedIdx);
+  return { lng: SEOUL.lng + r * Math.cos(a), lat: SEOUL.lat + r * Math.sin(a), placed: false };
+}
+
 function setPicking(on) {
   picking = on;
   document.getElementById("placeBtn").textContent =
@@ -125,13 +145,16 @@ function saveClient(extra) {
 }
 
 function renderList() {
-  document.getElementById("list").innerHTML = LIST.map(c => `
+  const rows = filtered();
+  document.getElementById("s-cnt").textContent =
+    rows.length === LIST.length ? `전체 ${LIST.length}건` : `조건 일치 ${rows.length}건 / 전체 ${LIST.length}건`;
+  document.getElementById("list").innerHTML = rows.map(c => `
     <div class="item ${c.id === selectedId ? "sel" : ""}" style="cursor:pointer"
          onclick="selectClient('${c.id}')">
       <h3>${esc(c.name)}</h3>
       <div><span class="badge type">${esc(c.type)}</span>
         <span class="badge st-${esc(c.status)}">${esc(c.status)}</span>
-        <span class="muted" style="font-size:.76rem">${c.lat ? "" : "위치 미지정"}</span></div>
+        <span class="muted" style="font-size:.76rem">${c.lat ? "" : "위치 미지정 · 서울 기본 표시"}</span></div>
       ${c.memo ? `<div class="muted" style="font-size:.8rem">${esc(c.memo)}</div>` : ""}
       <div class="toolbar" style="margin-top:6px">
         <button onclick="event.stopPropagation(); editClient('${c.id}')">수정</button>
@@ -139,19 +162,22 @@ function renderList() {
         <button class="danger" onclick="event.stopPropagation(); delClient('${c.id}')">삭제</button>
       </div>
     </div>`).join("") ||
-    `<div class="muted" style="font-size:.84rem">아직 관리 대상이 없습니다.
-      위 양식에 이름을 쓰고 "지도 클릭으로 위치 지정"을 눌러보세요.</div>`;
+    `<div class="muted" style="font-size:.84rem">${LIST.length
+      ? "조건에 맞는 대상이 없습니다. 검색 조건을 바꿔보세요."
+      : '아직 관리 대상이 없습니다. 위 양식에 이름을 쓰고 "지도 클릭으로 위치 지정"을 눌러보세요.'}</div>`;
 }
 
 function renderMarkers() {
   Object.values(markers).forEach(m => m.remove());
   markers = {};
-  for (const c of LIST) {
-    if (!c.lat || !c.lng) continue;
+  let unplaced = 0;
+  for (const c of filtered()) {
+    const pos = displayPos(c, c.lat && c.lng ? 0 : unplaced++);
     const el = pinElement(c, 28);
+    if (!pos.placed) { el.style.opacity = ".62"; el.title = (c.name || "") + " — 위치 미지정(서울 기본 표시)"; }
     el.addEventListener("click", (e) => { e.stopPropagation(); selectClient(c.id); });
     const mk = new maplibregl.Marker({ element: el, anchor: "center", draggable: true })
-      .setLngLat([c.lng, c.lat]).addTo(map);
+      .setLngLat([pos.lng, pos.lat]).addTo(map);
     mk.on("dragend", () => {
       const p = mk.getLngLat();
       const cur = LIST.find(x => x.id === c.id);
@@ -160,6 +186,7 @@ function renderMarkers() {
       LIST = upsertClient(LIST, cur);
       SOURCE = "local";
       document.getElementById("storageNote").hidden = false;
+      renderList(); renderMarkers();
     });
     markers[c.id] = mk;
   }
@@ -168,8 +195,8 @@ function renderMarkers() {
 function selectClient(id) {
   selectedId = id;
   renderList();
-  const c = LIST.find(x => x.id === id);
-  if (c?.lat) map.easeTo({ center: [c.lng, c.lat], zoom: Math.max(map.getZoom(), 10), duration: 600 });
+  const mk = markers[id];
+  if (mk && map) map.easeTo({ center: mk.getLngLat(), zoom: Math.max(map.getZoom(), 10), duration: 600 });
 }
 
 function editClient(id) {
@@ -208,11 +235,18 @@ document.getElementById("saveBtn").addEventListener("click", () => {
 document.getElementById("cancelBtn").addEventListener("click", clearForm);
 document.getElementById("jsonBtn").addEventListener("click", () => exportClientsJson(LIST));
 document.getElementById("fitBtn").addEventListener("click", () => {
-  const pts = LIST.filter(c => c.lat);
-  if (!pts.length) return;
+  const mks = Object.values(markers);
+  if (!mks.length) return;
   const b = new maplibregl.LngLatBounds();
-  pts.forEach(c => b.extend([c.lng, c.lat]));
+  mks.forEach(m => b.extend(m.getLngLat()));
   map.fitBounds(b, { padding: 70, maxZoom: 11, duration: 700 });
+});
+
+["s-q", "s-type", "s-status"].forEach(id => {
+  const el = document.getElementById(id);
+  const apply = () => { renderList(); if (map) renderMarkers(); };
+  el.addEventListener("input", apply);
+  el.addEventListener("change", apply);
 });
 
 (async () => {
