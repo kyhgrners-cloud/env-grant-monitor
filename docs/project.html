@@ -72,20 +72,51 @@
   .toolbar2 .grow { flex: 1; }
   .bigbar { margin: 8px 0 4px; }
   /* 간트 */
-  .gt { font-size: .78rem; overflow-x: auto; }
-  .gt-in { min-width: 760px; position: relative; }
-  .gt-head, .gt-row { display: grid; grid-template-columns: 210px 1fr; align-items: center; }
-  .gt-head { border-bottom: 1px solid var(--line); height: 26px; color: var(--muted); font-size: .7rem; }
-  .gt-scale { position: relative; height: 26px; } .gt-scale span { position: absolute; top: 5px; transform: translateX(-1px); padding-left: 4px; border-left: 1px solid var(--line); height: 20px; white-space: nowrap; }
-  .gt-row { min-height: 34px; border-bottom: 1px solid var(--line-soft); } .gt-row.me { background: var(--accent-soft); }
-  .gt-row.grp { background: #f6f9f7; font-weight: 700; min-height: 26px; font-size: .74rem; color: var(--muted); }
-  .gt-name { padding: 4px 8px; overflow: hidden; } .gt-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; } .gt-name small { color: var(--muted); font-size: .68rem; }
-  .gt-lane { position: relative; height: 34px; }
-  .gt-bar { position: absolute; top: 9px; height: 16px; border-radius: 6px; background: #cfe3d8; overflow: hidden; border: 1px solid #b6d3c3; }
-  .gt-bar i { display: block; height: 100%; background: var(--accent); opacity: .85; } .gt-bar.late { background: #f6d4d4; border-color: #e7b0b0; } .gt-bar.late i { background: var(--bad); }
-  .gt-bar.done { background: var(--accent-soft); }
-  .gt-dia { position: absolute; top: 12px; width: 10px; height: 10px; background: #d9a514; transform: rotate(45deg); }
-  .gt-today { position: absolute; top: 26px; bottom: 0; width: 0; border-left: 2px dashed var(--bad); opacity: .7; pointer-events: none; z-index: 2; }
+  .gtc { background: #fff; border: 1px solid var(--line-soft); border-radius: 16px; box-shadow: 0 1px 2px rgba(10,50,35,.04), 0 8px 28px rgba(10,50,35,.05); overflow: hidden; }
+  .gtc-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line-soft); }
+  .gtc-h h2 { margin: 0; font-size: 1rem; letter-spacing: -.01em; } .gtc-h .sub { font-size: .74rem; color: var(--muted); }
+  .gt-leg { display: flex; gap: 12px; font-size: .7rem; color: var(--muted); margin-left: auto; flex-wrap: wrap; }
+  .gt-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .gt-scroll { overflow-x: auto; position: relative; padding-bottom: 2px; }
+  .gt-in { position: relative; --lw: 210px; }
+  .gt-row { display: flex; align-items: stretch; min-height: 46px; border-bottom: 1px solid #f0f4f1; transition: background .12s; }
+  .gt-row:hover { background: #fafcfb; } .gt-row.me { background: #f2faf6; } .gt-row:last-child { border-bottom: 0; }
+  .gt-name { flex: none; width: var(--lw); position: sticky; left: 0; z-index: 4; background: inherit; display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 18px; border-right: 1px solid #edf2ee; }
+  .gt-row { background: #fff; } .gt-row.me { background: #f2faf6; } .gt-row.hd { background: #f7faf8; min-height: 38px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 6; }
+  .gt-row.hd .gt-name { font-size: .7rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+  .gt-row.grp { background: #f7faf8; min-height: 30px; } .gt-row.grp .gt-name { font-size: .7rem; font-weight: 700; color: var(--muted); }
+  .gt-av { flex: none; width: 28px; height: 28px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: .7rem; font-weight: 800; }
+  .gt-name b { display: block; font-size: .82rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; } .gt-name small { display: block; color: var(--muted); font-size: .68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  .gt-lane { flex: 1; position: relative; min-width: 0; }
+  .gt-scale { position: relative; height: 38px; } .gt-scale span { position: absolute; top: 11px; padding-left: 6px; font-size: .7rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .gt-scale span.wk { font-weight: 400; font-size: .64rem; color: #9db0a6; top: 12px; }
+  .gt-grid { position: absolute; top: 0; bottom: 0; left: var(--lw); right: 0; pointer-events: none; z-index: 1; } .gt-grid i { top: 38px !important; } .gt-grid i.today { z-index: 7; }
+  .gt-grid i { position: absolute; top: 0; bottom: 0; border-left: 1px solid #edf2ee; } .gt-grid i.wk { border-left-style: dotted; border-color: #f1f5f2; }
+  .gt-in:not(.wkon) .wk { display: none; }
+  .gt-grid i.ms { border-left: 1px dashed #e8b84a; opacity: .75; }
+  .gt-grid i.today { border-left: 2px solid #e5484d; opacity: .85; z-index: 3; } .gt-grid i.today::before { content: "오늘"; position: absolute; top: -17px; left: -14px; z-index: 8; background: #e5484d; color: #fff; font-style: normal; font-size: .62rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
+  .gt-bar { --c: #0f8a5f; --t: #d6efe3; position: absolute; top: 12px; height: 22px; border-radius: 11px; background: var(--t); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); z-index: 2; cursor: default; }
+  .gt-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 82%, #fff)); border-radius: 11px; }
+  .gt-bar span { position: relative; z-index: 1; display: block; padding: 0 9px; line-height: 22px; font-size: .68rem; font-weight: 700; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.18); white-space: nowrap; }
+  .gt-bar.late { --c: #e5484d; --t: #fbdcdd; } .gt-bar.done { --c: #3b82c4; --t: #dbeaf7; } .gt-bar.wait { --c: #8fa39a; --t: #e6ece9; } .gt-bar.hold { --c: #c9a227; --t: #f7ecc6; }
+  .gt-bar.tk { --c: #7c6cd6; --t: #e4e0f8; top: 15px; height: 16px; border-radius: 8px; } .gt-bar.tk span { line-height: 16px; font-size: .62rem; }
+  .gt-dia { position: absolute; top: 18px; width: 10px; height: 10px; background: #fff; border: 2px solid #7c6cd6; transform: rotate(45deg); z-index: 3; border-radius: 2px; }
+  .gt-dia.dn { background: #7c6cd6; }
+  .gt-flag { position: absolute; top: 7px; z-index: 5; display: flex; align-items: center; gap: 6px; transform: translateX(-9px); cursor: pointer; white-space: nowrap; }
+  .gt-flag b { width: 18px; height: 18px; background: #f5b83d; transform: rotate(45deg) scale(.78); border-radius: 4px; box-shadow: 0 2px 6px rgba(200,140,20,.35); flex: none; }
+  .gt-flag.dn b { background: #3fae7e; box-shadow: 0 2px 6px rgba(20,120,80,.3); }
+  .gt-flag em { font-style: normal; font-size: .7rem; font-weight: 700; color: #7a5600; background: #fff7e0; border: 1px solid #f3dca0; padding: 2px 8px; border-radius: 99px; } .gt-flag.dn em { color: #17694a; background: #e8f7ef; border-color: #bfe5d1; }
+  .gt-flag:hover em { filter: brightness(.96); }
+  .gtc-f { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line-soft); background: #fafcfb; flex-wrap: wrap; }
+  .gt-zoom { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; max-width: 520px; }
+  .gt-zoom button { width: 28px; height: 28px; border-radius: 99px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 1rem; line-height: 1; color: var(--muted); } .gt-zoom button:hover { color: var(--accent); border-color: var(--accent); }
+  .gt-zoom input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--p, 0%), #dfe8e3 var(--p, 0%)); outline: none; cursor: pointer; }
+  .gt-zoom input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 99px; background: #fff; border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(10,80,50,.25); }
+  .gt-zoom input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 99px; background: #fff; border: 2px solid var(--accent); }
+  .gt-zoom output { font-size: .74rem; font-weight: 700; color: var(--ink); min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+  .msl { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px 16px; }
+  .msl .m { display: flex; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; padding: 7px 12px; font-size: .78rem; cursor: pointer; } .msl .m:hover { border-color: var(--accent); }
+  .msl .m b { font-size: .8rem; } .msl .m.dn { opacity: .7; } .msl .m .d { color: var(--muted); font-size: .72rem; }
   .viewbar { background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; padding: 8px 12px; }
   .mchip { display: inline-flex; gap: 6px; align-items: center; background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 3px 4px 3px 11px; font-size: .78rem; font-weight: 600; margin: 0 6px 6px 0; }
   .mchip button { border: 0; background: rgba(0,0,0,.08); border-radius: 99px; width: 18px; height: 18px; cursor: pointer; line-height: 1; }
@@ -337,49 +368,85 @@ function render() {
       var n = t === "업체·세부 프로젝트" ? r.subs.length : t === "공유 자료·양식" ? r.forms.length : t === "비용" ? r.costs.length : t === "팀·실무자" ? PM.members(r).length : "";
       return '<button data-tab="' + t + '" class="' + (t === tab ? "on" : "") + '">' + t + (n !== "" ? '<span class="n">' + n + "</span>" : "") + "</button>";
     }).join("") + "</div>" + body;
+  if (tab === "간트 차트") ganttZoom(GT_Z, false);
 }
 
 
 /* ---------- 간트 · 실무자 화면 · 팀 ---------- */
 function dnum(x) { if (!x) return null; var p = String(x).slice(0, 10).split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5; }
 function dstr(n) { var d = new Date(n * 864e5); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); }
+var GT_Z = +sessionStorage.getItem("gt-zoom") || 100;
 function renderGantt(r, viewer) {
-  var rows = [];
-  r.subs.forEach(function (s) {
-    var a = dnum(s.start), b = dnum(s.end);
-    rows.push({ name: s.name, sub: (s.manager || "담당 미지정") + (s.role ? " · " + s.role : ""), a: a, b: b, pct: PM.subProgress(s), st: PM.subStatus(s), mine: !!viewer && s.manager === viewer,
-      marks: (s.tasks || []).filter(function (t) { return t.due; }).map(function (t) { return { d: dnum(t.due), n: t.name + (t.done ? " (완료)" : "") }; }) });
+  var lead = PM.isLead(KIND, r), ms = (r.milestones || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var STCLS = { "지연": "late", "완료": "done", "대기": "wait", "보류": "hold" };
+  var rows = r.subs.map(function (s) {
+    return { name: s.name, sub: (s.manager || "담당 미지정") + (s.role ? " · " + s.role : ""), who: s.manager || "?", a: dnum(s.start), b: dnum(s.end), pct: PM.subProgress(s), st: PM.subStatus(s), mine: !!viewer && s.manager === viewer,
+      marks: (s.tasks || []).filter(function (t) { return t.due; }).map(function (t) { return { d: dnum(t.due), n: t.name + (t.done ? " (완료)" : ""), done: !!t.done }; }) };
   });
   var runT = KIND === "run" ? (r.tasks || []).filter(function (t) { return t.start && t.end; }) : [];
-  var all = rows.concat(runT.map(function (t) { return { a: dnum(t.start), b: dnum(t.end) }; }));
-  var ds = []; all.forEach(function (x) { if (x.a != null) ds.push(x.a); if (x.b != null) ds.push(x.b); });
-  rows.forEach(function (x) { x.marks.forEach(function (m) { if (m.d != null) ds.push(m.d); }); });
-  var today = dnum(PM.todayS()); if (ds.length) ds.push(today);
-  if (!ds.length) return '<div class="pcard"><div class="empty-box"><b>표시할 일정이 없습니다</b>업체(세부 프로젝트)의 시작일·종료일을 입력하면 간트 차트가 그려집니다.</div></div>';
-  var min = Math.min.apply(null, ds) - 3, max = Math.max.apply(null, ds) + 3, span = Math.max(1, max - min);
-  var pos = function (n) { return ((n - min) / span * 100).toFixed(2) + "%"; };
-  var ticks = "", d0 = new Date(min * 864e5), cur = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1) / 864e5;
-  while (cur < max) { var cd = new Date(cur * 864e5); ticks += '<span style="left:' + pos(cur) + '">' + (cd.getUTCMonth() === 0 ? cd.getUTCFullYear() + "." : "") + (cd.getUTCMonth() + 1) + "월</span>"; cur = Date.UTC(cd.getUTCFullYear(), cd.getUTCMonth() + 1, 1) / 864e5; }
-  function bar(a, b, pct, cls, tip) {
-    if (a == null && b == null) return '<span class="muted" style="font-size:.7rem;padding:0 8px;line-height:34px">일정 미입력</span>';
+  var ds = [], today = dnum(PM.todayS());
+  rows.forEach(function (x) { if (x.a != null) ds.push(x.a); if (x.b != null) ds.push(x.b); x.marks.forEach(function (m) { if (m.d != null) ds.push(m.d); }); });
+  runT.forEach(function (t) { ds.push(dnum(t.start), dnum(t.end)); }); ms.forEach(function (m) { if (m.date) ds.push(dnum(m.date)); });
+  var head = '<div class="gtc-h"><div><h2>간트 차트</h2><div class="sub">팀 전체가 공유 · 업체별 일정과 진행률</div></div><div class="gt-leg"><span><i style="background:#0f8a5f"></i>진행</span><span><i style="background:#e5484d"></i>지연</span><span><i style="background:#3b82c4"></i>완료</span><span><i style="background:#8fa39a"></i>대기</span><span><i style="background:#f5b83d"></i>마일스톤</span></div>' + (lead ? '<button class="primary" id="addMs">+ 마일스톤</button>' : "") + "</div>";
+  if (!ds.length) return '<div class="gtc">' + head + '<div class="empty-box" style="padding:40px 20px"><b>표시할 일정이 없습니다</b>업체(세부 프로젝트)의 시작일·종료일을 입력하거나 마일스톤을 만들면 간트 차트가 그려집니다.</div></div>';
+  ds.push(today);
+  var min = Math.min.apply(null, ds) - 5, max = Math.max.apply(null, ds) + 7, span = Math.max(14, max - min);
+  var pos = function (n) { return ((n - min) / span * 100).toFixed(3) + "%"; };
+  var ticks = "", grid = "", d0 = new Date(min * 864e5), cur = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1) / 864e5;
+  while (cur < max) { var cd = new Date(cur * 864e5); ticks += '<span style="left:' + pos(cur) + '">' + (cd.getUTCMonth() === 0 || ticks === "" ? cd.getUTCFullYear() + "." : "") + (cd.getUTCMonth() + 1) + "월</span>"; grid += '<i style="left:' + pos(cur) + '"></i>'; cur = Date.UTC(cd.getUTCFullYear(), cd.getUTCMonth() + 1, 1) / 864e5; }
+  /* 확대하면 주 단위 눈금 */
+  { var mon = Math.ceil((min - 4) / 7) * 7 + 4; for (var w = mon; w < max; w += 7) { var wd = new Date(w * 864e5); ticks += '<span class="wk" style="left:' + pos(w) + '">' + (wd.getUTCMonth() + 1) + "/" + wd.getUTCDate() + "</span>"; grid += '<i class="wk" style="left:' + pos(w) + '"></i>'; } }
+  ms.forEach(function (m) { if (m.date) grid += '<i class="ms" style="left:' + pos(dnum(m.date)) + '"></i>'; });
+  grid += '<i class="today" style="left:' + pos(today) + '"></i>';
+  function bar(a, b, pct, cls, tip, label) {
+    if (a == null && b == null) return '<span class="muted" style="font-size:.7rem;padding:0 12px;line-height:46px">일정 미입력</span>';
     a = a == null ? b : a; b = b == null ? a : b;
-    return '<div class="gt-bar ' + cls + '" style="left:' + pos(a) + ";width:calc(" + pos(b + 1).replace("%", "") + "% - " + pos(a).replace("%", "") + '%)" title="' + esc(tip) + '"><i style="width:' + pct + '%"></i></div>';
+    return '<div class="gt-bar ' + cls + '" style="left:' + pos(a) + ";width:calc(" + pos(b + 1) + " - " + pos(a) + ')" title="' + esc(tip) + '"><i style="width:' + pct + '%"></i><span>' + esc(label || "") + "</span></div>";
   }
-  var h = '<div class="pcard"><div class="pcard-h"><h2>간트 차트 <span class="muted" style="font-weight:400;font-size:.74rem">· 팀 전체가 공유 · 점선은 오늘</span></h2></div><div class="pcard-b gt"><div class="gt-in"><div class="gt-head"><div style="padding-left:8px">업체·세부 프로젝트 / 담당</div><div class="gt-scale">' + ticks + "</div></div>";
+  var h = '<div class="gtc">' + head + '<div class="gt-scroll" id="gtScroll"><div class="gt-in" id="gtIn"><div class="gt-grid">' + grid + '</div>' +
+    '<div class="gt-row hd"><div class="gt-name">업체 · 담당</div><div class="gt-lane gt-scale">' + ticks + "</div></div>";
+  if (ms.length) h += '<div class="gt-row"><div class="gt-name"><span class="gt-av" style="background:#fff4d6;color:#a87400">◆</span><div><b>마일스톤</b><small>' + ms.length + "개</small></div></div><div class=\"gt-lane\">" +
+    ms.map(function (m) { return m.date ? '<div class="gt-flag ' + (m.done ? "dn" : "") + '" style="left:' + pos(dnum(m.date)) + '" data-ms="' + m.id + '" title="' + esc(m.name + " · " + m.date + (m.note ? " · " + m.note : "")) + '"><b></b><em>' + esc(m.name) + "</em></div>" : ""; }).join("") + "</div></div>";
   rows.forEach(function (x) {
-    h += '<div class="gt-row ' + (x.mine ? "me" : "") + '"><div class="gt-name"><b>' + esc(x.name) + "</b><small>" + esc(x.sub) + '</small></div><div class="gt-lane">' +
-      bar(x.a, x.b, x.pct, x.st === "지연" ? "late" : x.st === "완료" ? "done" : "", x.name + " · " + x.pct + "% · " + (x.a != null ? dstr(x.a) : "") + " ~ " + (x.b != null ? dstr(x.b) : "")) +
-      x.marks.map(function (m) { return m.d == null ? "" : '<i class="gt-dia" style="left:calc(' + pos(m.d) + ' - 5px)" title="' + esc(m.n + " · " + dstr(m.d)) + '"></i>'; }).join("") + "</div></div>";
+    h += '<div class="gt-row ' + (x.mine ? "me" : "") + '"><div class="gt-name"><span class="gt-av">' + esc(String(x.who).slice(0, 1)) + "</span><div><b>" + esc(x.name) + "</b><small>" + esc(x.sub) + '</small></div></div><div class="gt-lane">' +
+      bar(x.a, x.b, x.pct, STCLS[x.st] || "", x.name + " · " + x.pct + "% · " + (x.a != null ? dstr(x.a) : "") + " ~ " + (x.b != null ? dstr(x.b) : ""), x.pct + "%") +
+      x.marks.map(function (m) { return m.d == null ? "" : '<i class="gt-dia ' + (m.done ? "dn" : "") + '" style="left:calc(' + pos(m.d) + ' - 5px)" title="' + esc(m.n + " · " + dstr(m.d)) + '"></i>'; }).join("") + "</div></div>";
   });
-  if (!rows.length) h += '<div class="muted" style="padding:10px 8px">등록된 업체가 없습니다.</div>';
+  if (!rows.length) h += '<div class="gt-row"><div class="gt-name muted">등록된 업체가 없습니다</div><div class="gt-lane"></div></div>';
   if (runT.length) {
-    h += '<div class="gt-row grp"><div class="gt-name">프로젝트 과업 (수행 화면)</div><div></div></div>';
-    runT.forEach(function (t) { var p = PM.num(t.progress); h += '<div class="gt-row"><div class="gt-name"><b>' + esc(t.name) + "</b><small>" + esc(t.owner || "") + '</small></div><div class="gt-lane">' + bar(dnum(t.start), dnum(t.end), p, p >= 100 ? "done" : "", t.name + " · " + p + "%") + "</div></div>"; });
+    h += '<div class="gt-row grp"><div class="gt-name">프로젝트 과업 (수행 화면)</div><div class="gt-lane"></div></div>';
+    runT.forEach(function (t) { var p = PM.num(t.progress); h += '<div class="gt-row"><div class="gt-name"><span class="gt-av" style="background:#ece9fb;color:#6a5bd0">·</span><div><b>' + esc(t.name) + "</b><small>" + esc(t.owner || "") + '</small></div></div><div class="gt-lane">' + bar(dnum(t.start), dnum(t.end), p, "tk", t.name + " · " + p + "%", p + "%") + "</div></div>"; });
   }
-  h += '<div class="gt-today" style="left:calc(210px + (100% - 210px) * ' + ((today - min) / span).toFixed(4) + ')"></div></div></div></div>';
-  return h + '<p class="muted" style="font-size:.76rem;margin-top:8px">◆ 표시는 세부 과업의 마감일입니다. 막대 안의 진한 부분이 진행률입니다.</p>';
+  h += '</div></div><div class="gtc-f"><div class="gt-zoom"><button id="gtMinus" type="button" title="축소">−</button><input type="range" id="gtZoom" min="60" max="600" step="10" value="' + GT_Z + '" aria-label="간트 차트 확대·축소"><button id="gtPlus" type="button" title="확대">+</button><output id="gtOut">' + GT_Z + '%</output></div>' +
+    '<button class="btn-s" id="gtFit" type="button">맞춤</button><span class="muted" style="font-size:.72rem">슬라이더를 끌거나 Ctrl+마우스 휠로 확대·축소 · 좌우로 스크롤</span></div>';
+  if (ms.length) h += '<div class="msl">' + ms.map(function (m) { var dd = m.date ? PM.left(m.date) : null; return '<div class="m ' + (m.done ? "dn" : "") + '" data-ms="' + m.id + '"><span style="color:' + (m.done ? "#3fae7e" : "#e0a020") + '">◆</span><b>' + esc(m.name) + '</b><span class="d">' + PM.ymd(m.date) + (m.done ? " · 완료" : dd != null ? " · " + (dd < 0 ? Math.abs(dd) + "일 지남" : dd === 0 ? "오늘" : "D-" + dd) : "") + "</span></div>"; }).join("") + "</div>";
+  return h + "</div>";
 }
-
+/* 확대·축소: 가로 폭만 늘려 스크롤로 본다 (현재 보던 중심은 유지) */
+function ganttZoom(z, keep) {
+  var sc = document.getElementById("gtScroll"), inn = document.getElementById("gtIn"); if (!sc || !inn) return;
+  z = Math.max(60, Math.min(600, Math.round(z / 10) * 10)); var lane = Math.max(300, sc.clientWidth - 210);
+  var cx = (sc.scrollLeft + sc.clientWidth / 2 - 210) / Math.max(1, inn.scrollWidth - 210);
+  inn.style.width = (210 + lane * z / 100) + "px";
+  var rg = document.getElementById("gtZoom"); if (rg) { rg.value = z; rg.style.setProperty("--p", ((z - 60) / 540 * 100) + "%"); }
+  var o = document.getElementById("gtOut"); if (o) o.textContent = z + "%";
+  if (keep) sc.scrollLeft = cx * (inn.scrollWidth - 210) + 210 - sc.clientWidth / 2;
+  inn.classList.toggle("wkon", z >= 220);
+  GT_Z = z; sessionStorage.setItem("gt-zoom", z);
+}
+function msDialog(id) {
+  var r = R(), m = id ? (r.milestones || []).find(function (x) { return x.id === id; }) : null, can = PM.canEdit(KIND, r);
+  PM.dialog({ title: m ? "마일스톤" : "마일스톤 만들기",
+    body: '<div class="fgrid"><label class="fld full">이름 *<input type="text" id="mN" value="' + esc(m ? m.name : "") + '" placeholder="예: 중간보고, 시제품 납품, 최종 제출"' + (can ? "" : " disabled") + '></label>' +
+      '<label class="fld">날짜 *<input type="date" id="mD" value="' + esc(m ? m.date : PM.todayS()) + '"' + (can ? "" : " disabled") + '></label>' +
+      '<label class="fld" style="justify-content:flex-end"><span><input type="checkbox" id="mC" ' + (m && m.done ? "checked" : "") + (can ? "" : " disabled") + '> 달성 완료</span></label>' +
+      '<label class="fld full">메모<textarea id="mM"' + (can ? "" : " disabled") + '>' + esc(m ? m.note || "" : "") + "</textarea></label></div>",
+    buttons: (m && can ? [{ label: "삭제", cls: "danger left", onClick: function (rt, close) { if (!confirm("마일스톤 ‘" + m.name + "’을 삭제할까요?")) return; if (mutate(function (x) { x.milestones = (x.milestones || []).filter(function (k) { return k.id !== m.id; }); }, null, "마일스톤 삭제: " + m.name)) close(); } }] : []).concat([{ label: can ? "취소" : "닫기" }]).concat(can ? [{ label: "저장", cls: "primary", onClick: function (rt, close) {
+      var name = PM.v(rt, "mN"), date = rt.querySelector("#mD").value; if (!name || !date) { PM.toast("이름과 날짜를 입력하세요"); return; }
+      var rec = { id: m ? m.id : PM.uid("ms"), name: name, date: date, done: rt.querySelector("#mC").checked, note: PM.v(rt, "mM") };
+      if (mutate(function (x) { x.milestones = x.milestones || []; var i = x.milestones.findIndex(function (k) { return k.id === rec.id; }); if (i < 0) x.milestones.push(rec); else x.milestones[i] = rec; }, null, (m ? "마일스톤 수정: " : "마일스톤 추가: ") + name + " (" + date + ")")) close();
+    } }] : []) });
+}
 function renderWorker(r, v, can0) {
   var mine = r.subs.filter(function (s) { return s.manager === v; }), ids = mine.map(function (s) { return s.id; });
   if (!mine.length) return '<div class="pcard"><div class="empty-box"><b>' + esc(v) + '님에게 지정된 업체(세부 프로젝트)가 없습니다</b>총괄PM이 ‘팀·실무자’ 탭에서 업체의 담당 실무자를 지정하면 여기에 세부 실무가 나타납니다.</div></div>';
@@ -532,6 +599,11 @@ root.addEventListener("click", function (e) {
   if ((b = t.closest("[data-viewas]"))) { e.preventDefault(); sessionStorage.setItem(VIEW_K, b.dataset.viewas); tab = "세부 실무"; sessionStorage.setItem("hub-tab-" + ID, tab); render(); return; }
   if ((b = t.closest("[data-rmteam]"))) { var rn = b.dataset.rmteam; if (confirm("‘" + rn + "’님을 이 프로젝트 실무자에서 제외할까요? (담당 업체는 그대로 남습니다)")) mutate(function (x) { x.team = (x.team || []).filter(function (n) { return n !== rn; }); }, null, "실무자 제외: " + rn); return; }
   if (t.closest("#tmAdd")) { var nm = (document.getElementById("tmTxt").value || document.getElementById("tmSel").value || "").trim(); if (!nm) return PM.toast("실무자를 선택하거나 이름을 입력하세요"); mutate(function (x) { x.team = x.team || []; if (x.team.indexOf(nm) < 0) x.team.push(nm); }, null, "실무자 지정: " + nm); return; }
+  if (t.closest("#addMs")) return msDialog();
+  if ((b = t.closest("[data-ms]"))) return msDialog(b.dataset.ms);
+  if (t.closest("#gtMinus")) return ganttZoom(GT_Z - 40, true);
+  if (t.closest("#gtPlus")) return ganttZoom(GT_Z + 40, true);
+  if (t.closest("#gtFit")) { ganttZoom(100, false); var sc0 = document.getElementById("gtScroll"); if (sc0) sc0.scrollLeft = 0; return; }
   if (t.closest("#addSub")) return subDialog();
   if ((b = t.closest("[data-sub]"))) return subDialog(b.dataset.sub);
   if (t.closest("#addForm")) return formDialog();
@@ -559,6 +631,9 @@ root.addEventListener("click", function (e) {
     if (confirm("진행 단계를 ‘" + b.dataset.stage + "’(으)로 바꿀까요?")) mutate(function (x) { x.stage = b.dataset.stage; }, null, "진행 단계: " + r3.stage + " → " + b.dataset.stage);
   }
 });
+root.addEventListener("input", function (e) { if (e.target.id === "gtZoom") ganttZoom(+e.target.value, true); });
+root.addEventListener("wheel", function (e) { if (e.ctrlKey && e.target.closest && e.target.closest("#gtScroll")) { e.preventDefault(); ganttZoom(GT_Z - Math.sign(e.deltaY) * 30, true); } }, { passive: false });
+window.addEventListener("resize", function () { if (tab === "간트 차트") ganttZoom(GT_Z, false); });
 root.addEventListener("change", function (e) {
   if (e.target.id === "cFlt") { renderCost.f = e.target.value; render(); }
   if (e.target.id === "viewAs") { sessionStorage.setItem(VIEW_K, e.target.value); if (!e.target.value && ["세부 실무"].indexOf(tab) >= 0) tab = "요약"; render(); }
