@@ -274,7 +274,7 @@
 </div>
 
 <script src="assets/shell.js?v=20261225"></script>
-<script src="assets/pm.js?v=20261228"></script>
+<script src="assets/pm.js?v=20261230"></script>
 <script>
 const { esc, dn, ds } = PM;
 const TODAY = () => PM.todayN();
@@ -707,7 +707,7 @@ function openTask(id, pre) {
       <label class="fld full">과업명 *<input type="text" id="tName" value="${esc(t ? t.name : "")}" placeholder="예: 시제품 설계·제작" ${dis}></label>
       <label class="fld">상위 과업<select id="tPar" ${dis}><option value="">— 최상위 과업 —</option>${popts.map(r =>
         `<option value="${r.t.id}" ${curPar === r.t.id ? "selected" : ""}>${"\u00a0\u00a0".repeat(r.lv)}${r.no} ${esc(r.t.name)}</option>`).join("")}</select></label>
-      <label class="fld">담당<input type="text" id="tOwn" value="${esc(t ? t.owner : "")}" ${dis}></label>
+      <label class="fld">담당<input type="text" id="tOwn" data-who autocomplete="off" value="${esc(t ? t.owner : "")}" ${dis}></label>
       <label class="fld">시작일<input type="date" id="tS" value="${hasKids ? f.start : ds0}" ${hasKids || lock ? "disabled" : ""}></label>
       <label class="fld">종료일<input type="date" id="tE" value="${hasKids ? f.end : de0}" ${hasKids || lock ? "disabled" : ""}></label>
       <label class="fld full">진행률 <span id="tPv" style="color:var(--accent);font-weight:700">${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}%</span>
@@ -1028,7 +1028,7 @@ async function projSettings(id) {
       <div class="ps-sec">담당 체계</div><div class="fgrid">
       <label class="fld">총괄(PM) — 설계·취합 권한${sel("psPm", p.pm, "— 미지정 —")}</label><label class="fld">부총괄 — 총괄과 같은 권한${sel("psDep", p.deputy, "— 없음 —")}</label>
       <div class="fld full">담당자 (실무자) <small>— 선택한 사람이 이 프로젝트의 실무자로 지정됩니다</small><div class="ps-staff">${names.map(n => `<label class="ps-chip"><input type="checkbox" data-staff="${esc(n)}" ${team.has(n) ? "checked" : ""}> ${esc(n)}</label>`).join("") || '<span class="muted">계정이 없습니다</span>'}</div>
-        <input type="text" id="psStaffX" placeholder="목록에 없는 담당자 이름 (쉼표로 구분)" style="margin-top:8px"></div></div>`,
+        <input type="text" id="psStaffX" data-whos autocomplete="off" placeholder="목록에 없는 담당자 이름 (쉼표로 구분)" style="margin-top:8px"></div></div>`,
     buttons: [{ label: "취소" }, { label: "저장", cls: "primary", onClick: (root, close) => {
       const name = PM.v(root, "psName"), s = root.querySelector("#psS").value, e = root.querySelector("#psE").value, rs = root.querySelector("#psRs").value, re = root.querySelector("#psRe").value;
       if (!name) { root.querySelector("#psName").focus(); return; }
@@ -1083,7 +1083,7 @@ async function groupWizard() {
       <label class="fld">업무명 *<input type="text" id="wzName" value="환경성적표지 인증 취득"></label>
       <label class="fld">시작일 *<input type="date" id="wzS" value="${p.start || PM.todayS()}"></label><label class="fld">종료일 *<input type="date" id="wzE" value="${p.end || PM.ds(dn(PM.todayS()) + 180)}"></label>
       <label class="fld full">기업 목록 * <small>— 한 줄에 한 기업: <b>기업명 | 담당 실무자 | 성과물</b> (뒤의 둘은 생략 가능)</small>
-        <textarea id="wzCo" style="min-height:110px" placeholder="A기업 | 홍길동 | 환경성적표지 인증서&#10;B기업 | 김영화&#10;C기업"></textarea></label>
+        <textarea id="wzCo" data-whol style="min-height:110px" placeholder="A기업 | 홍길동 | 환경성적표지 인증서&#10;B기업 | 김영화&#10;C기업"></textarea></label>
       <label class="fld full">세부 업무 단계 — 한 줄에 하나: <b>단계명 | 성과물(선택)</b><textarea id="wzSt" style="min-height:130px">${esc(stepsTxt(pr0.steps.map(n => ({ name: n, deliver: "" }))))}</textarea></label>
       <label class="fld full">기업별 기본 성과물<input type="text" id="wzDel" value="${esc(pr0.deliver)}" placeholder="기업 줄에 성과물을 적지 않으면 이 값이 들어갑니다"></label></div>
       <p class="muted" style="font-size:.74rem;margin-top:8px" id="wzInfo"></p>`,
@@ -1111,7 +1111,7 @@ function companyDialog(gid) {
   const f = eff(p, g), tpl = g.tpl || { steps: [], deliver: "" };
   PM.dialog({
     title: "업체 추가 — " + g.name,
-    body: `<div class="fgrid"><label class="fld full">기업 목록 * <small>— 기업명 | 담당 실무자 | 성과물</small><textarea id="coTx" style="min-height:90px" placeholder="D기업 | 홍길동"></textarea></label>
+    body: `<div class="fgrid"><label class="fld full">기업 목록 * <small>— 기업명 | 담당 실무자 | 성과물</small><textarea id="coTx" data-whol style="min-height:90px" placeholder="D기업 | 홍길동"></textarea></label>
       <label class="fld">시작일<input type="date" id="coS" value="${f.start}"></label><label class="fld">종료일<input type="date" id="coE" value="${f.end}"></label>
       <label class="fld full">세부 업무 단계 (이 그룹의 템플릿 — 수정하면 이번 추가분에만 적용)<textarea id="coSt" style="min-height:110px">${esc(stepsTxt(tpl.steps || []))}</textarea></label></div>`,
     buttons: [{ label: "취소" }, { label: "추가", cls: "primary", onClick: (root, close) => {

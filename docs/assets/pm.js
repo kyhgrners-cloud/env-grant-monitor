@@ -256,4 +256,64 @@
       .then(function (d) { return d.announcements || []; }).catch(function () { return []; });
     return PM.annCache;
   };
+
+  /* ---------- 담당자 입력 자동완성 ----------
+     data-who: 이름 한 칸 · data-whos: 쉼표로 여러 명 · data-whol: 여러 줄(‘기업 | 담당 | …’ 형식의 둘째 칸)
+     입력하면 바로 목록이 뜨고, 눌러서 선택하거나 직접 입력해도 된다. 목록은 이미 지정된 담당자 + 계정. */
+  var ACC_NAMES = [];
+  function loadAcc() { if (window.gfAccounts) window.gfAccounts().then(function (l) { ACC_NAMES = l.filter(function (a) { return !a.disabled; }).map(function (a) { return { n: a.name, r: a.role }; }); }).catch(function () {}); }
+  PM.knownNames = function () {
+    var seen = {}, out = [];
+    function add(n, tag) { n = (n || "").trim(); if (n && !seen[n]) { seen[n] = 1; out.push({ n: n, tag: tag }); } }
+    try {
+      PM.loadRun().forEach(function (r) { add(r.pm, "지정됨"); add(r.deputy, "지정됨"); (r.team || []).forEach(function (x) { add(x, "지정됨"); }); (r.subs || []).forEach(function (s) { add(s.manager, "지정됨"); }); (r.tasks || []).forEach(function (t) { add(t.owner, "지정됨"); }); });
+      PM.loadApply().forEach(function (a) { add(a.owner, "지정됨"); });
+    } catch (e) {}
+    ACC_NAMES.forEach(function (a) { add(a.n, a.r || "계정"); });
+    return out;
+  };
+  var box = null, cur = null;
+  function closeBox() { if (box) { box.remove(); box = null; } cur = null; }
+  function seg(el) {   /* 현재 편집 중인 조각(앞뒤 위치 포함) */
+    var v = el.value, pos = el.selectionStart == null ? v.length : el.selectionStart, mode = el.hasAttribute("data-whol") ? "l" : el.hasAttribute("data-whos") ? "s" : "1";
+    if (mode === "1") return { a: 0, b: v.length, q: v.trim() };
+    if (mode === "s") { var a = v.lastIndexOf(",", pos - 1) + 1, b = v.indexOf(",", pos); if (b < 0) b = v.length; return { a: a, b: b, q: v.slice(a, b).trim() }; }
+    var ls = v.lastIndexOf("\n", pos - 1) + 1, le = v.indexOf("\n", pos); if (le < 0) le = v.length;
+    var line = v.slice(ls, le), p1 = line.indexOf("|"); if (p1 < 0 || pos - ls <= p1) return null;
+    var p2 = line.indexOf("|", p1 + 1), sa = ls + p1 + 1, sb = p2 < 0 ? le : ls + p2;
+    if (pos > sb) return null;
+    return { a: sa, b: sb, q: v.slice(sa, sb).trim() };
+  }
+  function show(el) {
+    var sg = seg(el); if (!sg) return closeBox();
+    var q = sg.q.toLowerCase(), list = PM.knownNames().filter(function (x) { return x.n.toLowerCase().indexOf(q) >= 0 && x.n !== sg.q; }).slice(0, 8);
+    if (!list.length) return closeBox();
+    if (!box) { box = document.createElement("div"); box.className = "who-box"; document.body.appendChild(box); }
+    cur = { el: el, sg: sg, i: 0, list: list };
+    var r = el.getBoundingClientRect();
+    var top = r.bottom + 4, h = Math.min(list.length * 36 + 8, 300); if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 4);
+    box.style.cssText = "left:" + Math.max(8, Math.min(r.left, innerWidth - 228)) + "px;top:" + top + "px;min-width:" + Math.max(200, Math.min(r.width, 320)) + "px";
+    box.innerHTML = list.map(function (x, i) { return '<div class="who-i' + (i === 0 ? " on" : "") + '" data-i="' + i + '"><b>' + PM.esc(x.n) + '</b><small>' + PM.esc(x.tag || "") + "</small></div>"; }).join("");
+  }
+  function pick(i) {
+    if (!cur) return; var el = cur.el, sg = cur.sg, nm = cur.list[i].n, v = el.value, mode = el.hasAttribute("data-whol") ? "l" : el.hasAttribute("data-whos") ? "s" : "1";
+    var pre = mode === "1" ? "" : v.slice(0, sg.a), post = mode === "1" ? "" : v.slice(sg.b), lead = mode === "1" ? "" : (/^\s/.test(v.slice(sg.a, sg.a + 1)) || sg.a === 0 || v.charAt(sg.a - 1) === "\n" ? (mode === "s" && sg.a > 0 ? " " : "") : " ");
+    if (mode === "l") lead = " "; else if (mode === "s") lead = sg.a > 0 ? " " : "";
+    var ins = lead + nm + (mode === "s" ? ", " : mode === "l" ? " " : "");
+    el.value = pre + ins + post; var np = (pre + ins).length; try { el.setSelectionRange(np, np); } catch (e) {}
+    closeBox(); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); el.focus();
+  }
+  document.addEventListener("input", function (e) { var t = e.target; if (t && t.matches && t.matches("[data-who],[data-whos],[data-whol]")) show(t); });
+  document.addEventListener("focusin", function (e) { var t = e.target; if (t && t.matches && t.matches("[data-who],[data-whos]") && !t.value.trim()) { show(t); } });
+  document.addEventListener("keydown", function (e) {
+    if (!box || !cur) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur.i = (cur.i + (e.key === "ArrowDown" ? 1 : cur.list.length - 1)) % cur.list.length; [].forEach.call(box.children, function (c, i) { c.classList.toggle("on", i === cur.i); }); }
+    else if (e.key === "Enter" || e.key === "Tab") { if (e.key === "Enter" || !e.shiftKey) { e.preventDefault(); e.stopPropagation(); pick(cur.i); } }
+    else if (e.key === "Escape") { e.stopPropagation(); closeBox(); }
+  }, true);
+  document.addEventListener("mousedown", function (e) { var it = e.target.closest && e.target.closest(".who-i"); if (it && box) { e.preventDefault(); pick(+it.dataset.i); } else if (!e.target.closest || !e.target.closest("[data-who],[data-whos],[data-whol]")) closeBox(); }, true);
+  document.addEventListener("focusout", function () { setTimeout(function () { if (cur && document.activeElement !== cur.el) closeBox(); }, 120); });
+  window.addEventListener("scroll", closeBox, true);
+  var st = document.createElement("style"); st.textContent = ".who-box{position:fixed;z-index:100000;background:#fff;border:1px solid #cfe0d6;border-radius:12px;box-shadow:0 12px 34px rgba(8,40,28,.22);padding:4px;max-height:308px;overflow-y:auto;font-size:.84rem}.who-i{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 12px;border-radius:8px;cursor:pointer}.who-i.on,.who-i:hover{background:var(--accent-soft,#e3f3eb);color:var(--accent,#0d7a4f)}.who-i small{color:#7a8c83;font-size:.68rem;background:#f0f5f2;border-radius:99px;padding:1px 8px}"; document.head.appendChild(st);
+  loadAcc(); window.addEventListener("load", loadAcc);
 })();

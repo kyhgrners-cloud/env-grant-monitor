@@ -122,7 +122,7 @@
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
 
 <script src="assets/shell.js?v=20261225"></script>
-<script src="assets/pm.js?v=20261228"></script>
+<script src="assets/pm.js?v=20261230"></script>
 <script>
 const { esc, dn, ds, todayN } = PM;
 const COLS = [
@@ -285,7 +285,7 @@ function drawerBody() {
       <label class="fld">지원 규모(총사업비·지원금)<input type="text" data-f="budget" value="${esc(p.budget)}" placeholder="예: 3억원 (정부 2.4억)"></label>
       <label class="fld">접수 마감일<input type="date" data-f="deadline" value="${esc(p.deadline)}"></label>
       <label class="fld">단계<select data-f="stage">${opt(PM.STAGES, p.stage)}</select></label>
-      <label class="fld">담당자<input type="text" data-f="owner" value="${esc(p.owner)}" placeholder="이름"></label>
+      <label class="fld">담당자<input type="text" data-f="owner" data-who autocomplete="off" value="${esc(p.owner)}" placeholder="이름"></label>
       <label class="fld">우선순위<select data-f="priority">${opt(["높음", "보통", "낮음"], p.priority)}</select></label>
       <label class="fld full">공고 링크<input type="text" data-f="url" value="${esc(p.url)}" placeholder="https://"></label>
     </div></div></div>
@@ -316,7 +316,7 @@ function drawerBody() {
       <div class="pcard"><div class="pcard-b" style="padding-top:8px">${p.docs.map((q, i) => `
         <div class="lrow" data-i="${i}"><button class="spill dc-${q.st}" data-cyc="docs" title="눌러서 상태 변경">${q.st}</button>
           <input class="in-bare grow" type="text" data-k="name" value="${esc(q.name)}" placeholder="서류명">
-          <input class="in-bare in-s" type="text" data-k="owner" value="${esc(q.owner || "")}" placeholder="담당" style="width:74px">
+          <input class="in-bare in-s" type="text" data-k="owner" data-who autocomplete="off" value="${esc(q.owner || "")}" placeholder="담당" style="width:74px">
           <input type="date" class="in-s" data-k="due" value="${esc(q.due || "")}" title="작성 기한">
           <button class="iconbtn" data-del="docs" title="삭제">✕</button></div>`).join("") ||
         `<div class="empty-box" style="padding:22px">등록된 신청 서류가 없습니다.<div class="btn-row"><button class="btn-s" data-act="baseDoc">기본 서류 세트 넣기</button></div></div>`}
