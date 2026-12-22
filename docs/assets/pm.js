@@ -99,7 +99,9 @@
   PM.list = function (kind) { return kind === "run" ? PM.loadRun() : PM.loadApply(); };
   PM.getRec = function (kind, id) { return PM.list(kind).find(function (x) { return x.id === id; }) || null; };
   /* 저장 직전에 다시 읽어 그 레코드만 바꾼다(다른 창에서 고친 내용을 덮어쓰지 않게) */
+  PM.stamp = function () { var t = new Date(); function z(n) { return String(n).padStart(2, "0"); } return PM.todayS() + " " + z(t.getHours()) + ":" + z(t.getMinutes()); };
   PM.putRec = function (kind, rec) {
+    if (kind === "run") { rec.updated = PM.stamp(); rec.updatedBy = PM.user(); }
     var l = PM.list(kind), i = l.findIndex(function (x) { return x.id === rec.id; });
     if (i < 0) l.unshift(rec); else l[i] = rec;
     kind === "run" ? PM.saveRun(l) : PM.saveApply(l);
