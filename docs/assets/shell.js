@@ -10,6 +10,7 @@
       ["apply.html", "📝", "신청"],
       ["run.html", "📊", "수행"],
     ] },
+    ["talk.html", "💬", "GREEN-talk"],
     // {fold} = 눌러서 펼치는 메뉴. 항목은 [href, 이름, (선택) 같은 메뉴로 취급할 다른 페이지들]
     { fold: "지도 관리", ic: "📍", items: [
       ["map-manage.html", "R&D 지도", ["manage.html"]],

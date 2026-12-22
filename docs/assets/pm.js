@@ -72,7 +72,9 @@
     return Object.assign({
       org: p.memo || "", url: "", srcId: "", budget: "", owner: "", priority: "보통",
       notes: "", reqs: [], docs: [], miles: [], runId: "", created: PM.todayS(),
-    }, p, { stage: st, reqs: p.reqs || [], docs: p.docs || [], miles: p.miles || [] });
+      subs: [], forms: [], costs: [], budgetWon: 0, activity: [],
+    }, p, { stage: st, reqs: p.reqs || [], docs: p.docs || [], miles: p.miles || [],
+      subs: p.subs || [], forms: p.forms || [], costs: p.costs || [], activity: p.activity || [] });
   };
   PM.loadApply = function () { return read(AK).map(PM.normApply); };
   PM.saveApply = function (l) { localStorage.setItem(AK, JSON.stringify(l)); };
@@ -81,10 +83,72 @@
     return Object.assign({
       org: "", kind: "연구과제", budget: "", pm: "", status: "진행중", years: [], tasks: [],
       logs: [], issues: [], fromApplyId: "", created: PM.todayS(),
-    }, r, { years: r.years || [], tasks: r.tasks || [], logs: r.logs || [], issues: r.issues || [] });
+      subs: [], forms: [], costs: [], budgetWon: 0, activity: [],
+    }, r, { years: r.years || [], tasks: r.tasks || [], logs: r.logs || [], issues: r.issues || [],
+      subs: r.subs || [], forms: r.forms || [], costs: r.costs || [], activity: r.activity || [] });
   };
   PM.loadRun = function () { return read(RK).map(PM.normRun); };
   PM.saveRun = function (l) { localStorage.setItem(RK, JSON.stringify(l)); };
+
+  /* ---------- 프로젝트 허브(상세 창) 공통: 업체·양식·비용·권한 ----------
+     신청 건(apply)과 수행 프로젝트(run) 레코드에 subs/forms/costs/activity 필드를 덧붙여 저장한다. */
+  PM.KINDS = { apply: "신청", run: "수행" };
+  PM.SUB_ST = ["대기", "진행", "완료", "지연", "보류"];
+  PM.FORM_ST = ["미배포", "배포", "제출", "검토완료"];
+  PM.COST_CATS = ["인건비", "재료비", "외주·용역비", "시험·분석비", "여비", "회의·행사비", "간접비", "기타"];
+  PM.list = function (kind) { return kind === "run" ? PM.loadRun() : PM.loadApply(); };
+  PM.getRec = function (kind, id) { return PM.list(kind).find(function (x) { return x.id === id; }) || null; };
+  /* 저장 직전에 다시 읽어 그 레코드만 바꾼다(다른 창에서 고친 내용을 덮어쓰지 않게) */
+  PM.putRec = function (kind, rec) {
+    var l = PM.list(kind), i = l.findIndex(function (x) { return x.id === rec.id; });
+    if (i < 0) l.unshift(rec); else l[i] = rec;
+    kind === "run" ? PM.saveRun(l) : PM.saveApply(l);
+  };
+  PM.recName = function (kind, r) { return kind === "run" ? r.name : r.title; };
+  PM.role = function () { return (window.gfUser && window.gfUser() && window.gfUser().role) || ""; };
+  PM.recOwner = function (kind, r) { return kind === "run" ? r.pm : r.owner; };
+  /* 권한: '담당자' 역할 · 프로젝트 책임자(PM/담당) · 해당 업체 담당자만 고칠 수 있다. 그 외는 보기만. */
+  PM.canEdit = function (kind, r, sub) {
+    var u = PM.user();
+    if (!u) return false;
+    if (PM.role() === "담당자") return true;
+    if (PM.recOwner(kind, r) === u) return true;
+    return !!(sub && sub.manager === u);
+  };
+  PM.logAct = function (r, text, who) {
+    r.activity = r.activity || [];
+    r.activity.unshift({ t: new Date().toISOString(), by: who || PM.user() || "—", text: text });
+    if (r.activity.length > 200) r.activity.length = 200;
+  };
+  PM.won = function (n) { return (Math.round(+n || 0)).toLocaleString("ko-KR") + "원"; };
+  PM.parseWon = function (v) {
+    var s = String(v == null ? "" : v).replace(/[,\s원]/g, "");
+    var m = /^(-?[\d.]+)(억|천만|백만|만|천)?$/.exec(s);
+    if (!m) return 0;
+    var u = { "억": 1e8, "천만": 1e7, "백만": 1e6, "만": 1e4, "천": 1e3 }[m[2]] || 1;
+    return Math.round(parseFloat(m[1]) * u);
+  };
+  PM.costSum = function (r) {
+    var by = {}, bySub = {}, spent = 0, paid = 0;
+    (r.costs || []).forEach(function (c) {
+      var a = +c.amount || 0;
+      if (c.type === "정산수령") { paid += a; return; }
+      spent += a; by[c.cat] = (by[c.cat] || 0) + a; bySub[c.subId || ""] = (bySub[c.subId || ""] || 0) + a;
+    });
+    var budget = +r.budgetWon || 0;
+    return { spent: spent, paid: paid, budget: budget, rest: budget - spent, rate: budget ? Math.round(spent / budget * 100) : 0, by: by, bySub: bySub };
+  };
+  PM.subProgress = function (s) {
+    var t = s.tasks || [];
+    if (t.length) return Math.round(t.filter(function (x) { return x.done; }).length / t.length * 100);
+    return s.status === "완료" ? 100 : PM.num(s.progress);
+  };
+  /* 업체 상태를 기한·완료 여부로 점검해 '지연'을 자동 표시 */
+  PM.subStatus = function (s) {
+    if (s.status === "완료" || s.status === "보류") return s.status;
+    var late = (s.end && PM.left(s.end) < 0) || (s.tasks || []).some(function (t) { return !t.done && t.due && PM.left(t.due) < 0; });
+    return late ? "지연" : s.status;
+  };
 
   /* ---------- 백업 ---------- */
   PM.backup = function () {

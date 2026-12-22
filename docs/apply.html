@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>프로젝트 관리(신청) — G-PM</title>
-<link rel="stylesheet" href="assets/site.css?v=20261222">
-<link rel="stylesheet" href="assets/pm.css?v=20261222">
+<link rel="stylesheet" href="assets/site.css?v=20261223">
+<link rel="stylesheet" href="assets/pm.css?v=20261223">
 <script src="assets/auth.js"></script>
 <script>gfGuard();</script>
 <style>
@@ -121,8 +121,8 @@
 <div class="drawer-bk" id="drBk"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
 
-<script src="assets/shell.js?v=20261222"></script>
-<script src="assets/pm.js?v=20261222"></script>
+<script src="assets/shell.js?v=20261223"></script>
+<script src="assets/pm.js?v=20261223"></script>
 <script>
 const { esc, dn, ds, todayN } = PM;
 const COLS = [
@@ -240,6 +240,11 @@ function refresh() { renderKpis(); renderUpcoming(); renderView(); }
 
 /* ---------- 서랍 ---------- */
 const TABS = ["개요", "신청 요건", "신청 서류", "일정", "메모"];
+/* 프로젝트 허브: 요약·업체(세부 프로젝트)·공유 양식·비용을 새 창에서 관리 */
+function openHub(id) {
+  const w = window.open("project.html?k=apply&id=" + encodeURIComponent(id), "_blank");
+  if (!w) openDrawer(id, "개요");   // 팝업이 막혔으면 기존 서랍으로
+}
 function openDrawer(id, tab) {
   const p = find(id); if (!p) return;
   curId = id; curTab = tab || curTab;
@@ -285,6 +290,7 @@ function drawerBody() {
       <label class="fld full">공고 링크<input type="text" data-f="url" value="${esc(p.url)}" placeholder="https://"></label>
     </div></div></div>
     <div class="dr-actions">
+      <a class="btn btn-s primary" href="project.html?k=apply&id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" style="text-decoration:none">프로젝트 허브 (업체·양식·비용) ↗</a>
       ${p.url ? `<a class="btn btn-s" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-decoration:none">공고 원문 ↗</a>` : ""}
       ${p.srcId ? `<a class="btn btn-s" href="index.html#${encodeURIComponent(p.srcId)}" style="text-decoration:none">파인더에서 보기</a>` : ""}
       ${p.stage === "선정" ? (p.runId && PM.loadRun().some(r => r.id === p.runId)
@@ -422,7 +428,7 @@ const viewEl = document.getElementById("view");
 viewEl.addEventListener("click", e => {
   if (e.target.closest("[data-new]")) return newDialog();
   const c = e.target.closest("[data-open]");
-  if (c) openDrawer(c.dataset.open, "개요");
+  if (c) openHub(c.dataset.open);   // 카드를 누르면 새 창(프로젝트 허브)에서 관리
 });
 document.getElementById("upStrip").addEventListener("click", e => {
   const c = e.target.closest("[data-open]"); if (c) openDrawer(c.dataset.open, c.dataset.tab);
@@ -475,7 +481,7 @@ function newDialog(pre) {
         BASE_REQ.forEach(x => p.reqs.push({ text: x, st: "확인필요", note: "" }));
         BASE_DOC.forEach(x => p.docs.push({ name: x, st: "미착수", owner: p.owner, due: "" }));
       }
-      APPLY.unshift(p); save(); close(); refresh(); openDrawer(p.id, "개요");
+      APPLY.unshift(p); save(); close(); refresh(); openHub(p.id);
     } }],
     onOpen: root => {
       const inp = root.querySelector("#nSrc"), list = root.querySelector("#nList");

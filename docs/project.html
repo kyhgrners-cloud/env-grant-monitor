@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프로젝트 관리 — G-PM</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css?v=20261223">
+<link rel="stylesheet" href="assets/pm.css?v=20261223">
+<script src="assets/auth.js"></script>
+<script>gfGuard();</script>
+<style>
+  body { background: var(--bg); }
+  .hub-top { background: var(--sidebar); color: #fff; padding: 10px 22px; display: flex; align-items: center; gap: 14px; }
+  .hub-top a { color: #fff; text-decoration: none; }
+  .hub-top .lg { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.3rem; font-weight: 600; letter-spacing: .04em; }
+  .hub-top .lg b { color: #ffd277; }
+  .hub-top .sp { flex: 1; }
+  .hub-top .who { font-size: .78rem; color: var(--sidebar-ink); }
+  .hub-top .tb { font-size: .8rem; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; text-decoration: none; }
+  .hub-top .tb:hover { background: rgba(255,255,255,.18); }
+  .hub { max-width: 1240px; margin: 0 auto; padding: 22px 22px 60px; }
+  .hub h1 { font-size: 1.35rem; margin: 2px 0 6px; line-height: 1.4; }
+  .hub .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--muted); margin-bottom: 14px; }
+  .hub .meta b { color: var(--ink); }
+  .ro { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 8px 14px; font-size: .8rem; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .hub { padding: 16px 12px 50px; } }
+  /* 진행 단계 */
+  .steps { display: flex; gap: 0; margin: 6px 0 2px; overflow-x: auto; }
+  .stp { flex: 1; min-width: 96px; text-align: center; position: relative; padding-top: 28px; font-size: .8rem; color: var(--muted); cursor: default; }
+  .stp::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 3px; background: #dfe7e2; }
+  .stp:first-child::before { left: 50%; } .stp:last-child::before { right: 50%; }
+  .stp i { position: absolute; top: 2px; left: 50%; width: 17px; height: 17px; margin-left: -8px; border-radius: 99px; background: #fff; border: 3px solid #dfe7e2; z-index: 1; }
+  .stp.done::before { background: var(--accent); } .stp.done i { background: var(--accent); border-color: var(--accent); }
+  .stp.cur { color: var(--ink); font-weight: 700; } .stp.cur i { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .stp.bad i { border-color: var(--bad); background: var(--bad); } .stp.bad { color: var(--bad); font-weight: 700; }
+  .stp small { display: block; font-weight: 400; font-size: .68rem; color: var(--muted); }
+  .can .stp { cursor: pointer; } .can .stp:hover { color: var(--accent); }
+  /* 목록·표 */
+  .tbl { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .tbl th { text-align: left; font-size: .72rem; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .tbl td { padding: 8px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+  .tbl td.r, .tbl th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .alert-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: .84rem; }
+  .alert-l li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+  .alert-l li::before { content: "●"; font-size: .55rem; margin-top: 6px; color: var(--c, var(--accent)); }
+  .alert-l li.bad { --c: var(--bad); } .alert-l li.warn { --c: #d9a514; }
+  .scards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .sc { background: var(--card); border: 1px solid var(--line-soft); border-top: 3px solid var(--accent); border-radius: 13px; padding: 13px 15px; box-shadow: var(--shadow-1); cursor: pointer; }
+  .sc:hover { border-color: var(--accent); }
+  .sc.ts-L { border-top-color: var(--bad); }
+  .sc h3 { margin: 0 0 2px; font-size: .95rem; display: flex; gap: 8px; align-items: center; }
+  .sc h3 span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sc .sub { font-size: .76rem; color: var(--muted); margin-bottom: 8px; }
+  .sc .mt { display: flex; justify-content: space-between; font-size: .74rem; color: var(--muted); margin-top: 7px; gap: 8px; flex-wrap: wrap; }
+  .sc .mt b { color: var(--ink); }
+  .fcard { background: var(--card); border: 1px solid var(--line-soft); border-radius: 13px; padding: 12px 15px; margin-bottom: 10px; box-shadow: var(--shadow-1); }
+  .fcard .ft { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .fcard .ft b { font-size: .92rem; } .fcard .fm { font-size: .76rem; color: var(--muted); margin: 3px 0 8px; }
+  .fs { font-size: .74rem; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .fs.st-미배포 { background: var(--slate-soft); color: var(--slate); } .fs.st-배포 { background: var(--blue-soft); color: var(--blue); }
+  .fs.st-제출 { background: var(--warn-soft); color: var(--warn); } .fs.st-검토완료 { background: var(--accent-soft); color: var(--accent); }
+  .fs:disabled { cursor: default; }
+  .tk { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line-soft); font-size: .84rem; }
+  .tk.done .tn { text-decoration: line-through; color: var(--muted); }
+  .tk .tn { flex: 1; min-width: 0; } .tk .tm { font-size: .72rem; color: var(--muted); }
+  .act-l { font-size: .8rem; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+  .act-l div { display: flex; gap: 10px; } .act-l time { color: var(--muted); font-size: .72rem; white-space: nowrap; min-width: 86px; }
+  .toolbar2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .toolbar2 .grow { flex: 1; }
+  .bigbar { margin: 8px 0 4px; }
+  .nobox { text-align: center; padding: 70px 20px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="hub-top">
+  <a class="lg" href="home.html" title="G-PM 홈">G<b> · </b>PM</a>
+  <span id="crumb" style="font-size:.82rem;color:var(--sidebar-ink)"></span>
+  <span class="sp"></span>
+  <span class="who" id="who"></span>
+  <a class="tb" id="talkBtn" href="talk.html" target="_blank" rel="noopener">💬 GREEN-talk</a>
+  <button class="tb" id="closeBtn" type="button">창 닫기</button>
+</div>
+<div class="hub" id="root"></div>
+
+<script src="assets/pm.js?v=20261223"></script>
+<script>
+(function () {
+"use strict";
+var esc = PM.esc, q = new URLSearchParams(location.search);
+var KIND = q.get("k") === "run" ? "run" : "apply", ID = q.get("id") || "";
+var TABS = ["요약", "업체·세부 프로젝트", "공유 자료·양식", "비용"];
+var tab = sessionStorage.getItem("hub-tab-" + ID) || "요약";
+if (TABS.indexOf(tab) < 0) tab = "요약";
+var root = document.getElementById("root");
+var u = window.gfUser && window.gfUser();
+document.getElementById("who").textContent = u ? u.name + " (" + u.role + ")" : "";
+document.getElementById("closeBtn").onclick = function () { window.close(); if (!window.closed) location.href = KIND === "run" ? "run.html" : "apply.html"; };
+document.getElementById("talkBtn").href = "talk.html?k=" + KIND + "&id=" + encodeURIComponent(ID);
+
+function R() { return PM.getRec(KIND, ID); }
+/* 레코드를 다시 읽어 고치고 저장한다. who: 권한 확인용 업체(없으면 프로젝트 전체 권한) */
+function mutate(fn, sub, logText) {
+  var r = R(); if (!r) return false;
+  var s = sub ? (r.subs.find(function (x) { return x.id === (sub.id || sub); }) || null) : null;
+  if (!PM.canEdit(KIND, r, s)) { PM.toast("수정 권한이 없습니다 (책임자·해당 업체 담당자·담당자 역할)"); return false; }
+  fn(r);
+  if (logText) PM.logAct(r, logText);
+  PM.putRec(KIND, r); render(); return true;
+}
+function subName(r, id) { var s = r.subs.find(function (x) { return x.id === id; }); return s ? s.name : "공통"; }
+function fmtT(t) { var d = new Date(t); return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function stPill(s) { var k = { "대기": "대기", "진행": "진행", "완료": "완료", "지연": "지연", "보류": "보류" }[s] || "대기"; return '<span class="pb ts-' + k + '">' + esc(s) + "</span>"; }
+
+/* ---------- 계산 ---------- */
+function runTaskPct(r) {
+  var t = r.tasks || [], par = {};
+  t.forEach(function (x) { if (x.parent) par[x.parent] = 1; });
+  var leaf = t.filter(function (x) { return !par[x.id]; });
+  if (!leaf.length) return null;
+  return Math.round(leaf.reduce(function (a, x) { return a + PM.num(x.progress); }, 0) / leaf.length);
+}
+function formStat(r) {
+  var tot = 0, ok = 0, wait = 0;
+  r.forms.forEach(function (f) {
+    targets(r, f).forEach(function (s) { tot++; var st = (f.st || {})[s.id] || "미배포"; if (st === "검토완료") ok++; else if (st === "배포") wait++; });
+  });
+  return { tot: tot, ok: ok, wait: wait };
+}
+function targets(r, f) { return (f.scope && f.scope.length) ? r.subs.filter(function (s) { return f.scope.indexOf(s.id) >= 0; }) : r.subs; }
+function nextDate(r) {
+  var ev = [];
+  if (KIND === "apply") {
+    if (r.deadline && (r.stage === "검토중" || r.stage === "서류 준비")) ev.push([r.deadline, "접수 마감"]);
+    (r.miles || []).forEach(function (m) { if (m.date && !m.done) ev.push([m.date, m.label || "일정"]); });
+    (r.docs || []).forEach(function (d) { if (d.due && d.st !== "완료") ev.push([d.due, (d.name || "서류") + " 기한"]); });
+  } else {
+    (r.tasks || []).forEach(function (t) { if (t.end && PM.num(t.progress) < 100) ev.push([t.end, t.name]); });
+    (r.issues || []).forEach(function (i) { if (i.due && i.status !== "해결") ev.push([i.due, "이슈: " + i.title]); });
+  }
+  r.subs.forEach(function (s) {
+    if (s.end && s.status !== "완료") ev.push([s.end, s.name + " 종료"]);
+    (s.tasks || []).forEach(function (t) { if (t.due && !t.done) ev.push([t.due, s.name + " · " + t.name]); });
+  });
+  ev = ev.filter(function (e) { return PM.left(e[0]) >= 0; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+  return ev[0] || null;
+}
+function attention(r) {
+  var out = [];
+  r.subs.forEach(function (s) {
+    var st = PM.subStatus(s);
+    if (st === "지연") out.push(["bad", "<b>" + esc(s.name) + "</b> 지연 — " + (s.end && PM.left(s.end) < 0 ? "종료 예정일(" + PM.ymd(s.end) + ")이 지났습니다" : "기한이 지난 세부 과업이 있습니다") + (s.manager ? " (담당 " + esc(s.manager) + ")" : "")]);
+    if (!s.manager && s.status !== "완료") out.push(["warn", "<b>" + esc(s.name) + "</b> 담당자가 지정되지 않았습니다"]);
+  });
+  var fs = formStat(r);
+  if (fs.wait) out.push(["warn", "배포했지만 아직 제출되지 않은 양식·자료 " + fs.wait + "건"]);
+  var c = PM.costSum(r);
+  if (c.budget && c.rate >= 100) out.push(["bad", "비용 집행액이 예산을 초과했습니다 (" + PM.won(c.spent) + " / " + PM.won(c.budget) + ")"]);
+  else if (c.budget && c.rate >= 90) out.push(["warn", "비용 집행률 " + c.rate + "% — 예산 소진이 가깝습니다"]);
+  if (KIND === "run") {
+    var late = (r.tasks || []).filter(function (t) { return t.end && PM.left(t.end) < 0 && PM.num(t.progress) < 100 && !t.hold; });
+    if (late.length) out.push(["bad", "종료일이 지났지만 끝나지 않은 과업 " + late.length + "건"]);
+    var oi = (r.issues || []).filter(function (i) { return i.status !== "해결"; });
+    if (oi.length) out.push([oi.some(function (i) { return i.sev === "긴급" || i.sev === "높음"; }) ? "bad" : "warn", "미해결 이슈 " + oi.length + "건"]);
+  } else {
+    var ds = (r.docs || []).filter(function (d) { return d.due && PM.left(d.due) < 0 && d.st !== "완료"; });
+    if (ds.length) out.push(["bad", "기한이 지난 신청 서류 " + ds.length + "건"]);
+    var rq = (r.reqs || []).filter(function (x) { return x.st === "미충족"; });
+    if (rq.length) out.push(["bad", "충족하지 못한 신청 요건 " + rq.length + "건"]);
+  }
+  return out;
+}
+function summaryLines(r) {
+  var L = [], n = r.subs.length;
+  if (n) {
+    var cnt = {}; r.subs.forEach(function (s) { var k = PM.subStatus(s); cnt[k] = (cnt[k] || 0) + 1; });
+    L.push("업체(세부 프로젝트) <b>" + n + "곳</b> — " + PM.SUB_ST.filter(function (k) { return cnt[k]; }).map(function (k) { return k + " " + cnt[k]; }).join(" · "));
+    var avg = Math.round(r.subs.reduce(function (a, s) { return a + PM.subProgress(s); }, 0) / n);
+    L.push("업체 평균 진행률 <b>" + avg + "%</b>");
+  } else L.push("아직 등록된 업체(세부 프로젝트)가 없습니다. ‘업체·세부 프로젝트’ 탭에서 추가하세요.");
+  if (KIND === "run") { var p = runTaskPct(r); if (p != null) L.push("과업 평균 진행률 <b>" + p + "%</b> (" + (r.tasks || []).length + "개 과업)"); }
+  else {
+    var rq = (r.reqs || []).filter(function (x) { return x.st !== "해당없음"; }), dc = r.docs || [];
+    if (rq.length) L.push("신청 요건 충족 <b>" + rq.filter(function (x) { return x.st === "충족"; }).length + "/" + rq.length + "</b>");
+    if (dc.length) L.push("신청 서류 완료 <b>" + dc.filter(function (x) { return x.st === "완료"; }).length + "/" + dc.length + "</b>");
+  }
+  var fs = formStat(r); if (fs.tot) L.push("양식·자료 검토 완료 <b>" + fs.ok + "/" + fs.tot + "</b> (업체별 건수)");
+  var c = PM.costSum(r);
+  if (c.budget) L.push("비용 집행 <b>" + PM.won(c.spent) + "</b> / 예산 " + PM.won(c.budget) + " (<b>" + c.rate + "%</b>)");
+  else if (c.spent) L.push("비용 집행 <b>" + PM.won(c.spent) + "</b> — 총 예산을 입력하면 집행률이 계산됩니다");
+  return L;
+}
+
+/* ---------- 화면 ---------- */
+function stepperHtml(r, can) {
+  if (KIND === "apply") {
+    var flow = ["검토중", "서류 준비", "제출 완료", "심사·발표", "선정"], ix = flow.indexOf(r.stage), lost = r.stage === "탈락";
+    return '<div class="steps ' + (can ? "can" : "") + '">' + flow.map(function (s, i) {
+      return '<div class="stp ' + (lost ? "" : i < ix ? "done" : i === ix ? "cur" : "") + '" data-stage="' + s + '"><i></i>' + s + "</div>";
+    }).join("") + '<div class="stp ' + (lost ? "bad" : "") + '" data-stage="탈락"><i></i>탈락</div></div>';
+  }
+  var ys = (r.years || []);
+  var items = ys.length ? ys.map(function (y) {
+    var cur = y.start && y.end && PM.left(y.start) <= 0 && PM.left(y.end) >= 0, done = y.end && PM.left(y.end) < 0;
+    return '<div class="stp ' + (done ? "done" : cur ? "cur" : "") + '"><i></i>' + esc(y.label) + "<small>" + PM.md(y.start) + " ~ " + PM.md(y.end) + "</small></div>";
+  }).join("") : "";
+  return items ? '<div class="steps">' + items + "</div>" : '<div class="muted" style="font-size:.82rem">연차 구분이 없습니다. 수행 화면의 ‘개요·연차’에서 설정하세요.</div>';
+}
+function renderSummary(r, can) {
+  var subs = r.subs, c = PM.costSum(r), fs = formStat(r), nx = nextDate(r);
+  var avg = subs.length ? Math.round(subs.reduce(function (a, s) { return a + PM.subProgress(s); }, 0) / subs.length) : (KIND === "run" ? runTaskPct(r) || 0 : 0);
+  var late = subs.filter(function (s) { return PM.subStatus(s) === "지연"; }).length;
+  var al = attention(r), lines = summaryLines(r);
+  return '<div class="pm-kpis">' +
+    '<div class="pk"><div class="l">업체·세부 프로젝트</div><div class="v">' + subs.length + "<small>곳</small></div><div class=\"s\">" + subs.filter(function (s) { return PM.subStatus(s) === "진행"; }).length + "곳 진행 · " + subs.filter(function (s) { return s.status === "완료"; }).length + "곳 완료</div></div>" +
+    '<div class="pk blue"><div class="l">진행률</div><div class="v">' + avg + "<small>%</small></div><div class=\"s\">" + (subs.length ? "업체 평균" : KIND === "run" ? "과업 평균" : "업체 미등록") + "</div></div>" +
+    '<div class="pk ' + (late ? "bad" : "") + '"><div class="l">지연 업체</div><div class="v">' + late + "<small>곳</small></div><div class=\"s\">기한 경과·미완료</div></div>" +
+    '<div class="pk amber"><div class="l">비용 집행</div><div class="v">' + (c.budget ? c.rate + "<small>%</small>" : "–") + "</div><div class=\"s\">" + PM.won(c.spent) + "</div></div>" +
+    '<div class="pk purple"><div class="l">양식·자료</div><div class="v">' + fs.ok + "<small>/" + fs.tot + "</small></div><div class=\"s\">검토 완료 · 대기 " + fs.wait + "</div></div>" +
+    '<div class="pk"><div class="l">다음 일정</div><div class="v" style="font-size:1.05rem">' + (nx ? PM.md(nx[0]) + " " + PM.ddBadge(nx[0]) : "—") + '</div><div class="s">' + (nx ? esc(nx[1]) : "예정 일정 없음") + "</div></div></div>" +
+    '<div class="pcard" style="margin-bottom:14px"><div class="pcard-h"><h2>진행 단계</h2>' + (KIND === "apply" && can ? '<span class="muted" style="font-size:.72rem">단계를 눌러 변경</span>' : "") + '</div><div class="pcard-b">' + stepperHtml(r, can) + "</div></div>" +
+    '<div class="grid2"><div class="pcard"><div class="pcard-h"><h2>진행 상황 요약</h2></div><div class="pcard-b"><ul class="alert-l">' +
+    lines.map(function (l) { return "<li><span>" + l + "</span></li>"; }).join("") + "</ul></div></div>" +
+    '<div class="pcard"><div class="pcard-h"><h2>확인이 필요한 사항</h2><span class="muted" style="font-size:.74rem">' + al.length + "건</span></div><div class=\"pcard-b\">" +
+    (al.length ? '<ul class="alert-l">' + al.map(function (a) { return '<li class="' + a[0] + '"><span>' + a[1] + "</span></li>"; }).join("") + "</ul>" : '<div class="muted" style="font-size:.84rem">지금 점검할 사항이 없습니다.</div>') + "</div></div></div>" +
+    '<div class="grid2"><div class="pcard"><div class="pcard-h"><h2>업체별 현황</h2></div><div class="pcard-b">' + (subs.length ?
+      '<table class="tbl"><tr><th>업체</th><th>담당자</th><th>상태</th><th style="width:26%">진행</th><th class="r">집행 비용</th></tr>' + subs.map(function (s) {
+        var p = PM.subProgress(s), st = PM.subStatus(s);
+        return "<tr><td><b>" + esc(s.name) + "</b><div class=\"muted\" style=\"font-size:.72rem\">" + esc(s.role || "") + "</div></td><td>" + esc(s.manager || "—") + "</td><td>" + stPill(st) + '</td><td><div class="bar ' + (st === "지연" ? "red" : "") + '"><i style="width:' + p + '%"></i></div><span class="muted" style="font-size:.72rem">' + p + '%</span></td><td class="r">' + PM.won(c.bySub[s.id] || 0) + "</td></tr>";
+      }).join("") + "</table>" : '<div class="muted" style="font-size:.84rem">업체가 등록되면 여기에 업체별 현황이 표시됩니다.</div>') + "</div></div>" +
+    '<div class="pcard"><div class="pcard-h"><h2>최근 변경 이력</h2></div><div class="pcard-b"><div class="act-l">' +
+    ((r.activity || []).slice(0, 12).map(function (a) { return "<div><time>" + fmtT(a.t) + "</time><span><b>" + esc(a.by) + "</b> " + esc(a.text) + "</span></div>"; }).join("") || '<span class="muted">아직 기록이 없습니다.</span>') + "</div></div></div></div>";
+}
+function renderSubs(r, can) {
+  var c = PM.costSum(r);
+  return '<div class="toolbar2"><span class="grow muted" style="font-size:.82rem">업체(또는 세부 프로젝트)마다 담당자·역할·일정·세부 과업을 따로 관리합니다. 카드를 누르면 상세 편집.</span>' +
+    (can ? '<button class="primary" id="addSub">+ 업체·세부 프로젝트 추가</button>' : "") + "</div>" +
+    (r.subs.length ? '<div class="scards">' + r.subs.map(function (s) {
+      var st = PM.subStatus(s), p = PM.subProgress(s), tk = s.tasks || [];
+      var pend = r.forms.filter(function (f) { return targets(r, f).indexOf(s) >= 0 && ((f.st || {})[s.id] || "미배포") !== "검토완료"; }).length;
+      return '<div class="sc ' + (st === "지연" ? "ts-L" : "") + '" data-sub="' + s.id + '"><h3><span>' + esc(s.name) + "</span>" + stPill(st) + '</h3><div class="sub">' + esc(s.role || "역할 미입력") + " · 담당 <b>" + esc(s.manager || "미지정") + "</b>" + (s.contact ? " (" + esc(s.contact) + ")" : "") + '</div>' +
+        '<div class="bar ' + (st === "지연" ? "red" : "") + '"><i style="width:' + p + '%"></i></div><div class="mt"><span>진행 <b>' + p + "%</b></span><span>세부 과업 <b>" + tk.filter(function (t) { return t.done; }).length + "/" + tk.length + "</b></span><span>미검토 양식 <b>" + pend + "</b></span><span>집행 <b>" + PM.won(c.bySub[s.id] || 0) + "</b></span></div>" +
+        (s.start || s.end ? '<div class="mt"><span>' + PM.ymd(s.start) + " ~ " + PM.ymd(s.end) + "</span>" + (s.end ? PM.ddBadge(s.end) : "") + "</div>" : "") + "</div>";
+    }).join("") + "</div>" : '<div class="pcard"><div class="empty-box"><b>등록된 업체가 없습니다</b>지원사업 과제처럼 여러 업체를 함께 수행하면, 업체마다 담당자와 일정·세부 과업을 두고<br>양식 공유와 비용을 이 프로젝트에서 한꺼번에 관리할 수 있습니다.</div></div>');
+}
+function renderForms(r, can) {
+  return '<div class="toolbar2"><span class="grow muted" style="font-size:.82rem">업체 전체 또는 일부에 양식·자료를 공유하고, 업체별 배포·제출·검토 상태를 한곳에서 추적합니다. (파일은 구글 드라이브 등의 링크로 연결)</span>' +
+    (can ? '<button class="primary" id="addForm">+ 양식·자료 등록</button>' : "") + "</div>" +
+    (r.forms.length ? r.forms.map(function (f) {
+      var tg = targets(r, f), ok = tg.filter(function (s) { return ((f.st || {})[s.id] || "미배포") === "검토완료"; }).length;
+      return '<div class="fcard"><div class="ft"><b>' + esc(f.title) + '</b><span class="pb sg-검토중">' + esc(f.kind || "양식") + "</span>" + (f.ver ? '<span class="muted" style="font-size:.72rem">v' + esc(f.ver) + "</span>" : "") +
+        '<span style="flex:1"></span>' + (f.link ? '<a class="btn-s btn" style="text-decoration:none" href="' + esc(f.link) + '" target="_blank" rel="noopener">열기 ↗</a>' : "") +
+        (can ? '<button class="btn-s" data-fedit="' + f.id + '">수정</button><button class="iconbtn" data-fdel="' + f.id + '" title="삭제">✕</button>' : "") + "</div>" +
+        '<div class="fm">공유 대상 ' + (f.scope && f.scope.length ? tg.length + "곳" : "전체 업체") + " · 담당 " + esc(f.owner || "—") + (f.date ? " · " + PM.ymd(f.date) : "") + " · 검토 완료 " + ok + "/" + tg.length + (f.note ? " · " + esc(f.note) : "") + "</div>" +
+        (tg.length ? '<div class="chips-r">' + tg.map(function (s) {
+          var st = (f.st || {})[s.id] || "미배포", okc = PM.canEdit(KIND, r, s);
+          return '<button class="fs st-' + st + '" data-fs="' + f.id + "|" + s.id + '" ' + (okc ? "" : "disabled") + ' title="누르면 다음 상태로">' + esc(s.name) + " · " + st + "</button>";
+        }).join("") + "</div>" : '<span class="muted" style="font-size:.78rem">업체를 먼저 등록하면 업체별 상태를 추적할 수 있습니다.</span>') + "</div>";
+    }).join("") : '<div class="pcard"><div class="empty-box"><b>공유한 양식·자료가 없습니다</b>제출 양식, 작성 지침, 계약서, 보고서 틀 등을 등록해 업체에 공유하세요.</div></div>');
+}
+function renderCost(r, can) {
+  var c = PM.costSum(r), rows = r.costs.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }), flt = renderCost.f || "";
+  if (flt) rows = rows.filter(function (x) { return (x.subId || "") === (flt === "_" ? "" : flt); });
+  return '<div class="pm-kpis"><div class="pk"><div class="l">총 예산</div><div class="v" style="font-size:1.2rem">' + (c.budget ? PM.won(c.budget) : "–") + '</div><div class="s">' + (can ? '<a href="#" id="setBud">예산 입력·수정</a>' : "") + "</div></div>" +
+    '<div class="pk amber"><div class="l">집행액</div><div class="v" style="font-size:1.2rem">' + PM.won(c.spent) + '</div><div class="s">' + (c.budget ? "집행률 " + c.rate + "%" : "예산 미입력") + "</div></div>" +
+    '<div class="pk ' + (c.rest < 0 ? "bad" : "blue") + '"><div class="l">잔액</div><div class="v" style="font-size:1.2rem">' + (c.budget ? PM.won(c.rest) : "–") + '</div><div class="s">예산 − 집행액</div></div>' +
+    '<div class="pk purple"><div class="l">정산 수령액</div><div class="v" style="font-size:1.2rem">' + PM.won(c.paid) + '</div><div class="s">기관에서 받은 금액</div></div></div>' +
+    (c.budget ? '<div class="bar lg ' + (c.rate >= 100 ? "red" : c.rate >= 90 ? "amber" : "") + ' bigbar"><i style="width:' + Math.min(100, c.rate) + '%"></i></div>' : "") +
+    '<div class="grid2" style="margin-top:14px"><div class="pcard"><div class="pcard-h"><h2>비목별</h2></div><div class="pcard-b">' + (Object.keys(c.by).length ? '<table class="tbl"><tr><th>비목</th><th class="r">금액</th><th class="r">비중</th></tr>' + Object.keys(c.by).sort(function (a, b) { return c.by[b] - c.by[a]; }).map(function (k) { return "<tr><td>" + esc(k) + '</td><td class="r">' + PM.won(c.by[k]) + '</td><td class="r">' + (c.spent ? Math.round(c.by[k] / c.spent * 100) : 0) + "%</td></tr>"; }).join("") + "</table>" : '<span class="muted" style="font-size:.84rem">지출 내역이 없습니다.</span>') + "</div></div>" +
+    '<div class="pcard"><div class="pcard-h"><h2>업체별</h2></div><div class="pcard-b">' + (Object.keys(c.bySub).length ? '<table class="tbl"><tr><th>업체</th><th class="r">금액</th><th class="r">비중</th></tr>' + Object.keys(c.bySub).sort(function (a, b) { return c.bySub[b] - c.bySub[a]; }).map(function (k) { return "<tr><td>" + esc(subName(r, k)) + '</td><td class="r">' + PM.won(c.bySub[k]) + '</td><td class="r">' + (c.spent ? Math.round(c.bySub[k] / c.spent * 100) : 0) + "%</td></tr>"; }).join("") + "</table>" : '<span class="muted" style="font-size:.84rem">지출 내역이 없습니다.</span>') + "</div></div></div>" +
+    '<div class="pcard"><div class="pcard-h"><h2>비용 내역</h2><select id="cFlt" class="in-s"><option value="">전체 업체</option><option value="_" ' + (flt === "_" ? "selected" : "") + '>공통</option>' + r.subs.map(function (s) { return '<option value="' + s.id + '" ' + (flt === s.id ? "selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + '</select><button class="btn-s" id="csvBtn">CSV</button>' + (can ? '<button class="primary btn-s" id="addCost">+ 비용 추가</button>' : "") + '</div><div class="pcard-b">' +
+    (rows.length ? '<table class="tbl"><tr><th>일자</th><th>업체</th><th>비목</th><th>내용</th><th class="r">금액</th><th>구분</th><th></th></tr>' + rows.map(function (x) {
+      return "<tr><td>" + PM.ymd(x.date) + "</td><td>" + esc(subName(r, x.subId)) + "</td><td>" + esc(x.cat || "") + "</td><td>" + esc(x.item || "") + (x.note ? '<div class="muted" style="font-size:.72rem">' + esc(x.note) + "</div>" : "") + (x.link ? ' <a href="' + esc(x.link) + '" target="_blank" rel="noopener">증빙↗</a>' : "") + '</td><td class="r">' + PM.won(x.amount) + "</td><td>" + esc(x.type === "정산수령" ? "정산수령" : "지출") + "</td><td>" + (can ? '<button class="iconbtn" data-cdel="' + x.id + '">✕</button>' : "") + "</td></tr>";
+    }).join("") + "</table>" : '<div class="muted" style="font-size:.84rem;padding:6px 0">등록된 비용이 없습니다.</div>') + "</div></div>";
+}
+
+function render() {
+  var r = R();
+  if (!r) { root.innerHTML = '<div class="nobox"><b>프로젝트를 찾을 수 없습니다</b><br>이 브라우저에 저장된 ' + PM.KINDS[KIND] + ' 목록에 없습니다. (다른 브라우저에서 만든 건 백업 파일로 옮겨야 합니다)</div>'; return; }
+  var name = PM.recName(KIND, r) || "(이름 없음)", can = PM.canEdit(KIND, r);
+  document.title = name + " — G-PM";
+  document.getElementById("crumb").textContent = PM.KINDS[KIND] + " 프로젝트";
+  var stat = KIND === "apply" ? '<span class="pb sg-' + r.stage.replace(/ /g, "-") + '">' + esc(r.stage) + "</span>" : '<span class="pb ts-' + (r.status === "진행중" ? "진행" : r.status === "완료" ? "완료" : "보류") + '">' + esc(r.status) + "</span>";
+  var meta = KIND === "apply" ?
+    "<span>주관 <b>" + esc(r.org || "—") + "</b></span><span>담당 <b>" + esc(r.owner || "—") + "</b></span><span>사업비 <b>" + esc(r.budget || "—") + "</b></span><span>접수 마감 <b>" + PM.ymd(r.deadline) + "</b> " + (r.deadline ? PM.ddBadge(r.deadline) : "") + "</span>" :
+    "<span>" + esc(r.kind || "") + "</span><span>주관 <b>" + esc(r.org || "—") + "</b></span><span>PM <b>" + esc(r.pm || "—") + "</b></span><span>사업비 <b>" + esc(r.budget || "—") + "</b></span><span>" + PM.ymd(r.start) + " ~ " + PM.ymd(r.end) + "</span>";
+  var body = tab === "요약" ? renderSummary(r, can) : tab === TABS[1] ? renderSubs(r, can) : tab === TABS[2] ? renderForms(r, can) : renderCost(r, can);
+  root.innerHTML = '<div class="crumb">' + PM.KINDS[KIND] + " 프로젝트</div><h1>" + esc(name) + " " + stat + '</h1><div class="meta">' + meta +
+    '<a href="' + (KIND === "run" ? "run.html#" : "apply.html#") + r.id + '" target="_blank" rel="noopener">' + (KIND === "run" ? "과업·간트·보고서 화면 ↗" : "신청 요건·서류·일정 화면 ↗") + "</a></div>" +
+    (can ? "" : '<div class="ro">읽기 전용입니다. 이 프로젝트는 책임자(' + esc(PM.recOwner(KIND, r) || "미지정") + "), 해당 업체 담당자 또는 ‘담당자’ 역할만 수정할 수 있습니다.</div>") +
+    '<div class="pm-tabs">' + TABS.map(function (t) {
+      var n = t === TABS[1] ? r.subs.length : t === TABS[2] ? r.forms.length : t === "비용" ? r.costs.length : "";
+      return '<button data-tab="' + t + '" class="' + (t === tab ? "on" : "") + '">' + t + (n !== "" ? '<span class="n">' + n + "</span>" : "") + "</button>";
+    }).join("") + "</div>" + body;
+}
+
+/* ---------- 대화상자 ---------- */
+function subDialog(id) {
+  var r = R(), s = id ? r.subs.find(function (x) { return x.id === id; }) : null;
+  var can = PM.canEdit(KIND, r, s);
+  var tasks = s ? JSON.parse(JSON.stringify(s.tasks || [])) : [];
+  function taskRows() {
+    return tasks.map(function (t, i) {
+      return '<div class="tk ' + (t.done ? "done" : "") + '"><input type="checkbox" data-td="' + i + '" ' + (t.done ? "checked" : "") + (can ? "" : " disabled") + '><span class="tn">' + esc(t.name) + '<div class="tm">' + esc(t.owner || "") + (t.due ? " · 기한 " + PM.ymd(t.due) : "") + "</div></span>" + (can ? '<button class="iconbtn" data-tx="' + i + '">✕</button>' : "") + "</div>";
+    }).join("") || '<div class="muted" style="font-size:.8rem;padding:6px 0">세부 과업이 없습니다. 아래에서 추가하세요.</div>';
+  }
+  var dlg = PM.dialog({
+    title: s ? s.name : "업체·세부 프로젝트 추가", wide: true,
+    body: '<div class="fgrid"><label class="fld full">업체(세부 프로젝트)명 *<input type="text" id="sN" value="' + esc(s ? s.name : "") + '"></label>' +
+      '<label class="fld">역할·담당 업무<input type="text" id="sR" value="' + esc(s ? s.role : "") + '" placeholder="예: 시제품 제작, 시험·분석"></label>' +
+      '<label class="fld">상태<select id="sS">' + PM.SUB_ST.map(function (x) { return "<option" + (s && s.status === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></label>" +
+      '<label class="fld">업체 담당자<input type="text" id="sM" value="' + esc(s ? s.manager : "") + '" placeholder="G-PM 담당자 이름과 같게 쓰면 본인 권한으로 수정 가능"></label>' +
+      '<label class="fld">연락처<input type="text" id="sC" value="' + esc(s ? s.contact : "") + '" placeholder="전화·이메일"></label>' +
+      '<label class="fld">시작일<input type="date" id="sSt" value="' + esc(s ? s.start || "" : "") + '"></label><label class="fld">종료일<input type="date" id="sEn" value="' + esc(s ? s.end || "" : "") + '"></label>' +
+      '<label class="fld full">진행률 <span id="sPv" style="color:var(--accent);font-weight:700"></span> (세부 과업이 있으면 완료 비율로 자동 계산)<input type="range" id="sP" min="0" max="100" step="5" value="' + PM.num(s ? s.progress : 0) + '"></label>' +
+      '<label class="fld full">메모<textarea id="sNote">' + esc(s ? s.note || "" : "") + "</textarea></label></div>" +
+      '<div class="hint-t">세부 과업 (이 업체가 해야 할 일)</div><div id="tkList">' + taskRows() + "</div>" +
+      (can ? '<div class="add-line"><input type="text" id="tN" placeholder="과업명"><input type="text" id="tO" placeholder="담당" style="width:90px"><input type="date" id="tD"><button class="btn-s" id="tAdd" type="button">추가</button></div>' : ""),
+    buttons: (s && can ? [{ label: "업체 삭제", cls: "danger left", onClick: function (rt, close) { if (!confirm("‘" + s.name + "’ 업체와 세부 과업을 삭제할까요? (비용·양식 기록은 ‘공통’으로 남습니다)")) return; mutate(function (x) { x.subs = x.subs.filter(function (z) { return z.id !== s.id; }); x.costs.forEach(function (c) { if (c.subId === s.id) c.subId = ""; }); x.forms.forEach(function (f) { f.scope = (f.scope || []).filter(function (i) { return i !== s.id; }); if (f.st) delete f.st[s.id]; }); }, null, "업체 삭제: " + s.name) && close(); } }] : []).concat([{ label: can ? "취소" : "닫기" }]).concat(can ? [{ label: "저장", cls: "primary", onClick: function (rt, close) {
+      var name = PM.v(rt, "sN"); if (!name) { rt.querySelector("#sN").focus(); return; }
+      var rec = { id: s ? s.id : PM.uid("sub"), name: name, role: PM.v(rt, "sR"), status: rt.querySelector("#sS").value, manager: PM.v(rt, "sM"), contact: PM.v(rt, "sC"), start: rt.querySelector("#sSt").value, end: rt.querySelector("#sEn").value, progress: +rt.querySelector("#sP").value, note: PM.v(rt, "sNote"), tasks: tasks };
+      if (rec.start && rec.end && PM.dn(rec.start) > PM.dn(rec.end)) { PM.toast("시작일·종료일을 확인하세요"); return; }
+      if (!s && !PM.canEdit(KIND, R())) { PM.toast("수정 권한이 없습니다"); return; }
+      var ok = mutate(function (x) { var i = x.subs.findIndex(function (z) { return z.id === rec.id; }); if (i < 0) x.subs.push(rec); else x.subs[i] = rec; }, s ? s : null, (s ? "업체 수정: " : "업체 추가: ") + name + (rec.manager ? " (담당 " + rec.manager + ")" : ""));
+      if (ok) close();
+    } }] : []),
+    onOpen: function (rt) {
+      var pv = function () { rt.querySelector("#sPv").textContent = rt.querySelector("#sP").value + "%"; }; pv(); rt.querySelector("#sP").oninput = pv;
+      if (!can) rt.querySelectorAll("input,select,textarea").forEach(function (e) { if (e.type !== "checkbox") e.disabled = true; });
+      var list = rt.querySelector("#tkList");
+      function redraw() { list.innerHTML = taskRows(); }
+      list.addEventListener("click", function (e) { var x = e.target.closest("[data-tx]"); if (x) { tasks.splice(+x.dataset.tx, 1); redraw(); } });
+      list.addEventListener("change", function (e) { var x = e.target.closest("[data-td]"); if (x) { tasks[+x.dataset.td].done = x.checked; redraw(); } });
+      var add = rt.querySelector("#tAdd");
+      if (add) { var go = function () { var n = rt.querySelector("#tN").value.trim(); if (!n) return; tasks.push({ id: PM.uid("t"), name: n, owner: rt.querySelector("#tO").value.trim(), due: rt.querySelector("#tD").value, done: false }); rt.querySelector("#tN").value = ""; redraw(); }; add.onclick = go; rt.querySelector("#tN").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); }
+    },
+  });
+}
+function formDialog(id) {
+  var r = R(), f = id ? r.forms.find(function (x) { return x.id === id; }) : null, sc = f ? f.scope || [] : [];
+  PM.dialog({
+    title: f ? "양식·자료 수정" : "양식·자료 등록", wide: true,
+    body: '<div class="fgrid"><label class="fld full">제목 *<input type="text" id="fT" value="' + esc(f ? f.title : "") + '" placeholder="예: 1차 사업비 정산 양식"></label>' +
+      '<label class="fld">구분<select id="fK">' + ["양식", "자료", "계약·협약", "보고서 틀", "기타"].map(function (x) { return "<option" + (f && f.kind === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></label>" +
+      '<label class="fld">버전<input type="text" id="fV" value="' + esc(f ? f.ver || "" : "1.0") + '"></label>' +
+      '<label class="fld full">파일 링크 (구글 드라이브 등)<input type="text" id="fL" value="' + esc(f ? f.link || "" : "") + '" placeholder="https://…"></label>' +
+      '<label class="fld">관리 담당<input type="text" id="fO" value="' + esc(f ? f.owner || "" : PM.user()) + '"></label><label class="fld">등록일<input type="date" id="fD" value="' + esc(f ? f.date || "" : PM.todayS()) + '"></label>' +
+      '<div class="fld full">공유 대상<div class="chips-r" id="fSc"><button type="button" class="tchip ' + (sc.length ? "" : "on") + '" data-all>전체 업체</button>' + r.subs.map(function (s) { return '<button type="button" class="tchip ' + (sc.indexOf(s.id) >= 0 ? "on" : "") + '" data-s="' + s.id + '">' + esc(s.name) + "</button>"; }).join("") + "</div></div>" +
+      '<label class="fld full">메모<textarea id="fN">' + esc(f ? f.note || "" : "") + "</textarea></label></div>",
+    buttons: [{ label: "취소" }, { label: "저장", cls: "primary", onClick: function (rt, close) {
+      var t = PM.v(rt, "fT"); if (!t) { rt.querySelector("#fT").focus(); return; }
+      var scope = [].map.call(rt.querySelectorAll("#fSc [data-s].on"), function (b) { return b.dataset.s; });
+      var rec = { id: f ? f.id : PM.uid("fm"), title: t, kind: rt.querySelector("#fK").value, ver: PM.v(rt, "fV"), link: PM.v(rt, "fL"), owner: PM.v(rt, "fO"), date: rt.querySelector("#fD").value, scope: scope, note: PM.v(rt, "fN"), st: f ? f.st || {} : {} };
+      if (mutate(function (x) { var i = x.forms.findIndex(function (z) { return z.id === rec.id; }); if (i < 0) x.forms.unshift(rec); else x.forms[i] = rec; }, null, (f ? "양식 수정: " : "양식 등록: ") + t)) close();
+    } }],
+    onOpen: function (rt) {
+      var box = rt.querySelector("#fSc");
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        if (b.hasAttribute("data-all")) { box.querySelectorAll("[data-s]").forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); return; }
+        b.classList.toggle("on"); box.querySelector("[data-all]").classList.toggle("on", !box.querySelector("[data-s].on"));
+      });
+    },
+  });
+}
+function costDialog() {
+  var r = R();
+  PM.dialog({
+    title: "비용 추가",
+    body: '<div class="fgrid"><label class="fld">일자<input type="date" id="cD" value="' + PM.todayS() + '"></label><label class="fld">구분<select id="cT"><option>지출</option><option>정산수령</option></select></label>' +
+      '<label class="fld">업체<select id="cS"><option value="">공통</option>' + r.subs.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="fld">비목<select id="cC">' + PM.COST_CATS.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select></label>" +
+      '<label class="fld full">내용 *<input type="text" id="cI" placeholder="예: 시험 성적서 발급"></label>' +
+      '<label class="fld">금액(원) * <small>예: 1,500,000 · 150만</small><input type="text" id="cA" inputmode="numeric"></label><label class="fld">증빙 링크<input type="text" id="cL" placeholder="https://…"></label>' +
+      '<label class="fld full">메모<input type="text" id="cN"></label></div>',
+    buttons: [{ label: "취소" }, { label: "추가", cls: "primary", onClick: function (rt, close) {
+      var item = PM.v(rt, "cI"), amt = PM.parseWon(PM.v(rt, "cA"));
+      if (!item || !amt) { PM.toast("내용과 금액을 입력하세요"); return; }
+      var sid = rt.querySelector("#cS").value, type = rt.querySelector("#cT").value;
+      var rec = { id: PM.uid("c"), date: rt.querySelector("#cD").value, type: type, subId: sid, cat: rt.querySelector("#cC").value, item: item, amount: amt, link: PM.v(rt, "cL"), note: PM.v(rt, "cN"), by: PM.user() };
+      if (mutate(function (x) { x.costs.push(rec); }, sid ? sid : null, "비용 " + (type === "정산수령" ? "정산수령 " : "") + PM.won(amt) + " · " + (sid ? subName(r, sid) + " · " : "") + item)) close();
+    } }],
+  });
+}
+
+/* ---------- 이벤트 ---------- */
+root.addEventListener("click", function (e) {
+  var t = e.target, b;
+  if ((b = t.closest("[data-tab]"))) { tab = b.dataset.tab; sessionStorage.setItem("hub-tab-" + ID, tab); render(); return; }
+  if (t.closest("#addSub")) return subDialog();
+  if ((b = t.closest("[data-sub]"))) return subDialog(b.dataset.sub);
+  if (t.closest("#addForm")) return formDialog();
+  if ((b = t.closest("[data-fedit]"))) return formDialog(b.dataset.fedit);
+  if ((b = t.closest("[data-fdel]"))) { var f = R().forms.find(function (x) { return x.id === b.dataset.fdel; }); if (f && confirm("‘" + f.title + "’ 양식·자료를 삭제할까요?")) mutate(function (x) { x.forms = x.forms.filter(function (z) { return z.id !== f.id; }); }, null, "양식 삭제: " + f.title); return; }
+  if ((b = t.closest("[data-fs]"))) {
+    var p = b.dataset.fs.split("|"), r = R(), s = r.subs.find(function (x) { return x.id === p[1]; }), fm = r.forms.find(function (x) { return x.id === p[0]; });
+    if (!s || !fm) return;
+    var cur = (fm.st || {})[s.id] || "미배포", nx = PM.FORM_ST[(PM.FORM_ST.indexOf(cur) + 1) % PM.FORM_ST.length];
+    mutate(function (x) { var z = x.forms.find(function (k) { return k.id === fm.id; }); z.st = z.st || {}; z.st[s.id] = nx; }, s, "‘" + fm.title + "’ " + s.name + ": " + cur + " → " + nx); return;
+  }
+  if (t.closest("#addCost")) return costDialog();
+  if ((b = t.closest("[data-cdel]"))) { var c = R().costs.find(function (x) { return x.id === b.dataset.cdel; }); if (c && confirm("이 비용 내역(" + c.item + ", " + PM.won(c.amount) + ")을 삭제할까요?")) mutate(function (x) { x.costs = x.costs.filter(function (z) { return z.id !== c.id; }); }, null, "비용 삭제: " + c.item + " " + PM.won(c.amount)); return; }
+  if (t.closest("#setBud")) {
+    e.preventDefault(); var v = prompt("총 예산(원). 예: 150000000 · 1.5억 · 3,000만", R().budgetWon || "");
+    if (v != null) { var w = PM.parseWon(v); mutate(function (x) { x.budgetWon = w; }, null, "총 예산 설정: " + PM.won(w)); } return;
+  }
+  if (t.closest("#csvBtn")) {
+    var r2 = R(), rows = [["일자", "구분", "업체", "비목", "내용", "금액", "증빙", "메모"]].concat(r2.costs.map(function (x) { return [x.date, x.type || "지출", subName(r2, x.subId), x.cat, x.item, x.amount, x.link || "", x.note || ""]; }));
+    var csv = "\ufeff" + rows.map(function (l) { return l.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = (PM.recName(KIND, r2) || "project") + "-비용.csv"; a.click(); return;
+  }
+  if ((b = t.closest("[data-stage]")) && KIND === "apply") {
+    var r3 = R(); if (!PM.canEdit(KIND, r3) || r3.stage === b.dataset.stage) return;
+    if (confirm("진행 단계를 ‘" + b.dataset.stage + "’(으)로 바꿀까요?")) mutate(function (x) { x.stage = b.dataset.stage; }, null, "진행 단계: " + r3.stage + " → " + b.dataset.stage);
+  }
+});
+root.addEventListener("change", function (e) { if (e.target.id === "cFlt") { renderCost.f = e.target.value; render(); } });
+window.addEventListener("storage", function () { if (!document.querySelector(".dlg-bk")) render(); });
+render();
+})();
+</script>
+</body>
+</html>
