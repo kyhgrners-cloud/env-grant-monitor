@@ -14,6 +14,9 @@
     { name: "담당자", role: "담당자",
       salt: "2ea73e1cc48c3250",
       hash: "cf7e00760e609ac81401f95df6e3566f5935a4cb628c0efa151086a62290ec3c" },
+    { name: "홍길동", role: "실무자",
+      salt: "d105ebcd766fbd5c",
+      hash: "0bc161094bf3b6bb15b2edf79b9051c747db3a48406ee4308d2da7ecc5be86cf" },
   ];
 
   function sha256hex(text) {
