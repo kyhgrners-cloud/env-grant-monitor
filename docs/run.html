@@ -241,6 +241,9 @@
 .fup { display: flex; align-items: center; gap: 10px; border: 1.5px dashed #b6d3c3; border-radius: 10px; padding: 10px 14px; cursor: pointer; color: var(--accent); font-weight: 700; font-size: .84rem; background: #f7fbf9; } .fup:hover { background: var(--accent-soft); } .fup small { font-weight: 400; color: var(--muted); font-size: .7rem; }
 .fg { margin-bottom: 12px; } .fg .pcard-h { gap: 10px; } .fg .pcard-h h2 { flex: 1; } .no2 { display: inline-block; min-width: 38px; font-size: .7rem; font-weight: 700; color: var(--muted); }
 .fk { margin-bottom: 12px; }
+#pgTitle .h1b { font-size: .72rem; vertical-align: middle; margin-left: 6px; position: relative; top: -2px; }
+.kpi-t { margin-left: auto; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px; font: inherit; font-size: .76rem; color: var(--muted); cursor: pointer; white-space: nowrap; } .kpi-t b { color: var(--ink); } .kpi-t:hover, .kpi-t.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); } .kpi-t i { font-style: normal; margin-left: 4px; }
+.proj-head .ph-m { align-items: center; }
 .fg .tbl { width: 100%; border-collapse: collapse; font-size: .82rem; } .fg .tbl th { text-align: left; font-size: .7rem; color: var(--muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .fg .tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; } .fg .tbl tr:last-child td { border-bottom: 0; } .fg .tbl .r { text-align: right; white-space: nowrap; } .fg .tbl tbody tr:hover { background: #fafcfb; }
 .fg .pcard-b { overflow-x: auto; }
@@ -394,7 +397,7 @@ function yearRange(p, key) {
 /* ================= 화면: 스트립 / 헤더 ================= */
 function renderStrip() {
   const p = P(), st = document.getElementById("strip"); st.innerHTML = ""; st.style.display = "none";
-  document.getElementById("pgTitle").textContent = p ? p.name + " 프로젝트 수행 관리" : "수행 관리";
+  document.getElementById("pgTitle").innerHTML = p ? esc(p.name) + " 프로젝트 수행 관리" + ` <span class="pb ts-${p.status === "진행중" ? "진행" : p.status === "완료" ? "완료" : "보류"} h1b">${esc(p.status)}</span>` : "수행 관리";
   const sub = document.getElementById("pgSub");
   sub.textContent = "진행 중인 프로젝트를 한눈에 — 프로젝트를 누르거나 '들어가기'를 누르면 간트차트와 상세 화면이 열립니다";
   sub.style.display = p ? "none" : "";
@@ -495,17 +498,18 @@ function syncHash() {
   const h = decodeURIComponent(location.hash.slice(1)), id = RUNS.some(r => r.id === h) ? h : "";
   if (id !== curId) { curId = id; yearF = "all"; tab = "과업·간트"; refreshAll(); }
 }
+const KPI_OPEN = () => localStorage.getItem("run-kpi-open") === "1";
 function renderWs() {
   const p = P(), el = document.getElementById("ws");
   if (!p) { renderList(el); return; }
   const s = stats(p), left = p.end ? PM.left(p.end) : null;
   const total = p.start && p.end ? dn(p.end) - dn(p.start) + 1 : 0, el_ = total ? Math.max(0, Math.min(100, Math.round((TODAY() - dn(p.start) + 1) / total * 100))) : 0;
   el.innerHTML = `
-    <div class="proj-head"><div style="flex:1;min-width:260px"><h2>${esc(p.name)} <span class="pb ts-${p.status === "진행중" ? "진행" : p.status === "완료" ? "완료" : "보류"}">${esc(p.status)}</span></h2>
-      <div class="ph-m"><span>${esc(p.kind)}</span>${p.org ? `<span>주관 <b>${esc(p.org)}</b></span>` : ""}${p.pm ? `<span>총괄 <b>${esc(p.pm)}</b></span>` : `<span class="pb ts-지연">총괄 미지정</span>`}
-      ${p.budget ? `<span>사업비 <b>${esc(p.budget)}</b></span>` : ""}<span>${PM.ymd(p.start)} ~ ${PM.ymd(p.end)}</span>${canDesign(p) ? "" : `<span class="lockn">🔒 과업·일정 설계는 총괄만 수정 · 진행률·기록·이슈는 입력할 수 있습니다</span>`}</div>${msChips(p)}</div>
+    <div class="proj-head"><div style="flex:1;min-width:260px"><div class="ph-m"><span>${esc(p.kind)}</span>${p.org ? `<span>주관 <b>${esc(p.org)}</b></span>` : ""}${p.pm ? `<span>총괄 <b>${esc(p.pm)}</b></span>` : `<span class="pb ts-지연">총괄 미지정</span>`}
+      ${p.budget ? `<span>사업비 <b>${esc(p.budget)}</b></span>` : ""}<span>${PM.ymd(p.start)} ~ ${PM.ymd(p.end)}</span>${canDesign(p) ? "" : `<span class="lockn">🔒 과업·일정 설계는 총괄만 수정 · 진행률·기록·이슈는 입력할 수 있습니다</span>`}
+        <button type="button" class="kpi-t ${KPI_OPEN() ? "on" : ""}" data-kpi="1" aria-expanded="${KPI_OPEN()}">📊 진행 지표 <b>실적 ${s.act}%</b> · 계획 ${s.plan}% · 지연 ${s.late} · 이슈 ${openIssues(p).length} <i>${KPI_OPEN() ? "▴" : "▾"}</i></button></div>${msChips(p)}</div>
       <a class="btn primary" href="project.html?k=run&id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start">프로젝트 허브 (업체·양식·비용) ↗</a></div>
-    <div class="pm-kpis">
+    <div class="pm-kpis" id="kpiBox" style="${KPI_OPEN() ? "" : "display:none"}">
       <div class="pk"><div class="l">실적 진행률</div><div class="v">${s.act}<small>%</small></div><div class="s">${s.done}/${s.n}개 과업 완료</div></div>
       <div class="pk blue"><div class="l">계획 진행률 (오늘 기준)</div><div class="v">${s.plan}<small>%</small></div><div class="s">경과 기간 ${el_}%</div></div>
       <div class="pk ${s.gap < -5 ? "bad" : "purple"}"><div class="l">계획 대비</div><div class="v">${s.gap > 0 ? "+" : ""}${s.gap}<small>%p</small></div><div class="s">${s.n ? (s.gap >= -5 ? "정상 범위" : "지연 주의") : "과업을 등록하세요"}</div></div>
@@ -1252,6 +1256,7 @@ ws.addEventListener("click", e => {
   if (e.target.closest("[data-plclear]")) { plQ = ""; plPage = 0; const i = document.getElementById("plQ"); if (i) i.value = ""; return drawListBody(); }
   if (!p) return;
   if ((b = e.target.closest("[data-tab]"))) { tab = b.dataset.tab; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); renderTab(); return; }
+  if ((b = e.target.closest("[data-kpi]"))) { const on = !KPI_OPEN(); localStorage.setItem("run-kpi-open", on ? "1" : "0"); const kb = document.getElementById("kpiBox"); if (kb) kb.style.display = on ? "" : "none"; b.classList.toggle("on", on); b.setAttribute("aria-expanded", on); const ic = b.querySelector("i"); if (ic) ic.textContent = on ? "▴" : "▾"; return; }
   if ((b = e.target.closest("[data-addco]"))) return companyDialog(b.dataset.addco);
   if ((b = e.target.closest("[data-fmode]"))) { fMode = b.dataset.fmode; renderFilesTab(); return; }
   if ((b = e.target.closest("[data-fdl2]"))) { const r = FROWS.find(x => x.f.id === b.dataset.fdl2); return dlFile(b.dataset.fdl2, r && r.f.name); }
