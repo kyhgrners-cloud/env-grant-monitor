@@ -703,6 +703,16 @@ document.addEventListener("pointerup", () => {
 });
 
 /* ================= 과업 편집 ================= */
+/* 새 과업 담당 기본값: 같은 상위의 직전 담당 → 상위 과업 담당 → 가장 최근 입력한 담당 → 총괄 */
+function defOwner(p, parentId) {
+  const sib = p.tasks.filter(x => (x.parent || "") === (parentId || "") && x.owner);
+  if (sib.length) return sib[sib.length - 1].owner;
+  const par = parentId ? p.tasks.find(x => x.id === parentId) : null;
+  if (par && par.owner) return par.owner;
+  const any = p.tasks.filter(x => x.owner);
+  if (any.length) return any[any.length - 1].owner;
+  return p.pm || "";
+}
 function openTask(id, pre) {
   const p = P(), t = id ? p.tasks.find(x => x.id === id) : null, hasKids = t && kidsOf(p, t.id).length > 0;
   const lock = !canDesign(p), dis = lock ? "disabled" : "";
@@ -722,7 +732,7 @@ function openTask(id, pre) {
       <label class="fld full">과업명 *<input type="text" id="tName" value="${esc(t ? t.name : "")}" placeholder="예: 시제품 설계·제작" ${dis}></label>
       <label class="fld">상위 과업<select id="tPar" ${dis}><option value="">— 최상위 과업 —</option>${popts.map(r =>
         `<option value="${r.t.id}" ${curPar === r.t.id ? "selected" : ""}>${"\u00a0\u00a0".repeat(r.lv)}${r.no} ${esc(r.t.name)}</option>`).join("")}</select></label>
-      <label class="fld">담당<input type="text" id="tOwn" data-who autocomplete="off" value="${esc(t ? t.owner : "")}" ${dis}></label>
+      <label class="fld">담당<input type="text" id="tOwn" data-who autocomplete="off" value="${esc(t ? t.owner : defOwner(p, curPar))}" ${dis}></label>
       <label class="fld">시작일<input type="date" id="tS" value="${hasKids ? f.start : ds0}" ${hasKids || lock ? "disabled" : ""}>${hasKids || lock ? "" : `<span class="qdur"><button type="button" data-dur="w1">+1주</button><button type="button" data-dur="w2">+2주</button><button type="button" data-dur="m1">+1달</button><small>시작일부터 종료일 자동 계산</small></span>`}</label>
       <label class="fld">종료일<input type="date" id="tE" value="${hasKids ? f.end : de0}" ${hasKids || lock ? "disabled" : ""}></label>
       <label class="fld full">진행률 <span id="tPv" style="color:var(--accent);font-weight:700">${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}%</span>
@@ -762,6 +772,11 @@ function openTask(id, pre) {
         ei.value = k === "m1" ? PM.addMonthsEnd(si.value, 1) : PM.ds(PM.dn(si.value) + (k === "w1" ? 6 : 13));
         ei.dispatchEvent(new Event("input", { bubbles: true })); ei.dispatchEvent(new Event("change", { bubbles: true }));
       });
+      if (!t) {   // 새 과업: 상위 과업을 바꾸면, 담당을 직접 고치지 않은 경우 그 상위 기준 담당으로 다시 채움
+        const oi = root.querySelector("#tOwn"), pr = root.querySelector("#tPar"); let auto = oi.value;
+        oi.addEventListener("input", () => { auto = null; });
+        pr.addEventListener("change", () => { if (auto !== null && (oi.value === auto || !oi.value)) { auto = oi.value = defOwner(p, pr.value); } });
+      }
       const pIn = root.querySelector("#tP"), pBtns = [...root.querySelectorAll("#tSteps [data-pv]")];
       const pShow = () => { root.querySelector("#tPv").textContent = pIn.value + "%"; pBtns.forEach(b => b.classList.toggle("on", b.dataset.pv === String(+pIn.value))); };
       pBtns.forEach(b => b.addEventListener("click", () => { pIn.value = +pIn.value === +b.dataset.pv ? 0 : +b.dataset.pv; pShow(); }));
