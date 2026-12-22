@@ -17,20 +17,11 @@
   /* ---- 공고 검색 카드 ---- */
   .search-card { margin-bottom: 16px; }
   .search-card .hint { flex: 1; font-size: .72rem; color: var(--muted); font-weight: 400; }
-  .kw2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .s-zone { background: #f7faf8; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .s-zone .zl { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
-  .s-zone .dot { width: 8px; height: 8px; border-radius: 999px; }
-  .z1 .dot { background: var(--accent); }
-  .z2 .dot { background: var(--blue); }
-  .s-zone .zchip { font-size: .7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
-  .z1 .zchip { background: var(--accent-soft); color: var(--accent); }
-  .z2 .zchip { background: var(--blue-soft); color: var(--blue); }
-  .s-zone input {
-    width: 100%; box-sizing: border-box; font: inherit; font-size: .84rem;
-    padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff;
+  .s-main {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: .9rem;
+    padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
   }
-  .s-zone input:focus { outline: none; border-color: var(--accent); }
+  .s-main:focus { outline: none; border-color: var(--accent); }
   .cond-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 0 2px; }
   .cond-bar select, .cond-chip {
     font: inherit; font-size: .73rem; color: var(--muted); background: #fff;
@@ -42,9 +33,17 @@
   .s-cnt { display: flex; align-items: center; gap: 8px; font-size: .7rem; color: var(--muted); padding: 8px 2px 2px; }
   .s-cnt a { margin-left: auto; font-size: .74rem; color: var(--accent); font-weight: 600; text-decoration: none; }
   .s-cnt a:hover { text-decoration: underline; }
-  .s-row .qd { flex: none; width: 7px; height: 7px; border-radius: 999px; }
-  .s-row .qd.q1 { background: var(--accent); }
-  .s-row .qd.q2 { background: var(--blue); }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 0 2px; }
+  .preset-bar .pl { font-size: .72rem; color: var(--muted); margin-right: 2px; }
+  .preset {
+    font: inherit; font-size: .74rem; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid transparent; border-radius: 999px;
+    padding: 4px 12px; cursor: pointer; max-width: 280px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .preset.empty { color: var(--muted); background: none; border: 1px dashed var(--line); }
+  .preset.on { background: var(--accent); color: #fff; }
+  .preset-bar .hint2 { font-size: .68rem; color: var(--muted); }
   .s-row {
     display: flex; align-items: center; gap: 8px; padding: 7px 2px;
     border-top: 1px solid var(--line-soft); text-decoration: none; color: inherit;
@@ -182,7 +181,7 @@
   .add-form .save:hover { background: var(--accent-dark); }
 
   @media (max-width: 1080px) {
-    .layout, .grid2, .kw2 { grid-template-columns: 1fr; }
+    .layout, .grid2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -203,22 +202,20 @@
   <!-- 공고 검색 -->
   <div class="panel search-card" data-pid="search">
     <div class="p-head">
-      <h2>공고 검색</h2>
-      <span class="hint">키워드 영역별로 조건을 걸면 아래에 일치 공고가 바로 표시됩니다</span>
+      <h2>통합 검색</h2>
+      <span class="hint">공고·프로젝트·신청 건을 한 번에 검색 · 자주 쓰는 조건은 ①·② 버튼에 저장됩니다</span>
       <button class="fold" type="button">숨김</button>
     </div>
     <div class="p-body">
-      <div class="kw2">
-        <div class="s-zone z1">
-          <div class="zl"><i class="dot"></i><span class="zchip">키워드 ①</span></div>
-          <input type="search" id="q1" placeholder="공고·프로젝트·신청 건 통합 검색 (예: LCA, 배출권)">
-        </div>
-        <div class="s-zone z2">
-          <div class="zl"><i class="dot"></i><span class="zchip">키워드 ②</span></div>
-          <input type="search" id="q2" placeholder="다른 키워드로 동시에 비교 검색">
-        </div>
-      </div>
+      <input type="search" id="q" class="s-main"
+        placeholder="공고·프로젝트·신청 건 통합 검색 — 쉼표로 여러 키워드 (예: LCA, 배출권)">
       <div class="cond-bar">
+        <select id="fType" title="유형">
+          <option value="">유형 · 전체</option>
+          <option value="공고">공고</option>
+          <option value="프로젝트">프로젝트</option>
+          <option value="신청">신청</option>
+        </select>
         <select id="fSrc" title="출처">
           <option value="">출처 · 전체</option>
           <option value="기업마당">기업마당</option>
@@ -231,6 +228,12 @@
           <option value="30">마감 D-30 이내</option>
         </select>
         <button class="cond-chip" id="fCore" type="button">★ 핵심 공고만</button>
+      </div>
+      <div class="preset-bar">
+        <span class="pl">검색 조건</span>
+        <button class="preset" id="ps0" type="button"></button>
+        <button class="preset" id="ps1" type="button"></button>
+        <span class="hint2">버튼을 누르면 저장된 조건으로 검색 · 켜진 상태에서 조건을 바꾸면 그대로 저장</span>
       </div>
       <div class="s-res" id="searchRes"></div>
     </div>
@@ -614,111 +617,171 @@ function renderSchedule() {
     `<div class="empty-s">예정된 일정이 없습니다.<br>공고에 별표(★)를 하거나 신청 건을 추가하면 마감일이 표시됩니다.</div>`;
 }
 
-/* ---- 공고 검색 (키워드 ①·② + 조건 필터) ---- */
-function annToRow(a, dot) {
+/* ---- 통합 검색 (단일 검색창 + 조건 + 저장 조건 ①·②) ---- */
+function annToRow(a) {
   return {
-    tp: "공고", cls: "tp-ann", dot, ann: a, title: a.title,
+    tp: "공고", cls: "tp-ann", ann: a, title: a.title,
     sub: [a.organization, a.source, a.end_date ? "마감 " + a.end_date : ""].filter(Boolean).join(" · "),
     href: "index.html#" + encodeURIComponent(a.id), nw: isNew(a.published),
   };
 }
-function searchAll(q, dot) {
-  q = q.trim().toLowerCase();
-  if (!q) return [];
+/* terms가 null이면 전체 나열, 배열이면 하나라도 포함된 항목 (쉼표 = OR) */
+function searchAll(terms) {
+  const hit = h => !terms || terms.some(t => h.includes(t));
   const out = [];
   ANN.forEach(a => {
-    if (annHaystack(a).includes(q)) out.push(annToRow(a, dot));
+    if (hit(annHaystack(a))) out.push(annToRow(a));
   });
   CLIENTS.forEach(c => {
     const h = [c.name, c.region, c.memo, c.type, c.status].filter(Boolean).join(" ").toLowerCase();
-    if (h.includes(q))
+    if (hit(h))
       out.push({
-        tp: "프로젝트", cls: "tp-prj", dot, title: c.name,
+        tp: "프로젝트", cls: "tp-prj", title: c.name,
         sub: [c.status, c.region, c.memo].filter(Boolean).join(" · "),
         href: "map-manage.html", nw: false,
       });
   });
   loadRun().forEach(p => {
     const h = [p.name, p.org, p.kind, p.pm].filter(Boolean).join(" ").toLowerCase();
-    if (h.includes(q))
+    if (hit(h))
       out.push({
-        tp: "프로젝트", cls: "tp-prj", dot, title: p.name,
+        tp: "프로젝트", cls: "tp-prj", title: p.name,
         sub: [p.status, p.org, "진행 " + runProgress(p) + "%"].filter(Boolean).join(" · "),
         href: "run.html#" + p.id, nw: false,
       });
   });
   loadApply().forEach(p => {
     const h = [p.title, p.memo, p.stage].filter(Boolean).join(" ").toLowerCase();
-    if (h.includes(q))
+    if (hit(h))
       out.push({
-        tp: "신청", cls: "tp-apl", dot, title: p.title,
+        tp: "신청", cls: "tp-apl", title: p.title,
         sub: [p.stage, p.deadline ? "마감 " + p.deadline : ""].filter(Boolean).join(" · "),
         href: "apply.html#" + p.id, nw: false,
       });
   });
   return out;
 }
+
+/* 현재 조건 읽기/쓰기 */
+function getCond() {
+  return {
+    q: document.getElementById("q").value.trim(),
+    type: document.getElementById("fType").value,
+    src: document.getElementById("fSrc").value,
+    due: document.getElementById("fDue").value,
+    core: document.getElementById("fCore").classList.contains("on"),
+  };
+}
+function setCond(c) {
+  document.getElementById("q").value = c.q || "";
+  document.getElementById("fType").value = c.type || "";
+  document.getElementById("fSrc").value = c.src || "";
+  document.getElementById("fDue").value = c.due || "";
+  document.getElementById("fCore").classList.toggle("on", !!c.core);
+}
+
+/* 저장 조건 ①·② (담당자별, 이 브라우저에 저장) */
+const PRESET_KEY = "search-presets-v1:" + USER;
+function loadPresets() {
+  try {
+    const v = JSON.parse(localStorage.getItem(PRESET_KEY));
+    if (Array.isArray(v) && v.length === 2) return v;
+  } catch {}
+  return [
+    { q: "LCA, 배출권", type: "", src: "", due: "", core: false },
+    { q: "EPD, 탄소발자국", type: "", src: "", due: "", core: false },
+  ];
+}
+const PRESETS = loadPresets();
+let activeSlot = -1;
+function presetLabel(p, i) {
+  const parts = [];
+  if (p.q) parts.push(p.q);
+  if (p.type) parts.push(p.type);
+  if (p.src) parts.push(p.src);
+  if (p.due) parts.push("D-" + p.due + " 이내");
+  if (p.core) parts.push("핵심");
+  return (i === 0 ? "①" : "②") + " " + (parts.join(" · ") || "비어 있음");
+}
+function renderPresets() {
+  [0, 1].forEach(i => {
+    const b = document.getElementById("ps" + i);
+    const p = PRESETS[i];
+    b.textContent = presetLabel(p, i);
+    b.classList.toggle("on", activeSlot === i);
+    b.classList.toggle("empty", !(p.q || p.type || p.src || p.due || p.core));
+    b.title = activeSlot === i ? "다시 누르면 해제" : "이 조건으로 검색";
+  });
+}
+[0, 1].forEach(i => document.getElementById("ps" + i).addEventListener("click", () => {
+  if (activeSlot === i) { activeSlot = -1; setCond({}); }
+  else { activeSlot = i; setCond(PRESETS[i]); }
+  renderPresets();
+  renderSearch();
+}));
+function condChanged() {
+  if (activeSlot >= 0) {
+    PRESETS[activeSlot] = getCond();
+    localStorage.setItem(PRESET_KEY, JSON.stringify(PRESETS));
+    renderPresets();
+  }
+  renderSearch();
+}
+
 function renderSearch() {
   const res = document.getElementById("searchRes");
-  const q1 = document.getElementById("q1").value.trim();
-  const q2 = document.getElementById("q2").value.trim();
-  const src = document.getElementById("fSrc").value;
-  const due = document.getElementById("fDue").value;
-  const core = document.getElementById("fCore").classList.contains("on");
-  if (!q1 && !q2 && !src && !due && !core) { res.innerHTML = ""; return; }
+  const { q, type, src, due, core } = getCond();
+  if (!q && !type && !src && !due && !core) { res.innerHTML = ""; return; }
 
-  let rows = [];
-  if (q1) rows = rows.concat(searchAll(q1, 1));
-  if (q2) rows = rows.concat(searchAll(q2, 2));
-  if (!q1 && !q2) rows = ANN.map(a => annToRow(a, 0));
+  const terms = q.toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+  let rows = searchAll(terms.length ? terms : null);
 
-  // 조건 필터: 공고 행에 적용, 조건이 걸리면 공고 외 항목은 제외
-  const anyF = !!(src || due || core);
+  if (type) rows = rows.filter(x => x.tp === type);
+  // 출처·마감·핵심은 공고 조건: 걸려 있으면 공고만 남긴다
+  const annF = !!(src || due || core);
   const pass = a => {
     if (src && (a.source || "") !== src) return false;
     if (due) { const d = ddayOf(a.end_date); if (d === null || d < 0 || d > +due) return false; }
     if (core && !(a.matched_keywords || []).length) return false;
     return true;
   };
-  rows = rows.filter(x => x.ann ? pass(x.ann) : !anyF);
+  rows = rows.filter(x => x.ann ? pass(x.ann) : !annF);
 
-  // 중복 합치기 (①·② 모두 일치하면 점 2개)
-  const map = new Map();
-  rows.forEach(x => {
-    const k = (x.href || "") + "|" + x.title;
-    if (map.has(k)) {
-      const p = map.get(k);
-      if (x.dot && !p.dots.includes(x.dot)) p.dots.push(x.dot);
-    } else map.set(k, Object.assign({}, x, { dots: x.dot ? [x.dot] : [] }));
-  });
-  const list = [...map.values()];
-  if (!q1 && !q2) {
-    list.sort((x, y) => {
-      const dx = ddayOf(x.ann.end_date), dy = ddayOf(y.ann.end_date);
-      return (dx === null ? 9000 : dx < 0 ? 8000 - dx : dx) -
-             (dy === null ? 9000 : dy < 0 ? 8000 - dy : dy);
+  const seen = new Set();
+  rows = rows.filter(x => { const k = (x.href || "") + "|" + x.title; return !seen.has(k) && seen.add(k); });
+
+  if (!terms.length) {
+    rows.sort((x, y) => {
+      const dd = r => {
+        if (!r.ann) return -1; // 프로젝트·신청 건은 위로
+        const d = ddayOf(r.ann.end_date);
+        return d === null ? 9000 : d < 0 ? 8000 - d : d;
+      };
+      return dd(x) - dd(y);
     });
   }
 
-  res.innerHTML = `<div class="s-cnt"><span>조건 일치 ${list.length}건${
-      list.length > 8 ? " · 상위 8건 표시" : ""}</span><a href="index.html">파인더에서 전체 보기 →</a></div>` +
-    (list.slice(0, 8).map(x => {
-      const dots = (x.dots || []).map(d => `<i class="qd q${d}"></i>`).join("");
-      const inner = `${dots}
+  res.innerHTML = `<div class="s-cnt"><span>조건 일치 ${rows.length}건${
+      rows.length > 8 ? " · 상위 8건 표시" : ""}</span><a href="index.html">파인더에서 전체 보기 →</a></div>` +
+    (rows.slice(0, 8).map(x => {
+      const inner = `
         <div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div>
         ${x.nw ? `<span class="badge new">NEW</span>` : ""}
-        ${x.ann ? ddayBadge(x.ann.end_date) : `<span class="badge ${x.cls}">${x.tp}</span>`}`;
+        ${x.ann ? ddayBadge(x.ann.end_date) : ""}
+        <span class="badge ${x.cls}">${x.tp}</span>`;
       return x.href
         ? `<a class="s-row" href="${x.href}">${inner}</a>`
         : `<div class="s-row">${inner}</div>`;
     }).join("") || `<div class="empty-s">조건에 일치하는 항목이 없습니다.</div>`);
 }
-["q1", "q2"].forEach(id => document.getElementById(id).addEventListener("input", renderSearch));
-["fSrc", "fDue"].forEach(id => document.getElementById(id).addEventListener("change", renderSearch));
+document.getElementById("q").addEventListener("input", condChanged);
+["fType", "fSrc", "fDue"].forEach(id =>
+  document.getElementById(id).addEventListener("change", condChanged));
 document.getElementById("fCore").addEventListener("click", e => {
   e.currentTarget.classList.toggle("on");
-  renderSearch();
+  condChanged();
 });
+renderPresets();
 
 /* ---- 신청 건 추가/삭제 ---- */
 document.getElementById("applyList").addEventListener("click", e => {
