@@ -38,11 +38,20 @@
     return list;
   }
   /* 전체 계정 목록: 내장 + 사이트 파일(accounts.json) + 이 브라우저의 변경분 */
+  /* 서비스 워커: 사이트 파일 수정이 10분 캐시 없이 바로 보이게 한다 */
+  try { if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register(new URL("../sw.js", document.currentScript ? document.currentScript.src : location.href).href).catch(function () {}); } catch (e) {}
+  var API_ACC = "https://api.github.com/repos/kyhgrners-cloud/env-grant-monitor/contents/docs/data/accounts.json?ref=main";
+  /* 계정 파일: 저장소에서 바로 읽어(배포 대기 없이 즉시 반영) 실패하면 사이트 파일을 쓴다 */
+  function fetchAccFile() {
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+    return fetch(API_ACC, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(t); if (!r.ok) throw 0; return r.json(); })
+      .catch(function () { clearTimeout(t); return fetch("data/accounts.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { accounts: [] }; }); })
+      .catch(function () { return { accounts: [] }; });
+  }
   window.gfAccounts = function (opts) {
     opts = opts || {};
-    return fetch("data/accounts.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : { accounts: [] }; })
-      .catch(function () { return { accounts: [] }; })
+    return fetchAccFile()
       .then(function (j) {
         var site = merge(BUILTIN, j.accounts || []);
         return opts.siteOnly ? site : merge(site, localExtra());
