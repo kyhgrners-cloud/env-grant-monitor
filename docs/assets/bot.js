@@ -7,8 +7,8 @@ var here = (document.currentScript && document.currentScript.src) || "";
 var ROOT = here.replace(/assets\/bot\.js.*$/, "");
 function loadDeps(cb) {
   if (window.PM) return cb();
-  var l = document.createElement("link"); l.rel = "stylesheet"; l.href = ROOT + "assets/pm.css?v=20261224"; document.head.appendChild(l);
-  var s = document.createElement("script"); s.src = ROOT + "assets/pm.js?v=20261224"; s.onload = cb; document.head.appendChild(s);
+  var l = document.createElement("link"); l.rel = "stylesheet"; l.href = ROOT + "assets/pm.css?v=20261225"; document.head.appendChild(l);
+  var s = document.createElement("script"); s.src = ROOT + "assets/pm.js?v=20261225"; s.onload = cb; document.head.appendChild(s);
 }
 loadDeps(function () {
 var st = document.createElement("style"); st.id = "gb-css"; st.textContent = `

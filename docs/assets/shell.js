@@ -14,6 +14,7 @@
     { fold: "지도 관리", ic: "📍", items: [
       ["map-manage.html", "R&D 지도", ["manage.html"]],
       ["epd.html", "EPD 지도"],
+      ["plastic.html", "폐플라스틱 순환지도"],
     ] },
   ];
   // 관리자(김영화)에게만 보이는 메뉴
@@ -76,7 +77,7 @@
   // 그린봇(우측 하단 AI 도우미)은 사이드바가 있는 모든 화면에 붙는다
   if (!window.GreenBot) {
     const bs = document.createElement("script");
-    bs.src = (document.currentScript ? document.currentScript.src.replace(/shell\.js.*$/, "") : "assets/") + "bot.js?v=20261224";
+    bs.src = (document.currentScript ? document.currentScript.src.replace(/shell\.js.*$/, "") : "assets/") + "bot.js?v=20261225";
     document.body.appendChild(bs);
   }
 })();

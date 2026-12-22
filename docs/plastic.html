@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>폐플라스틱 순환지도 — G-PM</title>
+<link rel="stylesheet" href="assets/site.css?v=20261225">
+<style>
+.main.epd { padding: 0; display: flex; min-width: 0; }
+.epd-frame { flex: 1; width: 100%; height: 100vh; border: 0; display: block; background: #f3f7f4; }
+@media (max-width: 880px) { .epd-frame { height: calc(100vh - 64px); } }
+</style>
+<script src="assets/auth.js?v=20261225"></script>
+<script>gfGuard();</script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main epd">
+  <iframe class="epd-frame" title="폐플라스틱 순환지도" src="plastic/app/index.html" allow="fullscreen"></iframe>
+</div>
+</div>
+<script src="assets/shell.js?v=20261225"></script>
+</body>
+</html>
