@@ -63,6 +63,12 @@
   .g-l .nm { gap: 4px; } .g-l .nm span { min-width: 0; }
   .g-l .ad { flex: none; margin-left: auto; width: 18px; height: 18px; border: 0; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: .8rem; line-height: 1; cursor: pointer; opacity: 0; padding: 0; }
   .g-row:hover .ad, .g-l .ad:focus-visible { opacity: 1; }
+  .g-zoom { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 14px; background: var(--card); border: 1px solid var(--line-soft); border-radius: 12px; box-shadow: var(--shadow-1); }
+  .g-zoom .lbl { font-size: .74rem; font-weight: 700; color: var(--muted); margin-right: 2px; }
+  .g-zoom .zb { width: 30px; height: 30px; border-radius: 99px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 1.05rem; line-height: 1; color: var(--accent); font-weight: 700; padding: 0; }
+  .g-zoom .zb:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .g-zoom input[type=range] { flex: 1; max-width: 420px; accent-color: var(--accent); }
+  .g-zoom output { font-size: .76rem; font-weight: 700; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
   .g-scroll.ro .rh { display: none; } .g-scroll.ro .gbar { cursor: pointer; }
   .pl-g .top { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 700; }
   .pl-g .top .bar { flex: 1; }
@@ -221,7 +227,16 @@
   .paper .sec { break-inside: avoid; }
   @media (max-width: 1080px) { .two, .rep-ctl { grid-template-columns: 1fr; } .rep-ctl .stk { position: static; } }
 </style>
-</head>
+<style id="run-x-css">
+.ps-h { font-weight: 800; font-size: 1rem; margin: -2px 0 6px; } .ps-sec { font-size: .72rem; font-weight: 800; letter-spacing: .04em; color: var(--accent); margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+.ps-staff { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .ps-chip { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; font-size: .8rem; cursor: pointer; background: #fff; } .ps-chip:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.pset { margin-right: 6px; } .btn-s.pri { background: var(--accent); color: #fff; border-color: var(--accent); } .btn-s.pri:hover { filter: brightness(1.08); }
+.ad.co { width: auto; padding: 0 8px; font-size: .68rem; }
+.fl .fi { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; margin-bottom: 6px; background: #fff; } .fl .fi .ic { font-size: 1.1rem; } .fl .fi .nm { flex: 1; min-width: 0; } .fl .fi .nm b { display: block; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fl .fi .nm small { color: var(--muted); font-size: .7rem; }
+.fup { display: flex; align-items: center; gap: 10px; border: 1.5px dashed #b6d3c3; border-radius: 10px; padding: 10px 14px; cursor: pointer; color: var(--accent); font-weight: 700; font-size: .84rem; background: #f7fbf9; } .fup:hover { background: var(--accent-soft); } .fup small { font-weight: 400; color: var(--muted); font-size: .7rem; }
+.fg { margin-bottom: 12px; } .fg .pcard-h { gap: 10px; } .fg .pcard-h h2 { flex: 1; } .no2 { display: inline-block; min-width: 38px; font-size: .7rem; font-weight: 700; color: var(--muted); }
+.fk { margin-bottom: 12px; }
+</style></head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar"></aside>
@@ -249,7 +264,7 @@
 </div>
 
 <script src="assets/shell.js?v=20261225"></script>
-<script src="assets/pm.js?v=20261227"></script>
+<script src="assets/pm.js?v=20261228"></script>
 <script>
 const { esc, dn, ds } = PM;
 const TODAY = () => PM.todayN();
@@ -262,7 +277,9 @@ let RUNS = PM.loadRun();
 let curId = "";          // 비어 있으면 '진행중 프로젝트 목록'이 첫 화면
 let showAll = false;     // 목록에서 완료·보류 프로젝트도 보기
 let tab = "과업·간트";
-let yearF = "all", scale = localStorage.getItem("run-scale-v1") || "month";
+let yearF = "all", scale = "month";
+let gz = Math.max(5, Math.min(400, +localStorage.getItem("run-gz-v1") || 100));   // 간트 확대율(%) — 100% = 월 보기
+const gPpd = () => { const v = 3.2 * gz / 100; scale = v >= 5 ? "week" : v >= 2 ? "month" : "quarter"; return v; };   // 하루당 픽셀, 눈금 단위는 자동
 let issueF = "전체";
 const collapsed = {};
 const MAXLV = 4;         // 1 → 1.1 → 1.1.1 → … 최대 5단계
@@ -275,7 +292,7 @@ const ACC_READY = (window.gfAccounts ? gfAccounts() : Promise.resolve([])).then(
 const me = () => (window.gfUser && gfUser()) || {};
 const canDesign = p => !!p && (PM.isLead ? PM.isLead("run", p) : (() => { const u = me(); return !!(u.name && (u.admin || (p.pm && u.name === p.pm))); })());   // 허브와 같은 기준: 관리자 · 담당자 역할 · 프로젝트 총괄(PM)
 function needPm(p) { if (canDesign(p)) return true; PM.toast("과업·일정 설계는 총괄(PM)만 수정할 수 있습니다" + (p && p.pm ? " (총괄: " + p.pm + ")" : " (총괄 미지정 — 관리자가 지정하세요)")); return false; }
-const save = () => { const p = P(); if (p) { p.updated = PM.stamp(); p.updatedBy = PM.user(); } PM.saveRun(RUNS); };
+const save = () => { const p = P(); if (p) { syncSubs(p); p.updated = PM.stamp(); p.updatedBy = PM.user(); } PM.saveRun(RUNS); };
 const P = () => RUNS.find(r => r.id === curId);
 
 /* ================= 과업 계산 ================= */
@@ -404,7 +421,7 @@ function rowHtml(p) {
     <div class="pl-ms">${msH}</div>
     <div class="pl-out">${outH}</div>
     <div class="pl-u">${esc(ago(lm.t).includes(".") ? ago(lm.t) : PM.md(lm.t.slice(0, 10)) + " · " + ago(lm.t))}<small>${esc(lm.by || "")}</small></div>
-    <div class="pl-go"><button class="primary btn-s" data-open="${esc(p.id)}">들어가기</button></div>
+    <div class="pl-go">${canDesign(p) ? `<button class="btn-s pset" data-pset="${esc(p.id)}" title="프로젝트 설정 (기관·총괄·부총괄·담당자·사업비·기간)">⚙ 설정</button>` : ""}<button class="primary btn-s" data-open="${esc(p.id)}">들어가기</button></div>
   </div>`;
 }
 function drawListBody() {
@@ -475,13 +492,14 @@ function renderWs() {
       <div class="pk amber"><div class="l">미해결 이슈</div><div class="v">${openIssues(p).length}<small>건</small></div><div class="s">${openIssues(p).filter(i => i.sev === "긴급" || i.sev === "높음").length}건 높음 이상</div></div>
       <div class="pk"><div class="l">${left != null && left < 0 ? "종료 후" : "잔여 기간"}</div><div class="v">${left == null ? "—" : Math.abs(left)}<small>일</small></div><div class="s">${p.end ? PM.ymd(p.end) + " 종료" : ""}</div></div>
     </div>
-    <div class="pm-tabs" id="tabs">${["과업·간트", "진행·이슈", "보고서", "개요·연차"].map(t =>
-      `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${t}${t === "진행·이슈" ? `<span class="n">${openIssues(p).length}</span>` : t === "과업·간트" ? `<span class="n">${p.tasks.length}</span>` : ""}</button>`).join("")}</div>
+    <div class="pm-tabs" id="tabs">${["과업·간트", "산출물", "진행·이슈", "보고서", "개요·연차"].map(t =>
+      `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${t}${t === "산출물" ? `<span class="n">${p.tasks.reduce((a, x) => a + (x.files || []).length, 0)}</span>` : t === "진행·이슈" ? `<span class="n">${openIssues(p).length}</span>` : t === "과업·간트" ? `<span class="n">${p.tasks.length}</span>` : ""}</button>`).join("")}</div>
     <div id="tabBody"></div>`;
   renderTab();
 }
 function renderTab() {
   if (tab === "과업·간트") renderGanttTab();
+  else if (tab === "산출물") renderFilesTab();
   else if (tab === "진행·이슈") renderLogIssue();
   else if (tab === "보고서") renderReportTab();
   else renderSettings();
@@ -541,16 +559,8 @@ function headerHtml(p, R, ppd) {
   return { W, lines, head: `<div class="g-hd"><div class="g-l" style="width:${LEFT}px;height:68px"><span style="width:38px;text-align:center">No</span><span style="width:218px">과업</span><span style="width:62px">담당</span><span style="width:96px">기간</span><span style="width:76px">진행</span></div>
     <div class="g-hr" style="width:${W}px"><div class="hr yr">${yr}</div><div class="hr">${top}</div><div class="hr u">${sub}</div></div></div>` };
 }
-function renderGanttTab() {
-  const p = P(), el = document.getElementById("tabBody");
-  const dz = canDesign(p);
-  if (!p.tasks.length) {
-    el.innerHTML = dz ? `<div class="pcard"><div class="empty-box"><b>등록된 과업이 없습니다</b>총괄이 연차별 과업 틀을 자동으로 만들거나, 과업을 직접 추가해 시작하세요. 과업 아래에 1.1, 1.1.1 처럼 세부 과업을 계속 추가할 수 있습니다.
-      <div class="btn-row"><button class="primary" data-act="tplTasks">연차별 기본 과업 틀 만들기</button><button data-act="addTask">+ 과업 직접 추가</button></div></div></div>`
-      : `<div class="pcard"><div class="empty-box"><b>아직 설계된 과업이 없습니다</b>과업·간트 설계는 총괄(PM)${p.pm ? " " + esc(p.pm) : ""}이 만듭니다. 설계가 끝나면 이곳에서 진행률을 입력할 수 있습니다.</div></div>`;
-    return;
-  }
-  const R = timeRange(p), ppd = SCALE[scale].ppd, H = headerHtml(p, R, ppd);
+function ganttInner(p, dz) {
+  const ppd = gPpd(), R = timeRange(p), H = headerHtml(p, R, ppd);
   let rows = flat(p);
   const yr = yearRange(p, yearF);
   if (yr) rows = rows.filter(r => { const f = eff(p, r.t); return dn(f.end) >= yr.s && dn(f.start) <= yr.e; });
@@ -560,7 +570,7 @@ function renderGanttTab() {
     const label = f.progress + "%";
     return `<div class="g-row ${g ? "grp" : ""}" data-id="${t.id}">
       <div class="g-l" style="width:${LEFT}px"><span class="no">${no}</span>
-        <div class="nm" style="padding-left:${lv * 14}px" data-edit="${t.id}">${g ? `<button class="tg" data-tog="${t.id}">${collapsed[t.id] ? "▶" : "▼"}</button>` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span>${dz && lv < MAXLV ? `<button class="ad" data-addch="${t.id}" title="이 과업 아래에 세부 과업 추가 (${no}.${kidsOf(p, t.id).length + 1})">＋</button>` : ""}</div>
+        <div class="nm" style="padding-left:${lv * 14}px" data-edit="${t.id}">${g ? `<button class="tg" data-tog="${t.id}">${collapsed[t.id] ? "▶" : "▼"}</button>` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span>${dz && lv < MAXLV ? `<button class="ad" data-addch="${t.id}" title="이 과업 아래에 세부 과업 추가 (${no}.${kidsOf(p, t.id).length + 1})">＋</button>` : ""}${dz && g && t.tpl ? `<button class="ad co" data-addco="${t.id}" title="업체 추가 — 단계가 자동으로 들어갑니다">🏢＋</button>` : ""}</div>
         <span class="ow">${esc(t.owner || "")}</span><span class="pd">${PM.md(f.start)}~${PM.md(f.end)}</span>
         <span class="pg"><div class="bar ${st === "지연" ? "red" : ""}"><i style="width:${f.progress}%"></i></div>${f.progress}</span></div>
       <div class="g-r" style="width:${H.W}px">
@@ -570,6 +580,35 @@ function renderGanttTab() {
         <div class="gout" style="left:${X(e) + ppd + 4}px">${w <= 44 || g ? label : ""}${t.deliverable ? ` <span class="dm" title="산출물: ${esc(t.deliverable)}">◆</span> ${esc(t.deliverable)}` : ""}</div>
       </div></div>`;
   }).join("");
+  return { R, ppd, html: `<div class="g-inner" style="width:${LEFT + H.W}px">${H.head}
+      <div style="position:relative"><div class="g-lines" style="left:${LEFT}px;width:${H.W}px">${H.lines}</div>${body ||
+        `<div class="muted" style="padding:30px;text-align:center;font-size:.84rem">선택한 연차에 해당하는 과업이 없습니다.</div>`}</div></div>` };
+}
+/* 확대·축소: 간트만 다시 그리고 보고 있던 날짜가 화면 가운데에 남도록 스크롤을 맞춘다 */
+function applyZoom(z) {
+  const p = P(), sc = document.getElementById("gScroll"); if (!p || !sc || !window._g) return;
+  const old = window._g, vis = sc.clientWidth - LEFT, ctr = (sc.scrollLeft + vis / 2) / old.ppd + old.R.s;
+  gz = Math.max(5, Math.min(400, Math.round(z))); localStorage.setItem("run-gz-v1", gz);
+  const G = ganttInner(p, canDesign(p)); sc.innerHTML = G.html; window._g = { R: G.R, ppd: G.ppd };
+  sc.scrollLeft = Math.max(0, (ctr - G.R.s) * G.ppd - vis / 2);
+  const r = document.getElementById("gzRange"), o = document.getElementById("gzOut"); if (r) r.value = gz; if (o) o.textContent = gz + "%";
+  document.querySelectorAll("#scaleSeg button").forEach(b => b.classList.toggle("on", b.dataset.sc === scale));
+}
+function zoomFit() {
+  const p = P(), sc = document.getElementById("gScroll"); if (!p || !sc || !window._g) return;
+  const R = window._g.R, days = R.e - R.s + 1; applyZoom(((sc.clientWidth - LEFT - 12) / days) / 3.2 * 100);
+  sc.scrollLeft = 0;
+}
+function renderGanttTab() {
+  const p = P(), el = document.getElementById("tabBody");
+  const dz = canDesign(p);
+  if (!p.tasks.length) {
+    el.innerHTML = dz ? `<div class="pcard"><div class="empty-box"><b>등록된 과업이 없습니다</b>총괄이 연차별 과업 틀을 자동으로 만들거나, 과업을 직접 추가해 시작하세요. 과업 아래에 1.1, 1.1.1 처럼 세부 과업을 계속 추가할 수 있습니다.
+      <div class="btn-row"><button class="primary" data-act="addGroup">🏢 업무 그룹(기업별 자동) 만들기</button><button data-act="tplTasks">연차별 기본 과업 틀 만들기</button><button data-act="addTask">+ 과업 직접 추가</button></div></div></div>`
+      : `<div class="pcard"><div class="empty-box"><b>아직 설계된 과업이 없습니다</b>과업·간트 설계는 총괄(PM)${p.pm ? " " + esc(p.pm) : ""}이 만듭니다. 설계가 끝나면 이곳에서 진행률을 입력할 수 있습니다.</div></div>`;
+    return;
+  }
+  const G = ganttInner(p, dz), R = G.R, X = n => (n - R.s) * G.ppd;
   el.innerHTML = `
     <div class="g-tool">
       <div class="seg" id="scaleSeg">${Object.keys(SCALE).map(k => `<button data-sc="${k}" class="${k === scale ? "on" : ""}">${SCALE[k].label}</button>`).join("")}</div>
@@ -577,17 +616,21 @@ function renderGanttTab() {
       <button class="btn-s" data-act="today">오늘로 이동</button>
       <div class="g-legend">${Object.keys(TS_COLOR).map(k => `<span><i style="background:${TS_COLOR[k]}"></i>${k}</span>`).join("")}<span><span class="dm" style="color:#6b46c1">◆</span> 산출물</span></div>
       <div class="sp"></div>
-      ${dz ? `<button class="btn-s" data-act="addTask">+ 과업</button><button class="btn-s" data-act="addSub">+ 세부 과업</button>` : `<span class="lockn">🔒 총괄만 과업·일정을 수정합니다</span>`}
+      ${dz ? `<button class="btn-s pri" data-act="addGroup">🏢 업무 그룹(기업별 자동)</button><button class="btn-s" data-act="addTask">+ 과업</button><button class="btn-s" data-act="addSub">+ 세부 과업</button>` : `<span class="lockn">🔒 총괄만 과업·일정을 수정합니다</span>`}
       <button class="btn-s btn-ghost" data-act="csv" title="과업 목록 CSV">CSV</button>
     </div>
-    <div class="g-scroll ${dz ? "" : "ro"}" id="gScroll"><div class="g-inner" style="width:${LEFT + H.W}px">${H.head}
-      <div style="position:relative"><div class="g-lines" style="left:${LEFT}px;width:${H.W}px">${H.lines}</div>${body ||
-        `<div class="muted" style="padding:30px;text-align:center;font-size:.84rem">선택한 연차에 해당하는 과업이 없습니다.</div>`}</div></div></div>
+    <div class="g-scroll ${dz ? "" : "ro"}" id="gScroll">${G.html}</div>
+    <div class="g-zoom"><span class="lbl">기간 확대·축소</span>
+      <button class="zb" data-zm="-1" title="축소 — 더 넓은 기간이 보입니다">−</button>
+      <input type="range" id="gzRange" min="5" max="400" step="5" value="${gz}" aria-label="간트차트 확대·축소">
+      <button class="zb" data-zm="1" title="확대 — 기간이 넓게 펼쳐집니다">＋</button>
+      <output id="gzOut">${gz}%</output>
+      <button class="btn-s" data-zm="fit" title="전체 기간이 한 화면에 들어오게 맞춥니다">전체 보기</button></div>
     <p class="muted" style="font-size:.72rem; margin-top:8px">${dz ? "막대를 끌어 일정을 옮기고, 양쪽 끝을 끌어 기간을 조정합니다. 과업명 오른쪽 ＋ 로 1.1 → 1.1.1 처럼 세부 과업을 계속 추가합니다. 상위 과업은 세부 과업에서 자동 집계됩니다." : "막대나 과업명을 누르면 진행률·비고를 입력할 수 있습니다. 과업·일정 설계는 총괄이 만든 그대로 따르며, 상위 과업은 세부 과업에서 자동 집계됩니다."}</p>`;
   const sc = document.getElementById("gScroll");
   const t = TODAY();
   if (t >= R.s && t <= R.e) sc.scrollLeft = Math.max(0, X(t) - 160);
-  window._g = { R, ppd };
+  window._g = { R, ppd: G.ppd };
 }
 
 /* 드래그 이동·크기 조절 */
@@ -651,7 +694,7 @@ function openTask(id, pre) {
       <label class="fld full">산출물 (보고서·시제품·논문 등)<input type="text" id="tDel" value="${esc(t ? t.deliverable || "" : "")}" ${dis}></label>
       <label class="fld full">비고<textarea id="tNote" style="min-height:60px">${esc(t ? t.note || "" : "")}</textarea></label>
       ${hasKids ? "" : `<label class="chk full"><input type="checkbox" id="tHold" ${t && t.hold ? "checked" : ""}> 보류 (일정 지연으로 계산하지 않음)</label>`}
-    </div>${hasKids ? `<p class="muted" style="font-size:.74rem;margin-top:8px">세부 과업이 ${kidsOf(p, t.id).length}개 있어 기간·진행률은 하위 과업에서 자동 계산됩니다.</p>` : ""}`,
+    </div>${t ? `<div class="hint-t" style="margin-top:14px">산출물 파일 <small class="muted">— 결과물을 올리면 총괄이 업체·실무자별로 취합합니다</small></div><div id="tFiles" class="fl"></div>` : ""}${hasKids ? `<p class="muted" style="font-size:.74rem;margin-top:8px">세부 과업이 ${kidsOf(p, t.id).length}개 있어 기간·진행률은 하위 과업에서 자동 계산됩니다.</p>` : ""}`,
     buttons: [
       ...(t && !lock ? [{ label: "삭제", cls: "danger left", left: true, onClick: (root, close) => {
         const del = new Set([t.id, ...descIds(p, t.id)]);
@@ -672,7 +715,7 @@ function openTask(id, pre) {
           p.logs.unshift({ id: PM.uid("l"), date: PM.todayS(), task: o.id, auto: true, author: PM.user(), text: "「" + name + "」 진행률 " + oldP + "% → " + newP + "%" });
         save(); close(); refreshAll();
       } }],
-    onOpen: root => root.querySelector("#tP").addEventListener("input", e => root.querySelector("#tPv").textContent = e.target.value + "%"),
+    onOpen: root => { root.querySelector("#tP").addEventListener("input", e => root.querySelector("#tPv").textContent = e.target.value + "%"); if (t) initFiles(root, p, t); },
   });
 }
 function tplTasks(p) {
@@ -769,7 +812,7 @@ function renderSettings() {
       <label class="fld">종료일<input type="date" data-f="end" value="${esc(p.end)}" ${lk}></label>
       <label class="fld">상태<select data-f="status" ${lk}>${["진행중", "완료", "보류"].map(x => `<option ${p.status === x ? "selected" : ""}>${x}</option>`).join("")}</select></label></div>
       ${linked ? `<p style="font-size:.78rem;margin-top:12px">신청 건 연결: <a href="apply.html#${linked.id}">${esc(linked.title)}</a></p>` : ""}
-      <div class="dr-actions" style="margin-top:16px"><button class="btn-s danger" data-act="delPj" ${lk}>이 프로젝트 삭제</button></div></div></div>
+      <div class="dr-actions" style="margin-top:16px"><button class="btn-s" data-act="projSet" ${lk}>⚙ 상세 설정 (참여기관·부총괄·담당자·진행기간)</button><button class="btn-s danger" data-act="delPj" ${lk}>이 프로젝트 삭제</button></div></div></div>
     <div class="pcard"><div class="pcard-h"><h2>연차 구분</h2><button class="btn-s" data-act="autoYears" ${lk}>기간으로 자동 분할</button><button class="btn-s" data-act="addYear" ${lk}>+ 연차</button></div><div class="pcard-b">
       <table class="yt"><thead><tr><th>연차명</th><th>시작</th><th>종료</th><th>연차 사업비</th><th></th></tr></thead><tbody>
       ${p.years.map((y, i) => `<tr data-yi="${i}"><td><input type="text" data-y="label" value="${esc(y.label)}" ${lk}></td>
@@ -940,6 +983,237 @@ function autoYears(s, e) {
   return out;
 }
 
+/* ================= 프로젝트 설정 (목록·개요에서 총괄PM이 수정) ================= */
+const toList = v => Array.isArray(v) ? v : String(v || "").split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+async function projSettings(id) {
+  await ACC_READY;
+  const p = RUNS.find(x => x.id === id); if (!p) return;
+  if (!canDesign(p)) { needPm(p); return; }
+  const names = [...new Set([...ACCTS.map(a => a.name), ...(p.pm ? [p.pm] : []), ...(p.deputy ? [p.deputy] : []), ...(p.team || [])])];
+  const sel = (i, v, empty) => `<select id="${i}"><option value="">${empty}</option>${names.map(n => `<option ${n === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+  const team = new Set(p.team || []);
+  PM.dialog({
+    title: "프로젝트 설정", wide: true,
+    body: `<div class="ps-h">${esc(p.name)}</div><div class="ps-sec">기본 정보</div><div class="fgrid">
+      <label class="fld full">프로젝트명 *<input type="text" id="psName" value="${esc(p.name)}"></label>
+      <label class="fld">유형<select id="psKind">${["연구과제", "지원사업", "컨설팅", "기타"].map(x => `<option ${p.kind === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="fld">상태<select id="psStatus">${["진행중", "완료", "보류"].map(x => `<option ${p.status === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="fld">주관 기관·기업<input type="text" id="psOrg" value="${esc(p.org || "")}"></label>
+      <label class="fld">총사업비<input type="text" id="psBud" value="${esc(p.budget || "")}" placeholder="예: 3억원"></label>
+      <label class="fld full">참여 기관·기업 <small>(한 줄에 하나 또는 쉼표로 구분)</small><textarea id="psPart" style="min-height:64px">${esc(toList(p.partners).join("\n"))}</textarea></label></div>
+      <div class="ps-sec">기간</div><div class="fgrid">
+      <label class="fld">사업기간 시작<input type="date" id="psS" value="${esc(p.start || "")}"></label><label class="fld">사업기간 종료<input type="date" id="psE" value="${esc(p.end || "")}"></label>
+      <label class="fld">진행기간 시작<input type="date" id="psRs" value="${esc(p.runStart || "")}"></label><label class="fld">진행기간 종료<input type="date" id="psRe" value="${esc(p.runEnd || "")}"></label></div>
+      <div class="ps-sec">담당 체계</div><div class="fgrid">
+      <label class="fld">총괄(PM) — 설계·취합 권한${sel("psPm", p.pm, "— 미지정 —")}</label><label class="fld">부총괄 — 총괄과 같은 권한${sel("psDep", p.deputy, "— 없음 —")}</label>
+      <div class="fld full">담당자 (실무자) <small>— 선택한 사람이 이 프로젝트의 실무자로 지정됩니다</small><div class="ps-staff">${names.map(n => `<label class="ps-chip"><input type="checkbox" data-staff="${esc(n)}" ${team.has(n) ? "checked" : ""}> ${esc(n)}</label>`).join("") || '<span class="muted">계정이 없습니다</span>'}</div>
+        <input type="text" id="psStaffX" placeholder="목록에 없는 담당자 이름 (쉼표로 구분)" style="margin-top:8px"></div></div>`,
+    buttons: [{ label: "취소" }, { label: "저장", cls: "primary", onClick: (root, close) => {
+      const name = PM.v(root, "psName"), s = root.querySelector("#psS").value, e = root.querySelector("#psE").value, rs = root.querySelector("#psRs").value, re = root.querySelector("#psRe").value;
+      if (!name) { root.querySelector("#psName").focus(); return; }
+      if (s && e && dn(s) > dn(e)) { PM.toast("사업기간을 확인하세요"); return; }
+      if (rs && re && dn(rs) > dn(re)) { PM.toast("진행기간을 확인하세요"); return; }
+      const pm = root.querySelector("#psPm").value, dep = root.querySelector("#psDep").value;
+      if (!pm) { PM.toast("총괄(PM)을 지정하세요"); return; }
+      const staff = [...root.querySelectorAll("[data-staff]:checked")].map(i => i.dataset.staff).concat(toList(root.querySelector("#psStaffX").value));
+      const old = { pm: p.pm, deputy: p.deputy };
+      Object.assign(p, { name, kind: root.querySelector("#psKind").value, status: root.querySelector("#psStatus").value, org: PM.v(root, "psOrg"), budget: PM.v(root, "psBud"),
+        partners: toList(root.querySelector("#psPart").value), start: s, end: e, runStart: rs, runEnd: re, pm, deputy: dep, team: [...new Set(staff.filter(n => n && n !== pm && n !== dep))] });
+      PM.logAct(p, "프로젝트 설정 변경" + (old.pm !== pm ? " · 총괄 " + (old.pm || "미지정") + " → " + pm : "") + ((old.deputy || "") !== dep ? " · 부총괄 " + (dep || "없음") : ""));
+      save(); close(); if (curId) refreshAll(); else renderList(document.getElementById("ws")); PM.toast("프로젝트 설정을 저장했습니다");
+    } }],
+  });
+}
+
+/* ================= 업무 그룹(기업별) 자동 생성 ================= */
+const STEP_PRESETS = {
+  "환경성적표지 인증 취득": { steps: ["착수", "데이터 검토", "데이터 검증", "인증 신청", "수수료 납부", "심사 수행", "인증서 발급"], deliver: "환경성적표지 인증서" },
+  "ESG 보고서 작성": { steps: ["보고서 초안 작성", "보고서 초안 완료", "보고서 검토", "보고서 완료"], deliver: "ESG 보고서" },
+  "직접 입력": { steps: [], deliver: "" },
+};
+const parseCo = (txt, dflt) => String(txt || "").split("\n").map(l => l.split("|").map(x => x.trim())).filter(a => a[0]).map(a => ({ name: a[0], owner: a[1] || "", deliver: a[2] || dflt || "" }));
+const parseSteps = txt => String(txt || "").split("\n").map(l => l.split("|").map(x => x.trim())).filter(a => a[0]).map(a => ({ name: a[0], deliver: a[1] || "" }));
+function ensureSub(p, name, owner, s, e, role) {
+  let sub = p.subs.find(x => x.name === name);
+  if (!sub) { sub = { id: PM.uid("sub"), name, role: role || "", manager: owner || "", contact: "", status: "진행", start: s, end: e, progress: 0, note: "", tasks: [] }; p.subs.push(sub); }
+  else if (!sub.manager && owner) sub.manager = owner;
+  if (owner) { p.team = p.team || []; if (owner !== p.pm && owner !== p.deputy && !p.team.includes(owner)) p.team.push(owner); }
+}
+function buildCompany(p, g, c, steps, S, E) {
+  const ct = { id: PM.uid("t"), parent: g.id, name: c.name, company: c.name, owner: c.owner, deliverable: c.deliver, start: S, end: E, progress: 0 };
+  p.tasks.push(ct);
+  const n = steps.length, s = dn(S), len = dn(E) - s + 1;
+  steps.forEach((st, i) => {
+    const a = s + Math.floor(len * i / n), b = Math.max(a, s + Math.floor(len * (i + 1) / n) - 1);
+    p.tasks.push({ id: PM.uid("t"), parent: ct.id, name: st.name, owner: c.owner, start: ds(a), end: ds(b), progress: 0, deliverable: st.deliver });
+  });
+  ensureSub(p, c.name, c.owner, S, E, g.name);
+}
+function stepsTxt(steps) { return steps.map(s => s.deliver ? s.name + " | " + s.deliver : s.name).join("\n"); }
+async function groupWizard() {
+  await ACC_READY;
+  const p = P(); if (!p || !needPm(p)) return;
+  const names = ACCTS.map(a => a.name), pr0 = STEP_PRESETS["환경성적표지 인증 취득"];
+  PM.dialog({
+    title: "업무 그룹 만들기 — 기업별 세부 업무 자동 생성", wide: true,
+    body: `<datalist id="wzNames">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+      <p class="muted" style="font-size:.78rem;margin:0 0 10px">예) <b>1. 환경성적표지 인증 취득</b> → <b>1.1 A기업</b> → 1.1.1 착수 · 1.1.2 데이터 검토 … 기업마다 같은 단계가 자동으로 들어가고, 간트차트에서 일정·담당·산출물을 다듬을 수 있습니다.</p>
+      <div class="fgrid"><label class="fld">업무 유형(템플릿)<select id="wzPre">${Object.keys(STEP_PRESETS).map(k => `<option>${k}</option>`).join("")}</select></label>
+      <label class="fld">업무명 *<input type="text" id="wzName" value="환경성적표지 인증 취득"></label>
+      <label class="fld">시작일 *<input type="date" id="wzS" value="${p.start || PM.todayS()}"></label><label class="fld">종료일 *<input type="date" id="wzE" value="${p.end || PM.ds(dn(PM.todayS()) + 180)}"></label>
+      <label class="fld full">기업 목록 * <small>— 한 줄에 한 기업: <b>기업명 | 담당 실무자 | 성과물</b> (뒤의 둘은 생략 가능)</small>
+        <textarea id="wzCo" style="min-height:110px" placeholder="A기업 | 홍길동 | 환경성적표지 인증서&#10;B기업 | 김영화&#10;C기업"></textarea></label>
+      <label class="fld full">세부 업무 단계 — 한 줄에 하나: <b>단계명 | 성과물(선택)</b><textarea id="wzSt" style="min-height:130px">${esc(stepsTxt(pr0.steps.map(n => ({ name: n, deliver: "" }))))}</textarea></label>
+      <label class="fld full">기업별 기본 성과물<input type="text" id="wzDel" value="${esc(pr0.deliver)}" placeholder="기업 줄에 성과물을 적지 않으면 이 값이 들어갑니다"></label></div>
+      <p class="muted" style="font-size:.74rem;margin-top:8px" id="wzInfo"></p>`,
+    buttons: [{ label: "취소" }, { label: "만들기", cls: "primary", onClick: (root, close) => {
+      const name = PM.v(root, "wzName"), S = root.querySelector("#wzS").value, E = root.querySelector("#wzE").value;
+      const cos = parseCo(root.querySelector("#wzCo").value, PM.v(root, "wzDel")), steps = parseSteps(root.querySelector("#wzSt").value);
+      if (!name) { root.querySelector("#wzName").focus(); return; }
+      if (!S || !E || dn(S) > dn(E)) { PM.toast("시작일·종료일을 확인하세요"); return; }
+      if (!cos.length) { PM.toast("기업을 한 곳 이상 입력하세요"); root.querySelector("#wzCo").focus(); return; }
+      if (cos.length > 40 || steps.length > 30) { PM.toast("기업은 40곳, 단계는 30개까지입니다"); return; }
+      const g = { id: PM.uid("t"), parent: "", name, owner: p.pm, start: S, end: E, progress: 0, tpl: { steps: steps.map(s => ({ ...s })), deliver: PM.v(root, "wzDel") } };
+      p.tasks.push(g); cos.forEach(c => buildCompany(p, g, c, steps, S, E));
+      PM.logAct(p, "업무 그룹 생성: " + name + " (기업 " + cos.length + "곳 × 단계 " + steps.length + "개)");
+      save(); close(); refreshAll(); PM.toast("기업 " + cos.length + "곳에 세부 업무 " + cos.length * steps.length + "개를 만들었습니다");
+    } }],
+    onOpen: root => {
+      const info = () => { const c = parseCo(root.querySelector("#wzCo").value).length, s = parseSteps(root.querySelector("#wzSt").value).length; root.querySelector("#wzInfo").textContent = c ? "기업 " + c + "곳 × 단계 " + s + "개 = 세부 업무 " + c * s + "개가 만들어집니다 (기간 안에서 단계별로 균등 배분)." : ""; };
+      root.querySelector("#wzPre").addEventListener("change", e => { const pr = STEP_PRESETS[e.target.value]; if (e.target.value !== "직접 입력") root.querySelector("#wzName").value = e.target.value; root.querySelector("#wzSt").value = stepsTxt(pr.steps.map(n => ({ name: n, deliver: "" }))); root.querySelector("#wzDel").value = pr.deliver; info(); });
+      ["wzCo", "wzSt"].forEach(i => root.querySelector("#" + i).addEventListener("input", info));
+    },
+  });
+}
+function companyDialog(gid) {
+  const p = P(), g = p.tasks.find(x => x.id === gid); if (!p || !g || !needPm(p)) return;
+  const f = eff(p, g), tpl = g.tpl || { steps: [], deliver: "" };
+  PM.dialog({
+    title: "업체 추가 — " + g.name,
+    body: `<div class="fgrid"><label class="fld full">기업 목록 * <small>— 기업명 | 담당 실무자 | 성과물</small><textarea id="coTx" style="min-height:90px" placeholder="D기업 | 홍길동"></textarea></label>
+      <label class="fld">시작일<input type="date" id="coS" value="${f.start}"></label><label class="fld">종료일<input type="date" id="coE" value="${f.end}"></label>
+      <label class="fld full">세부 업무 단계 (이 그룹의 템플릿 — 수정하면 이번 추가분에만 적용)<textarea id="coSt" style="min-height:110px">${esc(stepsTxt(tpl.steps || []))}</textarea></label></div>`,
+    buttons: [{ label: "취소" }, { label: "추가", cls: "primary", onClick: (root, close) => {
+      const cos = parseCo(root.querySelector("#coTx").value, tpl.deliver), steps = parseSteps(root.querySelector("#coSt").value), S = root.querySelector("#coS").value, E = root.querySelector("#coE").value;
+      if (!cos.length) { root.querySelector("#coTx").focus(); return; }
+      if (!S || !E || dn(S) > dn(E)) { PM.toast("기간을 확인하세요"); return; }
+      cos.forEach(c => buildCompany(p, g, c, steps, S, E)); PM.logAct(p, "업체 추가: " + cos.map(c => c.name).join(", ") + " → " + g.name);
+      save(); close(); refreshAll();
+    } }],
+  });
+}
+/* 업체(세부 프로젝트) 일정·진행률을 과업에서 자동 동기화 — 프로젝트 허브의 간트와 맞춘다 */
+function syncSubs(p) {
+  (p.subs || []).forEach(s => {
+    const cts = p.tasks.filter(t => t.company === s.name); if (!cts.length) return;
+    const fs = cts.map(t => eff(p, t));
+    s.start = ds(Math.min(...fs.map(f => dn(f.start)))); s.end = ds(Math.max(...fs.map(f => dn(f.end))));
+    s.progress = Math.round(fs.reduce((a, f) => a + f.progress, 0) / fs.length);
+    if (s.progress >= 100) s.status = "완료"; else if (s.status === "완료") s.status = "진행";
+  });
+}
+
+/* ================= 산출물 파일 (이 브라우저 IndexedDB) ================= */
+const FDB = (() => {
+  let db;
+  const open = () => db || (db = new Promise((res, rej) => { const r = indexedDB.open("gpm-files-v1", 1); r.onupgradeneeded = () => r.result.createObjectStore("files", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction("files", mode), rq = fn(t.objectStore("files")); t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+  return { put: r => tx("readwrite", s => s.put(r)), get: id => tx("readonly", s => s.get(id)), del: id => tx("readwrite", s => s.delete(id)) };
+})();
+const MAXF = 30 * 1024 * 1024;
+const fmtSz = n => n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB";
+function companyOf(p, t) { for (let x = t, i = 0; x && i < 9; x = p.tasks.find(y => y.id === x.parent), i++) if (x.company) return x.company; return "(업체 미지정)"; }
+function ownerOf(p, t) { for (let x = t, i = 0; x && i < 9; x = p.tasks.find(y => y.id === x.parent), i++) if (x.owner) return x.owner; return ""; }
+function canUpload(p, t) { const u = me().name; return !!u && (canDesign(p) || ownerOf(p, t) === u || (p.subs.find(s => s.name === companyOf(p, t)) || {}).manager === u); }
+function dlBlob(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+async function dlFile(id, name) { const r = await FDB.get(id).catch(() => null); if (!r) { PM.toast("이 브라우저에는 파일이 없습니다 (다른 컴퓨터에서 올린 파일일 수 있습니다)"); return; } dlBlob(r.blob, r.name || name); }
+function initFiles(root, p, t) {
+  const box = root.querySelector("#tFiles"); if (!box) return;
+  const can = canUpload(p, t);
+  const draw = () => {
+    const fl = t.files || [];
+    box.innerHTML = (fl.map(f => `<div class="fi"><span class="ic">📎</span><div class="nm"><b>${esc(f.name)}</b><small>${fmtSz(f.size)} · ${esc(f.by || "")} · ${esc(f.at || "")}</small></div><button class="btn-s" data-fdl="${f.id}">다운로드</button>${can && (canDesign(p) || f.by === me().name) ? `<button class="iconbtn" data-fdel="${f.id}" title="삭제">✕</button>` : ""}</div>`).join("") || `<div class="muted" style="font-size:.8rem;padding:4px 0">업로드된 파일이 없습니다.</div>`)
+      + (can ? `<label class="fup"><input type="file" id="tFileIn" multiple hidden><span>＋ 파일 올리기</span><small>파일당 30MB까지 · 이 브라우저에 저장됩니다</small></label>` : `<div class="muted" style="font-size:.74rem;margin-top:6px">담당 실무자와 총괄만 파일을 올릴 수 있습니다.</div>`);
+  };
+  draw();
+  box.addEventListener("click", async e => {
+    const d = e.target.closest("[data-fdl]"), x = e.target.closest("[data-fdel]");
+    if (d) { const f = t.files.find(y => y.id === d.dataset.fdl); dlFile(d.dataset.fdl, f && f.name); }
+    if (x && confirm("이 파일을 삭제할까요?")) { await FDB.del(x.dataset.fdel).catch(() => {}); t.files = t.files.filter(f => f.id !== x.dataset.fdel); save(); draw(); }
+  });
+  box.addEventListener("change", async e => {
+    if (e.target.id !== "tFileIn") return;
+    let n = 0;
+    for (const f of e.target.files) {
+      if (f.size > MAXF) { PM.toast("‘" + f.name + "’은 30MB를 넘어 올릴 수 없습니다"); continue; }
+      const id = PM.uid("f");
+      try { await FDB.put({ id, runId: p.id, name: f.name, type: f.type, size: f.size, blob: f }); } catch (er) { PM.toast("저장 공간이 부족하거나 저장할 수 없습니다"); break; }
+      t.files = (t.files || []).concat({ id, name: f.name, size: f.size, by: PM.user(), at: PM.stamp() }); n++;
+      p.logs.unshift({ id: PM.uid("l"), date: PM.todayS(), task: t.id, auto: true, author: PM.user(), text: "「" + t.name + "」 산출물 업로드: " + f.name });
+    }
+    if (n) { save(); draw(); PM.toast(n + "개 파일을 올렸습니다"); }
+  });
+}
+
+/* ---- ZIP (무압축) ---- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function makeZip(files) {   // files: [{name, data:Uint8Array}]
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  files.forEach(f => {
+    const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30)); [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, tm, 2], [12, dt, 2], [14, crc, 4], [18, sz, 4], [22, sz, 4], [26, nm.length, 2], [28, 0, 2]].forEach(([o, v, l]) => l === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+    parts.push(new Uint8Array(lh.buffer), nm, f.data);
+    const ch = new DataView(new ArrayBuffer(46)); [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, tm, 2], [14, dt, 2], [16, crc, 4], [20, sz, 4], [24, sz, 4], [28, nm.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, l]) => l === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+    cen.push(new Uint8Array(ch.buffer), nm); off += 30 + nm.length + sz;
+  });
+  const cs = cen.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cs, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+const safe = s => String(s || "").replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, " ").trim().slice(0, 80) || "_";
+
+/* ---- 산출물 취합 탭 ---- */
+let fMode = "co", FROWS = [];
+const fKey = r => fMode === "co" ? r.co : fMode === "who" ? r.who : r.no + " " + r.t.name;
+async function renderFilesTab() {
+  const p = P(), el = document.getElementById("tabBody"), lead = canDesign(p), u = me().name;
+  const rows = []; flat(p, true).forEach(({ t, no }) => (t.files || []).forEach(f => rows.push({ t, no, f, co: companyOf(p, t), who: ownerOf(p, t) || f.by || "담당 미지정" })));
+  const vis = lead ? rows : rows.filter(r => r.who === u || r.f.by === u);
+  const have = {}; for (const r of vis) have[r.f.id] = !!(await FDB.get(r.f.id).catch(() => null));
+  FROWS = vis;
+  const need = flat(p, true).filter(({ t }) => t.deliverable && !isGrp(p, t)), got = need.filter(({ t }) => (t.files || []).length);
+  const groups = {}; vis.forEach(r => (groups[fKey(r)] = groups[fKey(r)] || []).push(r));
+  const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, "ko"));
+  const cos = new Set(vis.map(r => r.co)).size, whos = new Set(vis.map(r => r.who)).size, tot = vis.reduce((a, r) => a + r.f.size, 0);
+  el.innerHTML = `<div class="pm-kpis fk">
+      <div class="pk"><div class="l">업로드 파일</div><div class="v">${vis.length}<small>개</small></div><div class="s">${fmtSz(tot)}</div></div>
+      <div class="pk blue"><div class="l">업체</div><div class="v">${cos}<small>곳</small></div><div class="s">파일 제출 업체</div></div>
+      <div class="pk purple"><div class="l">실무자</div><div class="v">${whos}<small>명</small></div><div class="s">파일 제출 담당</div></div>
+      <div class="pk ${need.length && got.length < need.length ? "amber" : ""}"><div class="l">지정 산출물 제출</div><div class="v">${got.length}<small>/${need.length}</small></div><div class="s">산출물이 지정된 과업 기준</div></div></div>
+    <div class="g-tool"><div class="seg" id="fSeg">${[["co", "업체별"], ["who", "실무자별"], ["task", "과업별"]].map(([k, l]) => `<button data-fmode="${k}" class="${k === fMode ? "on" : ""}">${l}</button>`).join("")}</div><div class="sp"></div>
+      ${lead && vis.length ? `<button class="primary btn-s" data-fzipall="1">⬇ 전체 취합 ZIP</button>` : ""}</div>
+    ${vis.length ? keys.map(k => { const L = groups[k], sz = L.reduce((a, r) => a + r.f.size, 0); return `<div class="pcard fg"><div class="pcard-h"><h2>${esc(k)}</h2><span class="muted" style="font-size:.74rem">${L.length}개 · ${fmtSz(sz)}</span>${vis.length ? `<button class="btn-s" data-fzip="${esc(k)}">⬇ ZIP</button>` : ""}</div>
+      <div class="pcard-b"><table class="tbl"><thead><tr><th>과업</th><th>${fMode === "co" ? "담당" : "업체"}</th><th>파일</th><th class="r">크기</th><th>올린 사람</th><th>일시</th><th></th></tr></thead><tbody>${L.map(r => `<tr><td><span class="no2">${r.no}</span> ${esc(r.t.name)}</td><td>${esc(fMode === "co" ? r.who : r.co)}</td><td><b>${esc(r.f.name)}</b></td><td class="r">${fmtSz(r.f.size)}</td><td>${esc(r.f.by || "")}</td><td class="muted">${esc(r.f.at || "")}</td><td>${have[r.f.id] ? `<button class="btn-s" data-fdl2="${r.f.id}">다운로드</button>` : `<span class="muted" style="font-size:.7rem">이 브라우저에 없음</span>`}</td></tr>`).join("")}</tbody></table></div></div>`; }).join("")
+    : `<div class="pcard"><div class="empty-box"><b>업로드된 산출물이 없습니다</b>과업·간트에서 과업을 눌러 ‘산출물 파일’에 결과물을 올리면, 이곳에서 ${lead ? "업체·실무자별로 취합해 ZIP으로 내려받을 수 있습니다" : "내가 올린 파일을 확인할 수 있습니다"}.</div></div>`}
+    <p class="muted" style="font-size:.72rem;margin-top:10px">⚠ 파일은 올린 사람의 <b>브라우저(이 컴퓨터)</b>에 저장됩니다. 다른 컴퓨터에서 올린 파일은 그 컴퓨터에서만 내려받을 수 있습니다 — 팀 전체 취합을 하려면 공유 서버가 필요합니다. ZIP 안에는 ‘구분/과업번호_과업명/파일’ 폴더로 정리됩니다.</p>`;
+}
+async function zipRows(rows, label, fname) {
+  PM.toast("ZIP을 만드는 중…");
+  const used = new Set(), files = []; let miss = 0;
+  for (const r of rows) {
+    const rec = await FDB.get(r.f.id).catch(() => null); if (!rec) { miss++; continue; }
+    const data = new Uint8Array(await rec.blob.arrayBuffer());
+    let path = safe(fKey(r)) + "/" + safe(r.no + "_" + r.t.name) + "/" + safe(r.f.name), n = 1;
+    while (used.has(path)) { const dot = r.f.name.lastIndexOf("."); path = safe(fKey(r)) + "/" + safe(r.no + "_" + r.t.name) + "/" + safe(dot > 0 ? r.f.name.slice(0, dot) + " (" + (++n) + ")" + r.f.name.slice(dot) : r.f.name + " (" + (++n) + ")"); }
+    used.add(path); files.push({ name: path, data });
+  }
+  if (!files.length) { PM.toast("이 브라우저에 있는 파일이 없어 ZIP을 만들 수 없습니다"); return; }
+  dlBlob(makeZip(files), fname);
+  PM.toast(files.length + "개 파일을 내려받았습니다" + (miss ? " (이 브라우저에 없는 " + miss + "개 제외)" : ""));
+}
+
 /* ================= 이벤트 ================= */
 document.getElementById("strip").addEventListener("click", e => {
   if (e.target.closest("[data-back]")) { e.preventDefault(); go(""); }
@@ -948,6 +1222,7 @@ document.getElementById("newBtn").addEventListener("click", () => newProject());
 const ws = document.getElementById("ws");
 ws.addEventListener("click", e => {
   const p = P(); let b;
+  if ((b = e.target.closest("[data-pset]"))) { e.stopPropagation(); return projSettings(b.dataset.pset); }
   if ((b = e.target.closest("[data-open]"))) return go(b.dataset.open);
   if ((b = e.target.closest("[data-newpj]"))) return newProject(b.dataset.newpj);
   if ((b = e.target.closest("[data-psort]"))) { const k = b.dataset.psort; if (plSort === k) plDir = -plDir; else { plSort = k; plDir = PL_DIR[k]; } const sel = document.getElementById("plSort"); if (sel) sel.value = plSort; plPage = 0; return drawListBody(); }
@@ -956,10 +1231,16 @@ ws.addEventListener("click", e => {
   if (e.target.closest("[data-plclear]")) { plQ = ""; plPage = 0; const i = document.getElementById("plQ"); if (i) i.value = ""; return drawListBody(); }
   if (!p) return;
   if ((b = e.target.closest("[data-tab]"))) { tab = b.dataset.tab; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); renderTab(); return; }
+  if ((b = e.target.closest("[data-addco]"))) return companyDialog(b.dataset.addco);
+  if ((b = e.target.closest("[data-fmode]"))) { fMode = b.dataset.fmode; renderFilesTab(); return; }
+  if ((b = e.target.closest("[data-fdl2]"))) { const r = FROWS.find(x => x.f.id === b.dataset.fdl2); return dlFile(b.dataset.fdl2, r && r.f.name); }
+  if ((b = e.target.closest("[data-fzip]"))) { const k = b.dataset.fzip; return zipRows(FROWS.filter(r => fKey(r) === k), k, safe(p.name) + "_" + safe(k) + "_산출물.zip"); }
+  if (e.target.closest("[data-fzipall]")) return zipRows(FROWS, "전체", safe(p.name) + "_산출물_" + (fMode === "co" ? "업체별" : fMode === "who" ? "실무자별" : "과업별") + "_" + PM.todayS() + ".zip");
   if ((b = e.target.closest("[data-tog]"))) { collapsed[b.dataset.tog] = !collapsed[b.dataset.tog]; renderGanttTab(); return; }
   if ((b = e.target.closest("[data-addch]"))) { if (needPm(p)) openTask(null, { parent: b.dataset.addch }); return; }
   if ((b = e.target.closest("[data-edit]"))) return openTask(b.dataset.edit);
-  if ((b = e.target.closest("[data-sc]"))) { scale = b.dataset.sc; localStorage.setItem("run-scale-v1", scale); renderGanttTab(); return; }
+  if ((b = e.target.closest("[data-sc]"))) { applyZoom(SCALE[b.dataset.sc].ppd / 3.2 * 100); return; }
+  if ((b = e.target.closest("[data-zm]"))) { const m = b.dataset.zm; if (m === "fit") zoomFit(); else applyZoom(gz * (m === "1" ? 1.25 : 0.8)); return; }
   if ((b = e.target.closest("[data-if]"))) { issueF = b.dataset.if; renderLogIssue(); return; }
   if ((b = e.target.closest("[data-issue]"))) return openIssue(b.dataset.issue);
   if ((b = e.target.closest("[data-dlg]"))) { if (!confirm("이 기록을 삭제할까요?")) return; p.logs = p.logs.filter(l => l.id !== b.dataset.dlg); save(); renderLogIssue(); return; }
@@ -967,8 +1248,10 @@ ws.addEventListener("click", e => {
   if ((b = e.target.closest("[data-dm]"))) { if (!needPm(p)) return; p.milestones.splice(+b.dataset.dm, 1); save(); renderSettings(); return; }
   if ((b = e.target.closest("[data-act]"))) {
     const a = b.dataset.act;
-    if (["addTask", "addSub", "tplTasks", "autoYears", "addYear", "addMs", "delPj"].includes(a) && !needPm(p)) return;
+    if (["addTask", "addGroup", "projSet", "addSub", "tplTasks", "autoYears", "addYear", "addMs", "delPj"].includes(a) && !needPm(p)) return;
     if (a === "addTask") openTask(null);
+    else if (a === "addGroup") groupWizard();
+    else if (a === "projSet") projSettings(p.id);
     else if (a === "addMs") { p.milestones = p.milestones || []; if (p.milestones.length >= 8) { PM.toast("마일스톤은 최대 8개까지입니다"); return; } p.milestones.push({ id: PM.uid("ms"), title: "", date: "", done: false }); save(); renderSettings(); }
     else if (a === "addSub") { const g = flat(p, true); if (!g.length) { PM.toast("먼저 상위 과업을 추가하세요"); return; } openTask(null, { parent: g[0].t.id }); }
     else if (a === "tplTasks") { if (!p.years.length) p.years = autoYears(p.start, p.end); tplTasks(p); save(); refreshAll(); }
@@ -1017,6 +1300,7 @@ ws.addEventListener("change", e => {
 });
 ws.addEventListener("input", e => {
   const p = P(), t = e.target;
+  if (t.id === "gzRange") { applyZoom(+t.value); return; }
   if (t.id === "plQ") { plQ = t.value; plPage = 0; drawListBody(); return; }
   if (!p) return;
   if (t.dataset.f === "name") { p.name = t.value; save(); renderStrip(); }
