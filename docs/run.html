@@ -63,6 +63,13 @@
   .g-l .nm { gap: 4px; } .g-l .nm span { min-width: 0; }
   .g-l .ad { flex: none; margin-left: auto; width: 18px; height: 18px; border: 0; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: .8rem; line-height: 1; cursor: pointer; opacity: 0; padding: 0; }
   .g-row:hover .ad, .g-l .ad:focus-visible { opacity: 1; }
+  .pstep { display: flex; gap: 8px; margin-top: 6px; }
+  .pstep button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 6px; font-size: .86rem; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .pstep button small { font-size: .68rem; font-weight: 600; color: var(--muted); }
+  .pstep button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .pstep button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pstep button.on small { color: #d8f1e5; }
+  .pstep button:disabled { cursor: default; opacity: .6; }
   .qdur { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
   .qdur button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 3px 11px; font-size: .76rem; font-weight: 700; color: var(--accent); cursor: pointer; }
   .qdur button:hover { background: var(--accent-soft); border-color: var(--accent); }
@@ -719,7 +726,9 @@ function openTask(id, pre) {
       <label class="fld">시작일<input type="date" id="tS" value="${hasKids ? f.start : ds0}" ${hasKids || lock ? "disabled" : ""}>${hasKids || lock ? "" : `<span class="qdur"><button type="button" data-dur="w1">+1주</button><button type="button" data-dur="w2">+2주</button><button type="button" data-dur="m1">+1달</button><small>시작일부터 종료일 자동 계산</small></span>`}</label>
       <label class="fld">종료일<input type="date" id="tE" value="${hasKids ? f.end : de0}" ${hasKids || lock ? "disabled" : ""}></label>
       <label class="fld full">진행률 <span id="tPv" style="color:var(--accent);font-weight:700">${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}%</span>
-        <input type="range" id="tP" min="0" max="100" step="5" value="${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}" ${hasKids ? "disabled" : ""}></label>
+        <input type="hidden" id="tP" value="${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}">
+        <span class="pstep" id="tSteps">${[[33, "초기"], [66, "진행"], [100, "완료"]].map(([v, l]) => `<button type="button" data-pv="${v}" ${hasKids ? "disabled" : ""}>${l}<small>${v}%</small></button>`).join("")}</span>
+        <small class="muted" style="display:block;margin-top:5px;font-size:.7rem">${hasKids ? "세부 과업의 진행률로 자동 계산됩니다." : "초기 33% · 진행 66% · 완료 100% — 선택한 단계를 다시 누르면 0%(시작 전)"}</small></label>
       <label class="fld full">산출물 (보고서·시제품·논문 등)<input type="text" id="tDel" value="${esc(t ? t.deliverable || "" : "")}" ${dis}></label>
       <label class="fld full">비고<textarea id="tNote" style="min-height:60px">${esc(t ? t.note || "" : "")}</textarea></label>
       ${hasKids ? "" : `<label class="chk full"><input type="checkbox" id="tHold" ${t && t.hold ? "checked" : ""}> 보류 (일정 지연으로 계산하지 않음)</label>`}
@@ -753,7 +762,11 @@ function openTask(id, pre) {
         ei.value = k === "m1" ? PM.addMonthsEnd(si.value, 1) : PM.ds(PM.dn(si.value) + (k === "w1" ? 6 : 13));
         ei.dispatchEvent(new Event("input", { bubbles: true })); ei.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      root.querySelector("#tP").addEventListener("input", e => root.querySelector("#tPv").textContent = e.target.value + "%"); if (t) initFiles(root, p, t); },
+      const pIn = root.querySelector("#tP"), pBtns = [...root.querySelectorAll("#tSteps [data-pv]")];
+      const pShow = () => { root.querySelector("#tPv").textContent = pIn.value + "%"; pBtns.forEach(b => b.classList.toggle("on", b.dataset.pv === String(+pIn.value))); };
+      pBtns.forEach(b => b.addEventListener("click", () => { pIn.value = +pIn.value === +b.dataset.pv ? 0 : +b.dataset.pv; pShow(); }));
+      pShow();
+      if (t) initFiles(root, p, t); },
   });
 }
 function tplTasks(p) {
