@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프로젝트 관리(신청) — G-PM</title>
+<link rel="stylesheet" href="assets/site.css?v=20261222">
+<link rel="stylesheet" href="assets/pm.css?v=20261222">
+<script src="assets/auth.js"></script>
+<script>gfGuard();</script>
+<style>
+  /* ---- 다가오는 일정 스트립 ---- */
+  .up-strip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 8px; }
+  .up {
+    flex: none; width: 214px; background: var(--card); border: 1px solid var(--line-soft); border-radius: 12px;
+    padding: 10px 13px; cursor: pointer; display: flex; gap: 11px; align-items: center; box-shadow: var(--shadow-1);
+  }
+  .up:hover { border-color: var(--accent); }
+  .up .dt { text-align: center; flex: none; line-height: 1.15; }
+  .up .dt b { display: block; font-size: 1.12rem; }
+  .up .dt small { font-size: .66rem; font-weight: 700; color: var(--warn); }
+  .up .dt small.urgent { color: var(--bad); }
+  .up .tx { min-width: 0; }
+  .up .tx b { display: block; font-size: .8rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .up .tx span { display: block; font-size: .7rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sec-t { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 700; margin: 4px 2px 8px; }
+  .sec-t span { font-weight: 400; color: var(--muted); font-size: .74rem; }
+
+  /* ---- 칸반 보드 ---- */
+  .board { display: grid; grid-template-columns: repeat(6, minmax(172px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 12px; align-items: start; }
+  .col { background: #e9efeb; border-radius: 14px; padding: 8px; min-height: 140px; }
+  .col.over { outline: 2px dashed var(--accent); background: #dcebe3; }
+  .col-h { display: flex; align-items: center; gap: 7px; padding: 4px 6px 9px; font-size: .8rem; font-weight: 700; }
+  .col-h .n { font-size: .7rem; font-weight: 600; background: #fff; border-radius: 99px; padding: 1px 8px; color: var(--muted); margin-left: auto; }
+  .col-h i { width: 8px; height: 8px; border-radius: 99px; background: var(--c); display: block; }
+  .acard {
+    background: #fff; border: 1px solid var(--line-soft); border-radius: 11px; padding: 11px 12px 10px;
+    margin-bottom: 8px; cursor: pointer; box-shadow: var(--shadow-1);
+  }
+  .acard:hover { border-color: var(--accent); box-shadow: 0 3px 12px rgba(13,122,79,.12); }
+  .acard.dragging { opacity: .4; }
+  .ac-top { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; min-height: 20px; }
+  .pri { font-size: .66rem; font-weight: 700; padding: 1px 7px; border-radius: 4px; }
+  .pri-높음 { background: var(--danger-soft); color: var(--bad); }
+  .pri-보통 { background: var(--slate-soft); color: var(--slate); }
+  .pri-낮음 { background: #f3f4f3; color: var(--closed); }
+  .ac-top .dd { margin-left: auto; }
+  .ac-title { font-size: .84rem; line-height: 1.38; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ac-org { font-size: .72rem; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mtr { display: flex; align-items: center; gap: 7px; font-size: .68rem; color: var(--muted); margin-top: 7px; }
+  .mtr em { font-style: normal; width: 26px; flex: none; }
+  .mtr .bar { flex: 1; height: 5px; }
+  .mtr b { width: 32px; text-align: right; font-weight: 600; color: var(--ink); }
+  .ac-foot { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: .7rem; color: var(--muted); }
+  .ac-foot .nx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ac-foot .ow { background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 1px 8px; font-weight: 600; }
+  .col-empty { font-size: .72rem; color: #8ea097; text-align: center; padding: 18px 4px; }
+
+  /* ---- 목록 ---- */
+  table.ptable { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  table.ptable th { text-align: left; font-size: .72rem; color: var(--muted); font-weight: 600; padding: 9px 12px; background: #f1f6f3; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.ptable td { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+  table.ptable tr.r { cursor: pointer; }
+  table.ptable tr.r:hover td { background: #f6faf8; }
+  table.ptable td .bar { width: 70px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+
+  /* ---- 일정 타임라인 ---- */
+  .tl { position: relative; padding-left: 22px; }
+  .tl::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .tl-i { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 0; }
+  .tl-i::before { content: ""; position: absolute; left: -20px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 99px; background: #fff; border: 2px solid var(--accent); }
+  .tl-i.done::before { background: var(--accent); }
+  .tl-i.dl::before { border-color: var(--bad); background: var(--bad); }
+  .tl-i.doc::before { border-color: #8aa398; border-radius: 3px; }
+  .tl-i.past:not(.done) .tl-d { color: var(--bad); }
+  .tl-d { width: 56px; flex: none; font-size: .78rem; font-weight: 700; }
+  .tl-t { flex: 1; min-width: 0; font-size: .84rem; }
+  .tl-k { font-size: .66rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--slate-soft); color: var(--slate); flex: none; }
+  .tl-k.dl { background: var(--danger-soft); color: var(--bad); }
+  .tl-k.doc { background: var(--blue-soft); color: var(--blue); }
+  .dr-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .src-list { max-height: 230px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; }
+  .src-i { padding: 8px 12px; border-bottom: 1px solid var(--line-soft); cursor: pointer; font-size: .82rem; }
+  .src-i:last-child { border: 0; }
+  .src-i:hover { background: var(--accent-soft); }
+  .src-i b { display: block; font-weight: 600; line-height: 1.35; }
+  .src-i span { font-size: .72rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
+<div class="page wide">
+
+  <div class="page-head">
+    <div class="ph-l">
+      <div class="crumb">프로젝트 관리</div>
+      <h1>신청 관리</h1>
+      <div class="sub">공고별 신청 요건 · 신청 서류 · 일정을 한곳에서 관리합니다</div>
+    </div>
+    <div class="ph-r">
+      <div class="seg" id="viewSeg"><button data-v="board" class="on">보드</button><button data-v="list">목록</button></div>
+      <button class="btn-s btn-ghost" id="bkExp" title="이 브라우저의 신청·수행 데이터를 파일로 저장">백업 저장</button>
+      <button class="btn-s btn-ghost" id="bkImp" title="백업 파일 불러오기">백업 불러오기</button>
+      <input type="file" id="bkFile" accept=".json" hidden>
+      <button class="primary" id="newBtn">+ 새 신청 건</button>
+    </div>
+  </div>
+
+  <div class="pm-kpis" id="kpis"></div>
+
+  <div class="sec-t">다가오는 일정 <span id="upSub"></span></div>
+  <div class="up-strip" id="upStrip"></div>
+
+  <div id="view"></div>
+</div>
+</div>
+</div>
+
+<div class="drawer-bk" id="drBk"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+
+<script src="assets/shell.js?v=20261222"></script>
+<script src="assets/pm.js?v=20261222"></script>
+<script>
+const { esc, dn, ds, todayN } = PM;
+const COLS = [
+  { key: "검토중", c: "#8a9a92", sub: ["검토중"] },
+  { key: "서류 준비", c: "#d9a514", sub: ["서류 준비"] },
+  { key: "제출 완료", c: "#2457a7", sub: ["제출 완료"] },
+  { key: "심사·발표", c: "#6b46c1", sub: ["심사·발표"] },
+  { key: "선정", c: "#0d7a4f", sub: ["선정"] },
+  { key: "탈락", c: "#a15c5c", sub: ["탈락"] },
+];
+const REQ_ST = ["확인필요", "충족", "미충족", "해당없음"];
+const DOC_ST = ["미착수", "작성중", "검토중", "완료"];
+const REQ_TPL = ["사업자등록 및 업력 요건", "연구기관·부설연구소 보유", "수행 실적(유사 과제)", "참여 인력 요건(학력·경력)",
+  "기관 부담금(매칭) 확보", "중복 수혜·참여 제한 확인", "신용·재무 건전성", "지역·소재지 요건", "컨소시엄·공동수행 구성", "인증·등록 요건"];
+const DOC_TPL = ["신청서(공고 양식)", "사업계획서", "연구개발계획서", "예산 산출 내역서", "사업자등록증 사본", "재무제표 증명",
+  "참여인력 이력·경력증명", "수행 실적 증빙", "기관 소개서", "동의서·확약서", "개인정보 수집·이용 동의서"];
+const MILE_TPL = ["공고 시작", "설명회", "서류 마감", "서류 심사", "발표 평가", "결과 발표", "협약 체결"];
+const BASE_REQ = ["사업자등록 및 업력 요건", "수행 실적(유사 과제)", "참여 인력 요건(학력·경력)", "기관 부담금(매칭) 확보", "중복 수혜·참여 제한 확인"];
+const BASE_DOC = ["신청서(공고 양식)", "사업계획서", "예산 산출 내역서", "사업자등록증 사본", "재무제표 증명", "동의서·확약서"];
+
+let APPLY = PM.loadApply();
+let view = localStorage.getItem("apply-view-v1") || "board";
+let curId = null, curTab = "개요";
+const save = () => PM.saveApply(APPLY);
+const find = id => APPLY.find(p => p.id === id);
+const cls = s => s.replace(/ /g, "-");
+
+/* ---------- 계산 ---------- */
+const reqStat = p => {
+  const t = p.reqs.filter(r => r.st !== "해당없음");
+  return { ok: t.filter(r => r.st === "충족").length, n: t.length, bad: t.filter(r => r.st === "미충족").length };
+};
+const docStat = p => ({ ok: p.docs.filter(d => d.st === "완료").length, n: p.docs.length });
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const preSubmit = p => p.stage === "검토중" || p.stage === "서류 준비";
+
+function eventsOf(p) {
+  const ev = [];
+  if (p.deadline) ev.push({ date: p.deadline, label: "접수 마감", kind: "dl", done: !preSubmit(p) });
+  p.miles.forEach((m, i) => { if (m.date) ev.push({ date: m.date, label: m.label || "일정", kind: "ms", done: !!m.done, i }); });
+  p.docs.forEach(d => { if (d.due) ev.push({ date: d.due, label: (d.name || "서류") + " 기한", kind: "doc", done: d.st === "완료" }); });
+  return ev.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+const nextEv = p => eventsOf(p).find(e => !e.done && PM.left(e.date) >= 0);
+
+/* ---------- KPI / 일정 스트립 ---------- */
+function renderKpis() {
+  const active = APPLY.filter(preSubmit);
+  const soon = active.filter(p => p.deadline && PM.left(p.deadline) >= 0 && PM.left(p.deadline) <= 7);
+  const docs = active.reduce((a, p) => { const s = docStat(p); return [a[0] + s.ok, a[1] + s.n]; }, [0, 0]);
+  const subm = APPLY.filter(p => p.stage === "제출 완료" || p.stage === "심사·발표").length;
+  const win = APPLY.filter(p => p.stage === "선정").length, lose = APPLY.filter(p => p.stage === "탈락").length;
+  document.getElementById("kpis").innerHTML = `
+    <div class="pk"><div class="l">준비 중</div><div class="v">${active.length}<small>건</small></div><div class="s">검토중 · 서류 준비</div></div>
+    <div class="pk ${soon.length ? "bad" : ""}"><div class="l">마감 임박 (7일 내)</div><div class="v">${soon.length}<small>건</small></div><div class="s">${soon.length ? esc(soon[0].title).slice(0, 22) + (soon.length > 1 ? " 외" : "") : "임박한 건 없음"}</div></div>
+    <div class="pk amber"><div class="l">서류 완료율 (준비 중)</div><div class="v">${docs[1] ? pct(docs[0], docs[1]) : 0}<small>%</small></div><div class="s">${docs[0]} / ${docs[1]}개 완료</div></div>
+    <div class="pk blue"><div class="l">제출·심사 중</div><div class="v">${subm}<small>건</small></div><div class="s">결과 대기</div></div>
+    <div class="pk purple"><div class="l">선정</div><div class="v">${win}<small>건</small></div><div class="s">${win + lose ? "선정률 " + pct(win, win + lose) + "% (" + win + "/" + (win + lose) + ")" : "결과 발표 전"}</div></div>`;
+}
+function renderUpcoming() {
+  const out = [];
+  APPLY.forEach(p => { if (p.stage === "선정" || p.stage === "탈락") return;
+    eventsOf(p).forEach(e => { const d = PM.left(e.date); if (!e.done && d >= 0 && d <= 45) out.push({ p, e, d }); }); });
+  out.sort((a, b) => a.d - b.d);
+  document.getElementById("upSub").textContent = out.length ? "· 45일 이내 " + out.length + "건" : "";
+  document.getElementById("upStrip").innerHTML = out.slice(0, 12).map(({ p, e, d }) => `
+    <div class="up" data-open="${p.id}" data-tab="일정">
+      <div class="dt"><b>${PM.md(e.date)}</b><small class="${d <= 7 ? "urgent" : ""}">${d === 0 ? "D-DAY" : "D-" + d}</small></div>
+      <div class="tx"><b>${esc(e.label)}</b><span>${esc(p.title)}</span></div></div>`).join("") ||
+    `<div class="muted" style="font-size:.8rem; padding:8px 4px">45일 이내 예정된 일정이 없습니다. 신청 건의 '일정' 탭에서 일정을 추가하세요.</div>`;
+}
+
+/* ---------- 보드 / 목록 ---------- */
+function cardHtml(p) {
+  const r = reqStat(p), d = docStat(p), nx = nextEv(p);
+  return `<div class="acard" draggable="true" data-open="${p.id}" data-id="${p.id}">
+    <div class="ac-top"><span class="pri pri-${p.priority}">${p.priority}</span>
+      ${preSubmit(p) && p.deadline ? PM.ddBadge(p.deadline) : ""}</div>
+    <div class="ac-title">${esc(p.title)}</div>
+    <div class="ac-org">${esc([p.org, p.budget].filter(Boolean).join(" · ") || "주관기관 미입력")}</div>
+    <div class="mtr"><em>요건</em><div class="bar ${r.bad ? "red" : ""}"><i style="width:${pct(r.ok, r.n)}%"></i></div><b>${r.n ? r.ok + "/" + r.n : "–"}</b></div>
+    <div class="mtr"><em>서류</em><div class="bar blue"><i style="width:${pct(d.ok, d.n)}%"></i></div><b>${d.n ? d.ok + "/" + d.n : "–"}</b></div>
+    <div class="ac-foot"><span class="nx">${nx ? PM.md(nx.date) + " " + esc(nx.label) : "예정 일정 없음"}</span>
+      ${p.owner ? `<span class="ow">${esc(p.owner)}</span>` : ""}</div></div>`;
+}
+function renderView() {
+  document.querySelectorAll("#viewSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  const el = document.getElementById("view");
+  if (!APPLY.length) {
+    el.innerHTML = `<div class="pcard"><div class="empty-box"><b>아직 신청 건이 없습니다</b>
+      파인더의 공고에서 바로 가져오거나 직접 입력해 시작하세요.<br>신청 요건 · 서류 · 일정을 건별로 관리하고, 선정되면 수행 프로젝트로 넘길 수 있습니다.
+      <div class="btn-row"><button class="primary" data-new>+ 새 신청 건</button><a class="btn" href="index.html" style="text-decoration:none">파인더에서 공고 찾기</a></div></div></div>`;
+    return;
+  }
+  const sortF = (a, b) => (a.deadline || "9999") < (b.deadline || "9999") ? -1 : 1;
+  if (view === "board") {
+    el.innerHTML = `<div class="board">${COLS.map(c => {
+      const items = APPLY.filter(p => p.stage === c.key).sort(sortF);
+      return `<div class="col" data-stage="${c.key}"><div class="col-h"><i style="--c:${c.c}"></i>${c.key}<span class="n">${items.length}</span></div>
+        ${items.map(cardHtml).join("") || `<div class="col-empty">${c.key === "검토중" ? "공고를 검토 중이면 여기에 두세요" : "카드를 끌어다 놓으세요"}</div>`}</div>`;
+    }).join("")}</div>`;
+  } else {
+    const rows = APPLY.slice().sort((a, b) => PM.STAGES.indexOf(a.stage) - PM.STAGES.indexOf(b.stage) || sortF(a, b));
+    el.innerHTML = `<div class="pcard"><table class="ptable"><thead><tr><th>공고·과제명</th><th>주관기관</th><th>단계</th><th>접수 마감</th><th>요건</th><th>서류</th><th>다음 일정</th><th>담당</th></tr></thead><tbody>${
+      rows.map(p => { const r = reqStat(p), d = docStat(p), nx = nextEv(p); return `<tr class="r" data-open="${p.id}">
+        <td><b>${esc(p.title)}</b></td><td>${esc(p.org || "—")}</td>
+        <td><span class="pb sg-${cls(p.stage)}">${p.stage}</span></td>
+        <td>${p.deadline ? PM.ymd(p.deadline) + " " + (preSubmit(p) ? PM.ddBadge(p.deadline) : "") : "—"}</td>
+        <td><div class="bar ${r.bad ? "red" : ""}"><i style="width:${pct(r.ok, r.n)}%"></i></div>${r.n ? r.ok + "/" + r.n : "–"}</td>
+        <td><div class="bar blue"><i style="width:${pct(d.ok, d.n)}%"></i></div>${d.n ? d.ok + "/" + d.n : "–"}</td>
+        <td>${nx ? PM.md(nx.date) + " " + esc(nx.label) : "—"}</td><td>${esc(p.owner || "—")}</td></tr>`; }).join("")}</tbody></table></div>`;
+  }
+}
+function refresh() { renderKpis(); renderUpcoming(); renderView(); }
+
+/* ---------- 서랍 ---------- */
+const TABS = ["개요", "신청 요건", "신청 서류", "일정", "메모"];
+function openDrawer(id, tab) {
+  const p = find(id); if (!p) return;
+  curId = id; curTab = tab || curTab;
+  const dr = document.getElementById("drawer");
+  dr.innerHTML = `<div class="dr-head">
+    <div class="dr-top"><h2 id="drTitle"></h2><button class="x-btn" data-close aria-label="닫기">✕</button></div>
+    <div class="dr-meta" id="drMeta"></div><div class="pm-tabs" id="drTabs"></div></div><div class="dr-body" id="drBody"></div>`;
+  drawerHead(); drawerTabs(); drawerBody();
+  dr.classList.add("on"); document.getElementById("drBk").classList.add("on"); dr.setAttribute("aria-hidden", "false");
+  history.replaceState(null, "", "#" + id);
+}
+function closeDrawer() {
+  document.getElementById("drawer").classList.remove("on");
+  document.getElementById("drBk").classList.remove("on");
+  curId = null; history.replaceState(null, "", location.pathname);
+}
+function drawerHead() {
+  const p = find(curId);
+  document.getElementById("drTitle").textContent = p.title || "(제목 없음)";
+  document.getElementById("drMeta").innerHTML = `<span class="pb sg-${cls(p.stage)}">${p.stage}</span>` +
+    (p.deadline ? `마감 ${PM.ymd(p.deadline)} ${preSubmit(p) ? PM.ddBadge(p.deadline) : ""}` : "마감일 미입력") +
+    (p.org ? ` · ${esc(p.org)}` : "");
+}
+function drawerTabs() {
+  const p = find(curId), r = reqStat(p), d = docStat(p);
+  const cnt = { "신청 요건": r.n ? r.ok + "/" + r.n : "", "신청 서류": d.n ? d.ok + "/" + d.n : "", "일정": eventsOf(p).length || "" };
+  document.getElementById("drTabs").innerHTML = TABS.map(t =>
+    `<button data-tab="${t}" class="${t === curTab ? "on" : ""}">${t}${cnt[t] ? `<span class="n">${cnt[t]}</span>` : ""}</button>`).join("");
+}
+function opt(list, v) { return list.map(x => `<option${x === v ? " selected" : ""}>${x}</option>`).join(""); }
+
+function drawerBody() {
+  const p = find(curId), el = document.getElementById("drBody");
+  if (curTab === "개요") {
+    el.innerHTML = `<div class="pcard"><div class="pcard-b"><div class="fgrid">
+      <label class="fld full">공고·과제명<input type="text" data-f="title" value="${esc(p.title)}"></label>
+      <label class="fld">주관기관<input type="text" data-f="org" value="${esc(p.org)}"></label>
+      <label class="fld">지원 규모(총사업비·지원금)<input type="text" data-f="budget" value="${esc(p.budget)}" placeholder="예: 3억원 (정부 2.4억)"></label>
+      <label class="fld">접수 마감일<input type="date" data-f="deadline" value="${esc(p.deadline)}"></label>
+      <label class="fld">단계<select data-f="stage">${opt(PM.STAGES, p.stage)}</select></label>
+      <label class="fld">담당자<input type="text" data-f="owner" value="${esc(p.owner)}" placeholder="이름"></label>
+      <label class="fld">우선순위<select data-f="priority">${opt(["높음", "보통", "낮음"], p.priority)}</select></label>
+      <label class="fld full">공고 링크<input type="text" data-f="url" value="${esc(p.url)}" placeholder="https://"></label>
+    </div></div></div>
+    <div class="dr-actions">
+      ${p.url ? `<a class="btn btn-s" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-decoration:none">공고 원문 ↗</a>` : ""}
+      ${p.srcId ? `<a class="btn btn-s" href="index.html#${encodeURIComponent(p.srcId)}" style="text-decoration:none">파인더에서 보기</a>` : ""}
+      ${p.stage === "선정" ? (p.runId && PM.loadRun().some(r => r.id === p.runId)
+        ? `<a class="btn btn-s primary" href="run.html#${p.runId}" style="text-decoration:none">수행 프로젝트 열기 →</a>`
+        : `<button class="btn-s primary" data-act="toRun">수행 프로젝트로 전환 →</button>`) : ""}
+      <button class="btn-s danger" data-act="del" style="margin-left:auto">이 신청 건 삭제</button></div>`;
+  } else if (curTab === "신청 요건") {
+    const r = reqStat(p);
+    el.innerHTML = `<div class="sumline"><b>${r.ok} / ${r.n}</b> 충족${r.bad ? ` <span class="pb rq-미충족">미충족 ${r.bad}</span>` : ""}
+      <div class="bar lg ${r.bad ? "red" : ""}"><i style="width:${pct(r.ok, r.n)}%"></i></div><b>${pct(r.ok, r.n)}%</b></div>
+      <div class="pcard"><div class="pcard-b" style="padding-top:8px">${p.reqs.map((q, i) => `
+        <div class="lrow" data-i="${i}"><button class="spill rq-${q.st}" data-cyc="reqs" title="눌러서 상태 변경">${q.st}</button>
+          <div class="grow"><input class="in-bare" type="text" data-k="text" value="${esc(q.text)}" placeholder="요건 내용">
+          <input class="in-bare in-s" type="text" data-k="note" value="${esc(q.note || "")}" placeholder="근거·비고 (예: 공고문 p.3, 증빙 필요)" style="color:var(--muted)"></div>
+          <button class="iconbtn" data-del="reqs" title="삭제">✕</button></div>`).join("") ||
+        `<div class="empty-box" style="padding:22px">등록된 신청 요건이 없습니다.<div class="btn-row"><button class="btn-s" data-act="baseReq">기본 요건 세트 넣기</button><button class="btn-s" data-act="aiReq">공고 요약에서 가져오기</button></div></div>`}
+        <div class="add-line"><input type="text" id="newReq" placeholder="요건 직접 입력 후 Enter"><button class="btn-s" data-add="reqs">추가</button></div>
+        <div class="hint-t">자주 쓰는 요건</div><div class="chips-r">${REQ_TPL.map(t => `<span class="tchip" data-tpl="reqs">${t}</span>`).join("")}</div></div></div>`;
+  } else if (curTab === "신청 서류") {
+    const d = docStat(p);
+    el.innerHTML = `<div class="sumline"><b>${d.ok} / ${d.n}</b> 완료
+      <div class="bar lg blue"><i style="width:${pct(d.ok, d.n)}%"></i></div><b>${pct(d.ok, d.n)}%</b></div>
+      <div class="pcard"><div class="pcard-b" style="padding-top:8px">${p.docs.map((q, i) => `
+        <div class="lrow" data-i="${i}"><button class="spill dc-${q.st}" data-cyc="docs" title="눌러서 상태 변경">${q.st}</button>
+          <input class="in-bare grow" type="text" data-k="name" value="${esc(q.name)}" placeholder="서류명">
+          <input class="in-bare in-s" type="text" data-k="owner" value="${esc(q.owner || "")}" placeholder="담당" style="width:74px">
+          <input type="date" class="in-s" data-k="due" value="${esc(q.due || "")}" title="작성 기한">
+          <button class="iconbtn" data-del="docs" title="삭제">✕</button></div>`).join("") ||
+        `<div class="empty-box" style="padding:22px">등록된 신청 서류가 없습니다.<div class="btn-row"><button class="btn-s" data-act="baseDoc">기본 서류 세트 넣기</button></div></div>`}
+        <div class="add-line"><input type="text" id="newDoc" placeholder="서류명 입력 후 Enter"><button class="btn-s" data-add="docs">추가</button></div>
+        <div class="hint-t">자주 쓰는 서류</div><div class="chips-r">${DOC_TPL.map(t => `<span class="tchip" data-tpl="docs">${t}</span>`).join("")}</div></div></div>`;
+  } else if (curTab === "일정") {
+    const ev = eventsOf(p);
+    el.innerHTML = `<div class="pcard"><div class="pcard-b">
+      <div class="tl">${ev.map(e => { const d = PM.left(e.date);
+        return `<div class="tl-i ${e.kind} ${e.done ? "done" : ""} ${d < 0 ? "past" : ""}">
+          <span class="tl-d">${PM.md(e.date)}</span>
+          ${e.kind === "ms" ? `<input type="checkbox" data-mdone="${e.i}" ${e.done ? "checked" : ""} title="완료">` : ""}
+          <span class="tl-t" ${e.done ? 'style="text-decoration:line-through;color:#8ea097"' : ""}>${esc(e.label)}</span>
+          <span class="tl-k ${e.kind}">${e.kind === "dl" ? "마감" : e.kind === "doc" ? "서류" : "일정"}</span>
+          ${e.done ? "" : d >= 0 ? `<span class="dd ${d <= 7 ? "urgent" : ""}">${d === 0 ? "D-DAY" : "D-" + d}</span>` : '<span class="dd urgent">지남</span>'}
+          ${e.kind === "ms" ? `<button class="iconbtn" data-delm="${e.i}" title="삭제">✕</button>` : ""}</div>`; }).join("") ||
+        `<div class="muted" style="font-size:.84rem">등록된 일정이 없습니다. 아래에서 추가하세요.</div>`}</div>
+      <div class="hint-t" style="margin-top:14px">일정 추가</div>
+      <div class="add-line" style="margin-top:0"><input type="text" id="newMs" placeholder="일정 이름 (예: 발표 평가)"><input type="date" id="newMsD"><button class="btn-s" data-act="addMs">추가</button></div>
+      <div class="chips-r">${MILE_TPL.map(t => `<span class="tchip" data-tplm="${t}">${t}</span>`).join("")}</div>
+      <p class="muted" style="font-size:.72rem; margin-top:12px">접수 마감은 '개요'의 마감일, 서류 기한은 '신청 서류' 탭의 기한이 자동으로 표시됩니다.</p>
+    </div></div>`;
+  } else {
+    el.innerHTML = `<div class="pcard"><div class="pcard-b"><label class="fld">메모 · 공고 요약 · 회의 내용
+      <textarea data-f="notes" style="min-height:360px">${esc(p.notes)}</textarea></label></div></div>`;
+  }
+}
+
+/* ---------- 서랍 이벤트 ---------- */
+const drawer = document.getElementById("drawer");
+function touch() { save(); renderKpis(); renderUpcoming(); renderView(); if (curId) { drawerHead(); drawerTabs(); } }
+
+drawer.addEventListener("input", e => {
+  const p = find(curId); if (!p) return;
+  const t = e.target;
+  if (t.dataset.f) { p[t.dataset.f] = t.value; touch(); }
+  else if (t.dataset.k) {
+    const arrKey = curTab === "신청 요건" ? "reqs" : "docs";
+    const row = t.closest("[data-i]"); if (!row) return;
+    p[arrKey][+row.dataset.i][t.dataset.k] = t.value; touch();
+  }
+});
+drawer.addEventListener("change", e => {
+  const p = find(curId); if (!p) return;
+  const t = e.target;
+  if (t.dataset.f === "stage" || t.dataset.f === "deadline") { touch(); drawerBody(); }
+  if (t.dataset.k === "due") { touch(); }
+  if (t.dataset.mdone != null) { p.miles[+t.dataset.mdone].done = t.checked; touch(); drawerBody(); }
+});
+drawer.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (e.target.id === "newReq") addItem("reqs");
+  else if (e.target.id === "newDoc") addItem("docs");
+  else if (e.target.id === "newMs") drawer.querySelector('[data-act="addMs"]').click();
+});
+function addItem(kind, text) {
+  const p = find(curId), inp = document.getElementById(kind === "reqs" ? "newReq" : "newDoc");
+  const v = (text || (inp && inp.value) || "").trim(); if (!v) return;
+  if (kind === "reqs") p.reqs.push({ text: v, st: "확인필요", note: "" });
+  else p.docs.push({ name: v, st: "미착수", owner: p.owner || "", due: "" });
+  touch(); drawerBody();
+  const n = document.getElementById(kind === "reqs" ? "newReq" : "newDoc"); if (n && !text) n.focus();
+}
+drawer.addEventListener("click", e => {
+  const p = find(curId); if (!p) return;
+  const t = e.target;
+  if (t.closest("[data-close]")) return closeDrawer();
+  let b;
+  if ((b = t.closest("[data-tab]"))) { curTab = b.dataset.tab; drawerTabs(); drawerBody(); return; }
+  if ((b = t.closest("[data-cyc]"))) {
+    const k = b.dataset.cyc, i = +b.closest("[data-i]").dataset.i, list = k === "reqs" ? REQ_ST : DOC_ST;
+    const o = p[k][i]; o.st = list[(list.indexOf(o.st) + 1) % list.length];
+    touch(); drawerBody(); return;
+  }
+  if ((b = t.closest("[data-del]"))) { p[b.dataset.del].splice(+b.closest("[data-i]").dataset.i, 1); touch(); drawerBody(); return; }
+  if ((b = t.closest("[data-add]"))) return addItem(b.dataset.add);
+  if ((b = t.closest("[data-tpl]"))) return addItem(b.dataset.tpl, b.textContent);
+  if ((b = t.closest("[data-delm]"))) { p.miles.splice(+b.dataset.delm, 1); touch(); drawerBody(); return; }
+  if ((b = t.closest("[data-tplm]"))) { document.getElementById("newMs").value = b.dataset.tplm; document.getElementById("newMsD").focus(); return; }
+  if ((b = t.closest("[data-act]"))) {
+    const a = b.dataset.act;
+    if (a === "addMs") {
+      const l = document.getElementById("newMs").value.trim(), d = document.getElementById("newMsD").value;
+      if (!l || !d) { PM.toast("일정 이름과 날짜를 모두 입력하세요"); return; }
+      p.miles.push({ label: l, date: d, done: false }); touch(); drawerBody();
+    } else if (a === "baseReq") { BASE_REQ.forEach(x => p.reqs.push({ text: x, st: "확인필요", note: "" })); touch(); drawerBody(); }
+    else if (a === "baseDoc") { BASE_DOC.forEach(x => p.docs.push({ name: x, st: "미착수", owner: p.owner || "", due: "" })); touch(); drawerBody(); }
+    else if (a === "aiReq") {
+      PM.loadAnn().then(list => {
+        const src = list.find(x => x.id === p.srcId);
+        const lines = src && src.ai_summary && src.ai_summary.target;
+        if (!lines || !lines.length) { PM.toast("이 신청 건과 연결된 공고 요약(지원 대상)이 없습니다"); return; }
+        lines.forEach(x => p.reqs.push({ text: x, st: "확인필요", note: "공고 AI 요약 · 원문 확인 필요" }));
+        touch(); drawerBody(); PM.toast("공고 요약의 지원 대상 " + lines.length + "건을 가져왔습니다");
+      });
+    } else if (a === "del") {
+      if (!confirm("'" + p.title + "' 신청 건을 삭제할까요? 요건·서류·일정 기록도 함께 사라집니다.")) return;
+      APPLY = APPLY.filter(x => x.id !== p.id); save(); closeDrawer(); refresh();
+    } else if (a === "toRun") { location.href = "run.html?from=" + encodeURIComponent(p.id); }
+  }
+});
+document.getElementById("drBk").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && curId && !document.querySelector(".dlg-bk")) closeDrawer();
+});
+
+/* ---------- 보드 이벤트 ---------- */
+const viewEl = document.getElementById("view");
+viewEl.addEventListener("click", e => {
+  if (e.target.closest("[data-new]")) return newDialog();
+  const c = e.target.closest("[data-open]");
+  if (c) openDrawer(c.dataset.open, "개요");
+});
+document.getElementById("upStrip").addEventListener("click", e => {
+  const c = e.target.closest("[data-open]"); if (c) openDrawer(c.dataset.open, c.dataset.tab);
+});
+let dragId = null;
+viewEl.addEventListener("dragstart", e => {
+  const c = e.target.closest(".acard"); if (!c) return;
+  dragId = c.dataset.id; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", dragId);
+});
+viewEl.addEventListener("dragend", () => { document.querySelectorAll(".dragging,.over").forEach(x => x.classList.remove("dragging", "over")); });
+viewEl.addEventListener("dragover", e => { const c = e.target.closest(".col"); if (c) { e.preventDefault(); document.querySelectorAll(".col.over").forEach(x => x !== c && x.classList.remove("over")); c.classList.add("over"); } });
+viewEl.addEventListener("drop", e => {
+  const c = e.target.closest(".col"); if (!c || !dragId) return;
+  e.preventDefault();
+  const p = find(dragId); dragId = null;
+  if (p && p.stage !== c.dataset.stage) { p.stage = c.dataset.stage; save(); refresh();
+    PM.toast("'" + p.title.slice(0, 20) + "' → " + p.stage); }
+});
+document.getElementById("viewSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  view = b.dataset.v; localStorage.setItem("apply-view-v1", view); renderView();
+});
+
+/* ---------- 새 신청 건 ---------- */
+function newDialog(pre) {
+  pre = pre || {};
+  const dlg = PM.dialog({
+    title: "새 신청 건", wide: true,
+    body: `<div class="fld full" style="margin-bottom:12px">파인더 공고에서 가져오기 (선택)
+        <input type="search" id="nSrc" placeholder="공고명·기관 검색 — 예: 온실가스, EPD" autocomplete="off">
+        <div class="src-list" id="nList" hidden></div></div>
+      <div class="fgrid">
+        <label class="fld full">공고·과제명 *<input type="text" id="nTitle" value="${esc(pre.title || "")}"></label>
+        <label class="fld">주관기관<input type="text" id="nOrg" value="${esc(pre.org || "")}"></label>
+        <label class="fld">접수 마감일<input type="date" id="nDl" value="${esc(pre.deadline || "")}"></label>
+        <label class="fld">담당자<input type="text" id="nOwner" value="${esc(PM.user())}"></label>
+        <label class="fld">단계<select id="nStage">${opt(PM.STAGES.slice(0, 4), "검토중")}</select></label>
+      </div><label style="display:flex;gap:7px;align-items:center;font-size:.8rem;color:var(--muted);margin-top:12px">
+        <input type="checkbox" id="nBase" checked> 기본 요건·서류 세트 함께 만들기</label>`,
+    buttons: [{ label: "취소" }, { label: "만들기", cls: "primary", onClick: (root, close) => {
+      const title = PM.v(root, "nTitle"); if (!title) { root.querySelector("#nTitle").focus(); return; }
+      const p = PM.normApply({
+        id: PM.uid("ap"), title, org: PM.v(root, "nOrg"), deadline: root.querySelector("#nDl").value,
+        owner: PM.v(root, "nOwner"), stage: root.querySelector("#nStage").value,
+        srcId: root._src ? root._src.id : "", url: root._src ? root._src.url || "" : "",
+        budget: root._src && root._src.budget ? String(root._src.budget) : "", memo: "",
+      });
+      if (root.querySelector("#nBase").checked) {
+        BASE_REQ.forEach(x => p.reqs.push({ text: x, st: "확인필요", note: "" }));
+        BASE_DOC.forEach(x => p.docs.push({ name: x, st: "미착수", owner: p.owner, due: "" }));
+      }
+      APPLY.unshift(p); save(); close(); refresh(); openDrawer(p.id, "개요");
+    } }],
+    onOpen: root => {
+      const inp = root.querySelector("#nSrc"), list = root.querySelector("#nList");
+      let ann = [];
+      PM.loadAnn().then(a => ann = a);
+      inp.addEventListener("input", () => {
+        const q = inp.value.trim().toLowerCase();
+        if (q.length < 1) { list.hidden = true; return; }
+        const words = q.split(/\s+/);
+        const hit = ann.filter(a => { const h = ((a.title || "") + " " + (a.organization || "")).toLowerCase();
+          if (a.end_date && PM.left(a.end_date) < 0) return false; return words.every(w => h.includes(w)); }).slice(0, 30);
+        list.hidden = false;
+        list.innerHTML = hit.map(a => `<div class="src-i" data-id="${esc(a.id)}"><b>${esc(a.title)}</b><span>${esc(a.organization || "")} · ${esc(a.source || "")}${a.end_date ? " · 마감 " + a.end_date : ""}</span></div>`).join("") ||
+          '<div class="src-i"><span>일치하는 진행 중 공고가 없습니다</span></div>';
+      });
+      list.addEventListener("click", e => {
+        const it = e.target.closest("[data-id]"); if (!it) return;
+        const a = ann.find(x => x.id === it.dataset.id); if (!a) return;
+        root._src = a;
+        root.querySelector("#nTitle").value = a.title || "";
+        root.querySelector("#nOrg").value = a.organization || "";
+        root.querySelector("#nDl").value = a.end_date || "";
+        list.hidden = true; inp.value = "";
+        PM.toast("공고 정보를 채웠습니다");
+      });
+      if (pre.title) root.querySelector("#nTitle").focus();
+    },
+  });
+}
+document.getElementById("newBtn").addEventListener("click", () => newDialog());
+PM.bindBackup(document.getElementById("bkExp"), document.getElementById("bkImp"), document.getElementById("bkFile"),
+  () => { APPLY = PM.loadApply(); closeDrawer(); refresh(); });
+
+/* ---------- 시작 ---------- */
+APPLY = PM.loadApply(); save();   // 예전 형식(홈에서 추가한 건)을 새 형식으로 정리
+refresh();
+const hid = decodeURIComponent(location.hash.slice(1));
+if (hid && find(hid)) openDrawer(hid, "개요");
+window.addEventListener("storage", () => { APPLY = PM.loadApply(); refresh(); });
+</script>
+</body>
+</html>

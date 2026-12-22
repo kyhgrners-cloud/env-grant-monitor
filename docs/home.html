@@ -182,7 +182,7 @@
     <div class="panel" data-pid="run">
       <div class="p-head">
         <h2>진행 중인 프로젝트 <span class="cnt" id="runCnt"></span></h2>
-        <a href="manage.html">리스트 관리 →</a>
+        <a href="run.html">수행 관리 →</a>
         <button class="fold" type="button">숨김</button>
       </div>
       <div class="p-body"><div id="runList"></div></div>
@@ -191,6 +191,7 @@
     <div class="panel" data-pid="apply">
       <div class="p-head">
         <h2>신청 중인 공고 <span class="cnt" id="applyCnt"></span></h2>
+        <a href="apply.html">신청 관리 →</a>
         <button class="fold" type="button">숨김</button>
       </div>
       <div class="p-body">
@@ -201,7 +202,7 @@
           <div class="r">
             <input type="date" id="af-deadline" title="마감일">
             <select id="af-stage">
-              <option>서류 준비</option><option>제출 완료</option><option>발표 대기</option>
+              <option>검토중</option><option selected>서류 준비</option><option>제출 완료</option><option>심사·발표</option>
             </select>
           </div>
           <input type="text" id="af-memo" placeholder="메모 (기관, 담당 등)">
@@ -313,6 +314,18 @@ function loadApply() {
 }
 function saveApply(list) { localStorage.setItem(APPLY_KEY, JSON.stringify(list)); }
 
+/* ---- 수행 프로젝트 (run.html 에서 관리) ---- */
+function loadRun() {
+  try { return JSON.parse(localStorage.getItem("run-data-v1")) || []; } catch { return []; }
+}
+function runProgress(p) {
+  const kids = new Set((p.tasks || []).filter(t => t.parent).map(t => t.parent));
+  const L = (p.tasks || []).filter(t => !kids.has(t.id));
+  const day = s => { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : 0; };
+  const w = L.reduce((a, t) => a + Math.max(1, day(t.end) - day(t.start) + 1), 0);
+  return w ? Math.round(L.reduce((a, t) => a + (+t.progress || 0) * Math.max(1, day(t.end) - day(t.start) + 1), 0) / w) : 0;
+}
+
 /* ---- 패널 숨김 토글 (상태 저장) ---- */
 const FOLD_KEY = "panel-fold-v1";
 function loadFold() {
@@ -336,27 +349,29 @@ document.querySelectorAll(".panel[data-pid]").forEach(p => {
 
 /* ---- 렌더: 진행 중인 프로젝트 ---- */
 function renderRun() {
-  const run = CLIENTS.filter(c => c.status === "진행중");
+  const run = loadRun().filter(p => p.status !== "완료");
   document.getElementById("runCnt").textContent = run.length ? `· ${run.length}건` : "";
-  document.getElementById("runList").innerHTML = run.slice(0, 8).map(c => `
-    <div class="p-row">
-      <div class="t"><b>${esc(c.name)}</b>
-        <span>${esc([c.region, c.memo].filter(Boolean).join(" · ") || c.type || "")}</span></div>
-      <span class="badge st-진행중">진행중</span>
-    </div>`).join("") ||
-    `<div class="empty-s">진행 중인 프로젝트가 없습니다.<br>리스트 관리에서 상태를 '진행중'으로 지정하세요.</div>`;
+  document.getElementById("runList").innerHTML = run.slice(0, 8).map(p => {
+    const g = runProgress(p);
+    return `<div class="p-row">
+      <div class="t"><b><a href="run.html#${esc(p.id)}" style="color:inherit;text-decoration:none">${esc(p.name)}</a></b>
+        <span>${esc([p.org, p.end ? "~ " + p.end : ""].filter(Boolean).join(" · ") || p.kind || "")}</span></div>
+      <span style="flex:none;width:92px;display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700">
+        <span style="flex:1;height:5px;background:#e6ece8;border-radius:9px;overflow:hidden"><i style="display:block;height:100%;width:${g}%;background:var(--accent)"></i></span>${g}%</span>
+    </div>`; }).join("") ||
+    `<div class="empty-s">진행 중인 프로젝트가 없습니다.<br><a href="run.html">수행 관리</a>에서 프로젝트를 만들면 진행률이 여기에 표시됩니다.</div>`;
 }
 
 /* ---- 렌더: 신청 중인 공고 ---- */
 function renderApply() {
-  const list = loadApply();
+  const list = loadApply().filter(p => p.stage !== "선정" && p.stage !== "탈락");
   document.getElementById("applyCnt").textContent = list.length ? `· ${list.length}건` : "";
   document.getElementById("applyList").innerHTML = list.map(p => `
     <div class="p-row">
-      <div class="t"><b>${esc(p.title)}</b>
-        <span>${esc([p.stage, p.deadline ? "마감 " + p.deadline : "", p.memo].filter(Boolean).join(" · "))}</span></div>
-      ${ddayBadge(p.deadline)}
-      <span class="badge st-후보">신청중</span>
+      <div class="t"><b><a href="apply.html#${esc(p.id)}" style="color:inherit;text-decoration:none">${esc(p.title)}</a></b>
+        <span>${esc([p.stage, p.deadline ? "마감 " + p.deadline : "", p.org || p.memo].filter(Boolean).join(" · "))}</span></div>
+      ${["제출 완료", "심사·발표", "발표 대기", "선정", "탈락"].includes(p.stage) ? "" : ddayBadge(p.deadline)}
+      <span class="badge st-후보">${esc(p.stage || "신청중")}</span>
       <button class="del" data-id="${esc(p.id)}" title="삭제">✕</button>
     </div>`).join("") ||
     `<div class="empty-s">신청 중인 공고가 없습니다. 아래에서 추가하세요.</div>`;
@@ -431,7 +446,7 @@ function renderSchedule() {
 
   loadApply().forEach(p => {
     const d = ddayOf(p.deadline);
-    if (d !== null && d >= 0) items.push({ key: p.id, date: p.deadline, d, title: p.title, sub: p.stage || "신청", tp: "신청", href: "" });
+    if (d !== null && d >= 0) items.push({ key: p.id, date: p.deadline, d, title: p.title, sub: p.stage || "신청", tp: "신청", href: "apply.html#" + p.id });
   });
   ANN.forEach(a => {
     const d = ddayOf(a.end_date);
@@ -482,7 +497,16 @@ function searchAll(q) {
       out.push({
         tp: "프로젝트", cls: "tp-prj", title: c.name,
         sub: [c.status, c.region, c.memo].filter(Boolean).join(" · "),
-        href: "manage.html", nw: false,
+        href: "map-manage.html", nw: false,
+      });
+  });
+  loadRun().forEach(p => {
+    const h = [p.name, p.org, p.kind, p.pm].filter(Boolean).join(" ").toLowerCase();
+    if (h.includes(q))
+      out.push({
+        tp: "프로젝트", cls: "tp-prj", title: p.name,
+        sub: [p.status, p.org, "진행 " + runProgress(p) + "%"].filter(Boolean).join(" · "),
+        href: "run.html#" + p.id, nw: false,
       });
   });
   loadApply().forEach(p => {
@@ -491,7 +515,7 @@ function searchAll(q) {
       out.push({
         tp: "신청", cls: "tp-apl", title: p.title,
         sub: [p.stage, p.deadline ? "마감 " + p.deadline : ""].filter(Boolean).join(" · "),
-        href: "", nw: false,
+        href: "apply.html#" + p.id, nw: false,
       });
   });
   return out;

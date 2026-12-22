@@ -60,6 +60,16 @@ a { color: var(--accent); }
 .sb-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
 .sb-nav a.on { background: rgba(255,255,255,.14); color: #fff; font-weight: 600; }
 .sb-nav a .ic { width: 1.2em; text-align: center; }
+.sb-grp {
+  font-size: .66rem; font-weight: 700; letter-spacing: .14em; color: var(--sidebar-dim);
+  padding: 12px 14px 3px; margin-top: 4px;
+}
+.sb-nav a.sub { padding: 8px 14px 8px 22px; font-size: .86rem; margin-left: 4px; position: relative; }
+.sb-nav a.sub::before {
+  content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 1px;
+  background: rgba(255,255,255,.14);
+}
+.sb-nav a.sub.on::before { background: #ffd277; width: 2px; left: 5px; }
 .sb-group { display: flex; flex-direction: column; gap: 2px; }
 .sb-gbtn {
   display: flex; align-items: center; gap: 10px; width: 100%;
@@ -423,7 +433,7 @@ footer.site-foot {
     flex-direction: row; align-items: center; flex-wrap: wrap;
     padding: 10px 14px; gap: 8px;
   }
-  .sb-cap, .sb-foot { display: none; }
+  .sb-cap, .sb-foot, .sb-grp { display: none; }
   .sb-nav {
     margin: 0 0 0 auto; flex-direction: row; gap: 2px;
     overflow-x: auto; max-width: 100%;

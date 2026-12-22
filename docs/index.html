@@ -842,8 +842,8 @@ function openDetail(id) {
         <div class="d-acts">
           <a class="btn primary" href="${esc(a.url)}" target="_blank" rel="noopener">원문 공고 열기</a>
           <button class="btn" data-act="star">${STARS.has(a.id) ? "★ 별표 해제" : "☆ 별표 (홈 일정에 표시)"}</button>
-          <button class="btn" data-act="apply">📝 신청 목록에 추가</button>
-          <button class="btn" data-act="pj">🗂️ 프로젝트로 전환</button>
+          <button class="btn" data-act="apply">📝 신청 관리에 추가</button>
+          <button class="btn" data-act="pj">📊 수행 프로젝트로 전환</button>
         </div>
       </aside>
     </div>`;
@@ -866,19 +866,25 @@ document.getElementById("detail").addEventListener("click", e => {
   } else if (btn.dataset.act === "apply") {
     let l = [];
     try { l = JSON.parse(localStorage.getItem("apply-data-v1")) || []; } catch {}
-    if (l.some(p => p.srcId === a.id)) { btn.textContent = "✓ 이미 신청 목록에 있음"; return; }
+    const ex = l.find(p => p.srcId === a.id);
+    if (ex) { location.href = "apply.html#" + ex.id; return; }
+    const nid = "ap-" + Date.now();
     l.unshift({
-      id: "ap-" + Date.now(), srcId: a.id, title: a.title,
-      deadline: a.end_date || "", stage: "서류 준비", memo: a.organization || "",
+      id: nid, srcId: a.id, title: a.title, org: a.organization || "", url: a.url || "",
+      budget: a.budget ? String(a.budget) : "",
+      deadline: a.end_date || "", stage: "검토중", memo: a.organization || "",
     });
     localStorage.setItem("apply-data-v1", JSON.stringify(l));
-    btn.textContent = "✓ 홈 '신청 중'에 추가됨";
+    btn.textContent = "✓ 신청 관리에 추가됨 — 눌러서 열기";
+    btn.dataset.act = "applyOpen"; btn.dataset.goto = nid;
+  } else if (btn.dataset.act === "applyOpen") {
+    location.href = "apply.html#" + btn.dataset.goto;
   } else if (btn.dataset.act === "pj") {
     localStorage.setItem("pj-prefill-v1", JSON.stringify({
       name: a.title, type: "기관",
       memo: (a.organization || "") + (a.end_date ? " · 마감 " + a.end_date : ""),
     }));
-    location.href = "manage.html";
+    location.href = "run.html";
   }
 });
 function closeDetail() {

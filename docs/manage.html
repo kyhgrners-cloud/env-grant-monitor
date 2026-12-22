@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>리스트 관리 — G-PM</title>
+<title>지도 대상 리스트 — G-PM</title>
 <link rel="stylesheet" href="assets/site.css?v=20261222">
 <script src="assets/auth.js"></script>
 <script>gfGuard();</script>
@@ -14,10 +14,12 @@
 <div class="main">
 <div class="page">
   <div class="page-head">
-    <h1>리스트 관리</h1>
+    <div><h1>지도 대상 리스트</h1>
+      <div class="muted" style="font-size:.8rem">지도에 표시되는 기업·기관·지역 목록입니다. 프로젝트 진행·신청 관리는 사이드바의 <a href="apply.html">신청</a> · <a href="run.html">수행</a> 메뉴를 이용하세요.</div></div>
+    <a class="btn" href="map-manage.html" style="text-decoration:none">← 지도 관리</a>
   </div>
   <div class="panel">
-    <h2 style="font-size:1rem; margin-bottom:8px" id="formTitle">새 관리 대상 추가</h2>
+    <h2 style="font-size:1rem; margin-bottom:8px" id="formTitle">새 지도 대상 추가</h2>
     <form id="form" class="form-grid" onsubmit="return false">
       <input type="hidden" id="f-id">
       <label>유형
@@ -73,23 +75,6 @@
     </table>
     <p class="muted" id="count" style="margin-top:8px; font-size:.82rem"></p>
   </div>
-
-  <script>
-  /* 파인더 '프로젝트로 전환'으로 넘어온 공고를 추가 폼에 미리 채운다 */
-  window.addEventListener("DOMContentLoaded", function () {
-    var p = null;
-    try { p = JSON.parse(localStorage.getItem("pj-prefill-v1")); } catch (e) {}
-    if (!p || !p.name) return;
-    localStorage.removeItem("pj-prefill-v1");
-    document.getElementById("f-type").value = p.type || "기관";
-    document.getElementById("f-name").value = p.name;
-    document.getElementById("f-memo").value = p.memo || "";
-    document.getElementById("f-status").value = "후보";
-    document.getElementById("formTitle").textContent =
-      "파인더에서 가져온 공고 — 확인 후 저장하세요";
-    document.getElementById("f-name").scrollIntoView({ block: "center" });
-  });
-  </script>
 
   <div class="panel muted" style="font-size:.82rem">
     수정 내용은 <b>이 브라우저</b>에 저장됩니다. 공개 사이트(다른 사람·다른 기기)에도 반영하려면
@@ -166,7 +151,7 @@ function clearForm() {
   document.getElementById("f-id").value = "";
   ["f-name", "f-address", "f-memo", "f-lat", "f-lng"].forEach(id =>
     document.getElementById(id).value = "");
-  document.getElementById("formTitle").textContent = "새 관리 대상 추가";
+  document.getElementById("formTitle").textContent = "새 지도 대상 추가";
   document.getElementById("cancelBtn").hidden = true;
 }
 

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프로젝트 관리(수행) — G-PM</title>
+<link rel="stylesheet" href="assets/site.css?v=20261222">
+<link rel="stylesheet" href="assets/pm.css?v=20261222">
+<script src="assets/auth.js"></script>
+<script>gfGuard();</script>
+<style>
+  /* ---- 프로젝트 선택 스트립 ---- */
+  .proj-strip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 6px; }
+  .pj {
+    flex: none; width: 236px; background: var(--card); border: 1px solid var(--line-soft); border-radius: 13px;
+    padding: 12px 14px 11px; cursor: pointer; box-shadow: var(--shadow-1); border-top: 3px solid var(--line);
+  }
+  .pj:hover { border-color: var(--accent); }
+  .pj.on { border-color: var(--accent); border-top-color: var(--accent); box-shadow: 0 4px 16px rgba(13,122,79,.14); background: #fbfefc; }
+  .pj b { display: block; font-size: .86rem; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pj span { display: block; font-size: .7rem; color: var(--muted); margin: 2px 0 8px; }
+  .pj .row { display: flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 700; }
+  .pj .row .bar { flex: 1; }
+  .pj.add { display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 600; font-size: .86rem; border: 1.5px dashed #b6d3c4; background: transparent; box-shadow: none; }
+  .pj.add:hover { background: var(--accent-soft); }
+
+  .proj-head { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .proj-head h2 { font-size: 1.12rem; margin: 0; }
+  .proj-head .ph-m { font-size: .78rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-top: 3px; }
+  .proj-head .ph-m b { color: var(--ink); font-weight: 600; }
+
+  /* ---- 간트 ---- */
+  .g-tool { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .g-tool .sp { flex: 1; }
+  .g-tool select { padding: 6px 10px; font-size: .8rem; border-radius: 8px; }
+  .g-legend { display: flex; gap: 12px; font-size: .7rem; color: var(--muted); align-items: center; }
+  .g-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .g-scroll { overflow: auto; max-height: 68vh; background: #fff; border: 1px solid var(--line); border-radius: 14px; position: relative; }
+  .g-inner { position: relative; }
+  .g-hd { position: sticky; top: 0; z-index: 8; display: flex; background: #f4f8f5; border-bottom: 1px solid var(--line); }
+  .g-hd .g-l { position: sticky; left: 0; z-index: 9; background: #f4f8f5; display: flex; align-items: flex-end; padding: 0 0 8px; font-size: .7rem; color: var(--muted); font-weight: 700; border-right: 1px solid var(--line); }
+  .g-hr { position: relative; }
+  .g-hr .hr { position: relative; height: 22px; }
+  .g-hr .hr > div { position: absolute; top: 0; bottom: 0; font-size: .7rem; font-weight: 600; color: var(--muted); border-left: 1px solid #dde6e0; padding: 3px 6px; overflow: hidden; white-space: nowrap; }
+  .g-hr .hr.yr > div { background: color-mix(in srgb, var(--yc) 16%, #fff); color: var(--yc); border-left: 0; border-right: 2px solid #fff; font-weight: 700; border-radius: 0 0 6px 6px; }
+  .g-hr .hr.u > div { font-weight: 500; }
+  .g-row { display: flex; height: 38px; border-bottom: 1px solid var(--line-soft); }
+  .g-row:hover .g-l, .g-row:hover .g-r { background-color: #f7fbf9; }
+  .g-row.grp .g-l { background: #f6faf7; font-weight: 700; }
+  .g-l { flex: none; position: sticky; left: 0; z-index: 5; background: #fff; display: flex; align-items: center; border-right: 1px solid var(--line); font-size: .78rem; }
+  .g-l > * { flex: none; }
+  .g-l .no { width: 38px; color: var(--muted); text-align: center; font-size: .7rem; }
+  .g-l .nm { width: 218px; display: flex; align-items: center; gap: 4px; cursor: pointer; min-width: 0; padding-right: 6px; }
+  .g-l .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g-l .nm:hover span { color: var(--accent); text-decoration: underline; }
+  .g-l .nm.k { padding-left: 14px; }
+  .g-l .tg { width: 16px; border: 0; background: none; padding: 0; color: var(--muted); font-size: .66rem; cursor: pointer; }
+  .g-l .ow { width: 62px; color: var(--muted); font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g-l .pd { width: 96px; color: var(--muted); font-size: .7rem; }
+  .g-l .pg { width: 76px; display: flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 700; padding-right: 8px; }
+  .g-l .pg .bar { flex: 1; height: 5px; }
+  .g-r { position: relative; overflow: hidden; }
+  .g-lines { position: absolute; top: 0; bottom: 0; z-index: 1; pointer-events: none; }
+  .g-lines i { position: absolute; top: 0; bottom: 0; width: 1px; background: #e9efeb; }
+  .g-lines i.y { background: #cfdad3; }
+  .g-lines .yb { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--yc) 5%, transparent); }
+  .g-lines .td { position: absolute; top: 0; bottom: 0; width: 2px; background: #e5484d; opacity: .75; }
+  .gbar {
+    position: absolute; top: 8px; height: 22px; border-radius: 6px; z-index: 2; cursor: grab; touch-action: none;
+    background: color-mix(in srgb, var(--c) 26%, #fff); border: 1px solid var(--c); user-select: none;
+    display: flex; align-items: center; min-width: 6px;
+  }
+  .gbar:active { cursor: grabbing; }
+  .gbar .gp { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c); opacity: .9; border-radius: 5px 0 0 5px; pointer-events: none; }
+  .gbar .gl { position: relative; padding: 0 7px; font-size: .68rem; font-weight: 700; color: #123; mix-blend-mode: normal; pointer-events: none; white-space: nowrap; overflow: hidden; }
+  .gbar .rh { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; z-index: 3; }
+  .gbar .rh.l { left: -2px; } .gbar .rh.r { right: -2px; }
+  .gbar.grp { top: 13px; height: 12px; border-radius: 3px; background: #26423a; border: 0; }
+  .gbar.grp .gp { background: #5fc89a; border-radius: 3px 0 0 3px; opacity: 1; }
+  .gbar.grp::before, .gbar.grp::after { content: ""; position: absolute; top: 8px; border: 5px solid transparent; border-top-color: #26423a; }
+  .gbar.grp::before { left: 0; } .gbar.grp::after { right: 0; }
+  .gout { position: absolute; top: 0; height: 38px; display: flex; align-items: center; gap: 5px; font-size: .68rem; color: var(--muted); z-index: 2; pointer-events: none; white-space: nowrap; }
+  .gout .dm { color: #6b46c1; font-size: .75rem; }
+  .st-대기 { --c: #9aaaa2; } .st-진행 { --c: #3b7dd8; } .st-완료 { --c: #0d9060; } .st-지연 { --c: #dc4a4a; } .st-보류 { --c: #d9a514; }
+  .g-tip { position: fixed; z-index: 99; background: #14372a; color: #fff; font-size: .72rem; padding: 4px 9px; border-radius: 6px; pointer-events: none; }
+
+  /* ---- 진행·이슈 ---- */
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .lg-i { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+  .lg-i:last-child { border: 0; }
+  .lg-d { width: 50px; flex: none; text-align: center; line-height: 1.2; }
+  .lg-d b { display: block; font-size: .95rem; } .lg-d small { font-size: .64rem; color: var(--muted); }
+  .lg-t { flex: 1; min-width: 0; font-size: .83rem; line-height: 1.55; }
+  .lg-t .mt { font-size: .68rem; color: var(--muted); display: flex; gap: 6px; align-items: center; margin-bottom: 2px; flex-wrap: wrap; }
+  .lg-i.auto .lg-t { color: var(--muted); font-size: .78rem; }
+  .lg-t .tx { white-space: pre-wrap; word-break: break-word; }
+  .isu { border: 1px solid var(--line-soft); border-left: 4px solid var(--c, #999); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; background: #fff; }
+  .isu:hover { border-color: var(--accent); border-left-color: var(--c); }
+  .isu.s-긴급 { --c: var(--bad); } .isu.s-높음 { --c: #d98a1b; } .isu.s-보통 { --c: #3b7dd8; } .isu.s-낮음 { --c: #9aaaa2; }
+  .isu.done { opacity: .6; }
+  .isu .tp { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+  .isu b { font-size: .84rem; line-height: 1.4; display: block; }
+  .isu .ds { font-size: .74rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+  /* ---- 개요·연차 ---- */
+  table.yt { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  table.yt th { text-align: left; font-size: .72rem; color: var(--muted); padding: 7px 8px; background: #f1f6f3; }
+  table.yt td { padding: 4px 6px; border-bottom: 1px solid var(--line-soft); }
+  table.yt input { width: 100%; }
+
+  /* ---- 보고서 ---- */
+  .rep-ctl { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .rep-ctl .stk { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 14px; }
+  .chk { display: flex; align-items: center; gap: 7px; font-size: .82rem; padding: 3px 0; }
+  .chk input { accent-color: var(--accent); }
+  .report-wrap { background: #dfe7e2; border-radius: 14px; padding: 22px; overflow: auto; }
+  .paper {
+    background: #fff; width: 794px; max-width: none; margin: 0 auto; padding: 46px 52px 40px;
+    box-shadow: 0 6px 30px rgba(10, 40, 28, .18); font-size: 12px; line-height: 1.55; color: #1a2b24;
+  }
+  .paper h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .paper .rp-sub { font-size: 11.5px; color: #5f7268; margin-bottom: 16px; }
+  .paper .rp-bar { height: 3px; background: linear-gradient(90deg, #0b3d2e, #0d7a4f 60%, #9fd5b9); margin-bottom: 18px; border-radius: 2px; }
+  .paper h2 { font-size: 13.5px; margin: 22px 0 8px; padding-left: 9px; border-left: 4px solid #0d7a4f; line-height: 1.2; }
+  .paper table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 4px; }
+  .paper th, .paper td { border: 1px solid #cfdad3; padding: 5px 8px; text-align: left; vertical-align: top; }
+  .paper th { background: #eef4f1; font-weight: 700; color: #34493f; }
+  .paper td.c, .paper th.c { text-align: center; }
+  .paper tr.g td { background: #f6faf7; font-weight: 700; }
+  .paper .sc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .paper .sc div { border: 1px solid #cfdad3; border-radius: 8px; padding: 8px 10px; }
+  .paper .sc small { display: block; color: #5f7268; font-size: 10px; }
+  .paper .sc b { font-size: 18px; }
+  .paper .pb2 { height: 8px; background: #e6ece8; border-radius: 9px; overflow: hidden; margin: 3px 0 6px; }
+  .paper .pb2 i { display: block; height: 100%; background: #0d7a4f; }
+  .paper .yr { display: flex; align-items: center; gap: 10px; font-size: 11px; margin: 3px 0; }
+  .paper .yr span { width: 150px; flex: none; } .paper .yr .pb2 { flex: 1; margin: 0; } .paper .yr b { width: 40px; text-align: right; }
+  .paper .mg { position: relative; border: 1px solid #cfdad3; border-radius: 6px; overflow: hidden; }
+  .paper .mg .mr { display: flex; height: 17px; border-bottom: 1px solid #edf2ef; font-size: 10px; }
+  .paper .mg .mr:last-child { border-bottom: 0; }
+  .paper .mg .mn { width: 30%; flex: none; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid #cfdad3; line-height: 17px; }
+  .paper .mg .mn.k { padding-left: 16px; color: #34493f; } .paper .mg .mr.h .mn, .paper .mg .mr.h { background: #eef4f1; font-weight: 700; }
+  .paper .mg .mt { position: relative; flex: 1; }
+  .paper .mg .mt b { position: absolute; top: 4px; height: 9px; border-radius: 3px; background: color-mix(in srgb, var(--c) 30%, #fff); border: 1px solid var(--c); }
+  .paper .mg .mt b i { display: block; height: 100%; background: var(--c); }
+  .paper .mg .mt em { position: absolute; top: 0; bottom: 0; width: 1px; background: #e3ebe6; }
+  .paper .mg .mt u { position: absolute; top: 0; bottom: 0; width: 1.5px; background: #e5484d; }
+  .paper .mg .mt s { position: absolute; top: 2px; font-size: 9px; color: #5f7268; text-decoration: none; }
+  .paper .rp-foot { margin-top: 26px; padding-top: 8px; border-top: 1px solid #cfdad3; font-size: 10px; color: #7b8c83; display: flex; justify-content: space-between; }
+  .paper .bd { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 0 6px; border-radius: 9px; background: #eef1ef; }
+  .paper .opn { white-space: pre-wrap; border: 1px solid #cfdad3; border-radius: 8px; padding: 9px 12px; background: #fafcfb; }
+  .paper .sec { break-inside: avoid; }
+  @media (max-width: 1080px) { .two, .rep-ctl { grid-template-columns: 1fr; } .rep-ctl .stk { position: static; } }
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
+<div class="page wide">
+
+  <div class="page-head">
+    <div class="ph-l">
+      <div class="crumb">프로젝트 관리</div>
+      <h1>수행 관리</h1>
+      <div class="sub">연차별 과업 · 간트차트 · 진행도와 이슈 · 보고서</div>
+    </div>
+    <div class="ph-r">
+      <button class="btn-s btn-ghost" id="bkExp" title="이 브라우저의 신청·수행 데이터를 파일로 저장">백업 저장</button>
+      <button class="btn-s btn-ghost" id="bkImp" title="백업 파일 불러오기">백업 불러오기</button>
+      <input type="file" id="bkFile" accept=".json" hidden>
+      <button class="primary" id="newBtn">+ 새 프로젝트</button>
+    </div>
+  </div>
+
+  <div class="proj-strip" id="strip"></div>
+  <div id="ws"></div>
+</div>
+</div>
+</div>
+
+<script src="assets/shell.js?v=20261222"></script>
+<script src="assets/pm.js?v=20261222"></script>
+<script>
+const { esc, dn, ds } = PM;
+const TODAY = () => PM.todayN();
+const LEFT = 38 + 218 + 62 + 96 + 76;
+const YC = ["#0d7a4f", "#2457a7", "#b45309", "#6b46c1", "#0f766e", "#a1305c"];
+const TS_COLOR = { 대기: "#9aaaa2", 진행: "#3b7dd8", 완료: "#0d9060", 지연: "#dc4a4a", 보류: "#d9a514" };
+const SCALE = { week: { ppd: 9, label: "주" }, month: { ppd: 3.2, label: "월" }, quarter: { ppd: 1.15, label: "분기" } };
+
+let RUNS = PM.loadRun();
+let curId = localStorage.getItem("run-cur-v1") || "";
+let tab = "과업·간트";
+let yearF = "all", scale = localStorage.getItem("run-scale-v1") || "month";
+let issueF = "전체";
+const collapsed = {};
+const save = () => PM.saveRun(RUNS);
+const P = () => RUNS.find(r => r.id === curId);
+
+/* ================= 과업 계산 ================= */
+const kidsOf = (p, id) => p.tasks.filter(t => t.parent === id);
+const isGrp = (p, t) => !t.parent && kidsOf(p, t.id).length > 0;
+const dur = (s, e) => Math.max(1, dn(e) - dn(s) + 1);
+
+function eff(p, t) {
+  if (!isGrp(p, t)) return { start: t.start, end: t.end, progress: PM.num(t.progress) };
+  const k = kidsOf(p, t.id).map(c => ({ s: dn(c.start), e: dn(c.end), p: PM.num(c.progress), w: dur(c.start, c.end) }));
+  const w = k.reduce((a, c) => a + c.w, 0);
+  return {
+    start: ds(Math.min(...k.map(c => c.s))), end: ds(Math.max(...k.map(c => c.e))),
+    progress: Math.round(k.reduce((a, c) => a + c.p * c.w, 0) / w),
+  };
+}
+function statusOf(p, t) {
+  const f = eff(p, t);
+  if (t.hold && !isGrp(p, t)) return "보류";
+  if (f.progress >= 100) return "완료";
+  if (dn(f.end) < TODAY()) return "지연";
+  if (f.progress > 0 || dn(f.start) <= TODAY()) return "진행";
+  return "대기";
+}
+const leaves = p => p.tasks.filter(t => !isGrp(p, t));
+function planned(t) {
+  const s = dn(t.start), e = dn(t.end), d = TODAY();
+  return Math.max(0, Math.min(1, (d - s + 1) / (e - s + 1))) * 100;
+}
+function stats(p, from, to) {
+  let L = leaves(p);
+  if (from != null) L = L.filter(t => dn(t.end) >= from && dn(t.start) <= to);
+  const w = L.reduce((a, t) => a + dur(t.start, t.end), 0);
+  const act = w ? L.reduce((a, t) => a + PM.num(t.progress) * dur(t.start, t.end), 0) / w : 0;
+  const pl = w ? L.reduce((a, t) => a + planned(t) * dur(t.start, t.end), 0) / w : 0;
+  return {
+    n: L.length, act: Math.round(act), plan: Math.round(pl), gap: Math.round(act - pl),
+    late: L.filter(t => statusOf(p, t) === "지연").length, done: L.filter(t => statusOf(p, t) === "완료").length,
+  };
+}
+const openIssues = p => p.issues.filter(i => i.status !== "해결");
+function flat(p) {
+  const out = [], tops = p.tasks.filter(t => !t.parent);
+  tops.forEach((t, gi) => {
+    const g = isGrp(p, t);
+    out.push({ t, no: String(gi + 1), lv: 0, g });
+    if (g && !collapsed[t.id]) kidsOf(p, t.id).forEach((c, ci) => out.push({ t: c, no: (gi + 1) + "." + (ci + 1), lv: 1, g: false }));
+  });
+  return out;
+}
+function yearRange(p, key) {
+  if (key === "all") return null;
+  const y = p.years.find(x => x.label === key); return y ? { s: dn(y.start), e: dn(y.end) } : null;
+}
+
+/* ================= 화면: 스트립 / 헤더 ================= */
+function renderStrip() {
+  document.getElementById("strip").innerHTML = RUNS.map(p => {
+    const s = stats(p);
+    return `<div class="pj ${p.id === curId ? "on" : ""}" data-pj="${p.id}">
+      <b>${esc(p.name)}</b><span>${p.start ? PM.ymd(p.start) + " ~ " + PM.ymd(p.end) : "기간 미정"} · ${esc(p.status)}</span>
+      <div class="row"><div class="bar ${s.gap < -10 ? "red" : ""}"><i style="width:${s.act}%"></i></div>${s.act}%</div></div>`;
+  }).join("") + `<div class="pj add" id="addPj">+ 새 프로젝트</div>`;
+}
+function renderWs() {
+  const p = P(), el = document.getElementById("ws");
+  if (!p) {
+    const cand = PM.loadApply().filter(a => a.stage === "선정" && !a.runId);
+    el.innerHTML = `<div class="pcard"><div class="empty-box"><b>${RUNS.length ? "프로젝트를 선택하세요" : "아직 수행 프로젝트가 없습니다"}</b>
+      연구과제·지원사업·컨설팅의 연차별 과업을 만들고, 간트차트로 진행도를 관리하세요.<br>이슈를 기록하고 보고서까지 한 번에 출력할 수 있습니다.
+      <div class="btn-row"><button class="primary" data-newpj>+ 새 프로젝트</button>
+      ${cand.length ? `<button data-newpj="${cand[0].id}">선정된 신청 건에서 가져오기 (${cand.length})</button>` : `<a class="btn" href="apply.html" style="text-decoration:none">신청 관리 보기</a>`}</div></div></div>`;
+    return;
+  }
+  const s = stats(p), left = p.end ? PM.left(p.end) : null;
+  const total = p.start && p.end ? dn(p.end) - dn(p.start) + 1 : 0, el_ = total ? Math.max(0, Math.min(100, Math.round((TODAY() - dn(p.start) + 1) / total * 100))) : 0;
+  el.innerHTML = `
+    <div class="proj-head"><div style="flex:1;min-width:260px"><h2>${esc(p.name)} <span class="pb ts-${p.status === "진행중" ? "진행" : p.status === "완료" ? "완료" : "보류"}">${esc(p.status)}</span></h2>
+      <div class="ph-m"><span>${esc(p.kind)}</span>${p.org ? `<span>주관 <b>${esc(p.org)}</b></span>` : ""}${p.pm ? `<span>PM <b>${esc(p.pm)}</b></span>` : ""}
+      ${p.budget ? `<span>사업비 <b>${esc(p.budget)}</b></span>` : ""}<span>${PM.ymd(p.start)} ~ ${PM.ymd(p.end)}</span></div></div></div>
+    <div class="pm-kpis">
+      <div class="pk"><div class="l">실적 진행률</div><div class="v">${s.act}<small>%</small></div><div class="s">${s.done}/${s.n}개 과업 완료</div></div>
+      <div class="pk blue"><div class="l">계획 진행률 (오늘 기준)</div><div class="v">${s.plan}<small>%</small></div><div class="s">경과 기간 ${el_}%</div></div>
+      <div class="pk ${s.gap < -5 ? "bad" : "purple"}"><div class="l">계획 대비</div><div class="v">${s.gap > 0 ? "+" : ""}${s.gap}<small>%p</small></div><div class="s">${s.n ? (s.gap >= -5 ? "정상 범위" : "지연 주의") : "과업을 등록하세요"}</div></div>
+      <div class="pk ${s.late ? "bad" : ""}"><div class="l">지연 과업</div><div class="v">${s.late}<small>건</small></div><div class="s">종료일 경과·미완료</div></div>
+      <div class="pk amber"><div class="l">미해결 이슈</div><div class="v">${openIssues(p).length}<small>건</small></div><div class="s">${openIssues(p).filter(i => i.sev === "긴급" || i.sev === "높음").length}건 높음 이상</div></div>
+      <div class="pk"><div class="l">${left != null && left < 0 ? "종료 후" : "잔여 기간"}</div><div class="v">${left == null ? "—" : Math.abs(left)}<small>일</small></div><div class="s">${p.end ? PM.ymd(p.end) + " 종료" : ""}</div></div>
+    </div>
+    <div class="pm-tabs" id="tabs">${["과업·간트", "진행·이슈", "보고서", "개요·연차"].map(t =>
+      `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${t}${t === "진행·이슈" ? `<span class="n">${openIssues(p).length}</span>` : t === "과업·간트" ? `<span class="n">${p.tasks.length}</span>` : ""}</button>`).join("")}</div>
+    <div id="tabBody"></div>`;
+  renderTab();
+}
+function renderTab() {
+  if (tab === "과업·간트") renderGanttTab();
+  else if (tab === "진행·이슈") renderLogIssue();
+  else if (tab === "보고서") renderReportTab();
+  else renderSettings();
+}
+function refreshAll() { renderStrip(); renderWs(); }
+function refreshKeep() {  // 탭 내용은 그대로 두고 상단만 갱신
+  renderStrip();
+  const p = P(); if (!p) return;
+  const keep = document.getElementById("tabBody");
+  const scr = document.querySelector(".g-scroll"), sl = scr && scr.scrollLeft, st = scr && scr.scrollTop;
+  renderWs();
+  const nscr = document.querySelector(".g-scroll"); if (nscr && scr) { nscr.scrollLeft = sl; nscr.scrollTop = st; }
+}
+
+/* ================= 간트 ================= */
+function timeRange(p) {
+  const yr = yearRange(p, yearF);
+  let s, e;
+  if (yr) { s = yr.s; e = yr.e; }
+  else {
+    const all = [p.start, p.end, ...p.tasks.flatMap(t => [t.start, t.end])].filter(Boolean).map(dn);
+    s = Math.min(...all); e = Math.max(...all);
+  }
+  const sd = new Date(s * 864e5), ed = new Date(e * 864e5);
+  s = Math.round(Date.UTC(sd.getUTCFullYear(), sd.getUTCMonth(), 1) / 864e5);
+  e = Math.round(Date.UTC(ed.getUTCFullYear(), ed.getUTCMonth() + 1, 0) / 864e5);
+  return { s, e };
+}
+function headerHtml(p, R, ppd) {
+  const W = (R.e - R.s + 1) * ppd, X = n => (n - R.s) * ppd;
+  // 연차 띠
+  const yr = p.years.map((y, i) => ({ y, i, s: Math.max(dn(y.start), R.s), e: Math.min(dn(y.end), R.e) })).filter(o => o.s <= o.e)
+    .map(o => `<div style="left:${X(o.s)}px;width:${(o.e - o.s + 1) * ppd}px;--yc:${YC[o.i % YC.length]}">${esc(o.y.label)}</div>`).join("");
+  // 월
+  const months = [];
+  for (let d = new Date(R.s * 864e5); d.getTime() <= R.e * 864e5; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+    const s = Math.round(d.getTime() / 864e5), e = Math.round(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0) / 864e5);
+    months.push({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, s, e: Math.min(e, R.e) });
+  }
+  let top = "", sub = "";
+  if (scale === "week") {
+    months.forEach(o => top += `<div style="left:${X(o.s)}px;width:${(o.e - o.s + 1) * ppd}px">${o.y}.${String(o.m).padStart(2, "0")}</div>`);
+    for (let n = R.s; n <= R.e; n++) { if (new Date(n * 864e5).getUTCDay() === 1) sub += `<div style="left:${X(n)}px;width:${7 * ppd}px">${new Date(n * 864e5).getUTCDate()}</div>`; }
+  } else {
+    const ys = {}; months.forEach(o => { (ys[o.y] = ys[o.y] || { s: o.s, e: o.e }).e = o.e; });
+    Object.keys(ys).forEach(y => top += `<div style="left:${X(ys[y].s)}px;width:${(ys[y].e - ys[y].s + 1) * ppd}px">${y}년</div>`);
+    if (scale === "month") months.forEach(o => sub += `<div style="left:${X(o.s)}px;width:${(o.e - o.s + 1) * ppd}px">${o.m}월</div>`);
+    else months.filter(o => (o.m - 1) % 3 === 0).forEach(o => {
+      const e = Math.min(R.e, Math.round(Date.UTC(o.y, o.m + 2, 0) / 864e5));
+      sub += `<div style="left:${X(o.s)}px;width:${(e - o.s + 1) * ppd}px">${Math.ceil(o.m / 3)}Q</div>`; });
+  }
+  // 세로선
+  let lines = p.years.map((y, i) => { const s = Math.max(dn(y.start), R.s), e = Math.min(dn(y.end), R.e);
+    return s <= e ? `<div class="yb" style="left:${X(s)}px;width:${(e - s + 1) * ppd}px;--yc:${YC[i % YC.length]}"></div>` : ""; }).join("");
+  months.forEach(o => { lines += `<i class="${o.m === 1 ? "y" : ""}" style="left:${X(o.s)}px"></i>`; });
+  const t = TODAY(); if (t >= R.s && t <= R.e) lines += `<div class="td" style="left:${X(t) + ppd / 2 - 1}px"></div>`;
+  return { W, lines, head: `<div class="g-hd"><div class="g-l" style="width:${LEFT}px;height:68px"><span style="width:38px;text-align:center">No</span><span style="width:218px">과업</span><span style="width:62px">담당</span><span style="width:96px">기간</span><span style="width:76px">진행</span></div>
+    <div class="g-hr" style="width:${W}px"><div class="hr yr">${yr}</div><div class="hr">${top}</div><div class="hr u">${sub}</div></div></div>` };
+}
+function renderGanttTab() {
+  const p = P(), el = document.getElementById("tabBody");
+  if (!p.tasks.length) {
+    el.innerHTML = `<div class="pcard"><div class="empty-box"><b>등록된 과업이 없습니다</b>연차별 과업 틀을 자동으로 만들거나, 과업을 직접 추가해 시작하세요.
+      <div class="btn-row"><button class="primary" data-act="tplTasks">연차별 기본 과업 틀 만들기</button><button data-act="addTask">+ 과업 직접 추가</button></div></div></div>`;
+    return;
+  }
+  const R = timeRange(p), ppd = SCALE[scale].ppd, H = headerHtml(p, R, ppd);
+  let rows = flat(p);
+  const yr = yearRange(p, yearF);
+  if (yr) rows = rows.filter(r => { const f = eff(p, r.t); return dn(f.end) >= yr.s && dn(f.start) <= yr.e; });
+  const X = n => (n - R.s) * ppd;
+  const body = rows.map(({ t, no, lv, g }) => {
+    const f = eff(p, t), st = statusOf(p, t), s = dn(f.start), e = dn(f.end), w = (e - s + 1) * ppd;
+    const label = f.progress + "%";
+    return `<div class="g-row ${g ? "grp" : ""}" data-id="${t.id}">
+      <div class="g-l" style="width:${LEFT}px"><span class="no">${no}</span>
+        <div class="nm ${lv ? "k" : ""}" data-edit="${t.id}">${g ? `<button class="tg" data-tog="${t.id}">${collapsed[t.id] ? "▶" : "▼"}</button>` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span></div>
+        <span class="ow">${esc(t.owner || "")}</span><span class="pd">${PM.md(f.start)}~${PM.md(f.end)}</span>
+        <span class="pg"><div class="bar ${st === "지연" ? "red" : ""}"><i style="width:${f.progress}%"></i></div>${f.progress}</span></div>
+      <div class="g-r" style="width:${H.W}px">
+        <div class="gbar st-${st} ${g ? "grp" : ""}" data-id="${t.id}" data-grp="${g ? 1 : 0}" style="left:${X(s)}px;width:${w}px" title="${esc(t.name)} · ${PM.ymd(f.start)} ~ ${PM.ymd(f.end)}">
+          <div class="gp" style="width:${f.progress}%"></div>${!g && w > 44 ? `<span class="gl">${label}</span>` : ""}
+          ${g ? "" : `<b class="rh l" data-mode="rl"></b><b class="rh r" data-mode="rr"></b>`}</div>
+        <div class="gout" style="left:${X(e) + ppd + 4}px">${w <= 44 || g ? label : ""}${t.deliverable ? ` <span class="dm" title="산출물: ${esc(t.deliverable)}">◆</span> ${esc(t.deliverable)}` : ""}</div>
+      </div></div>`;
+  }).join("");
+  el.innerHTML = `
+    <div class="g-tool">
+      <div class="seg" id="scaleSeg">${Object.keys(SCALE).map(k => `<button data-sc="${k}" class="${k === scale ? "on" : ""}">${SCALE[k].label}</button>`).join("")}</div>
+      <select id="yearSel"><option value="all">전체 연차</option>${p.years.map(y => `<option ${y.label === yearF ? "selected" : ""}>${esc(y.label)}</option>`).join("")}</select>
+      <button class="btn-s" data-act="today">오늘로 이동</button>
+      <div class="g-legend">${Object.keys(TS_COLOR).map(k => `<span><i style="background:${TS_COLOR[k]}"></i>${k}</span>`).join("")}<span><span class="dm" style="color:#6b46c1">◆</span> 산출물</span></div>
+      <div class="sp"></div>
+      <button class="btn-s" data-act="addTask">+ 과업</button>
+      <button class="btn-s" data-act="addSub">+ 세부 과업</button>
+      <button class="btn-s btn-ghost" data-act="csv" title="과업 목록 CSV">CSV</button>
+    </div>
+    <div class="g-scroll" id="gScroll"><div class="g-inner" style="width:${LEFT + H.W}px">${H.head}
+      <div style="position:relative"><div class="g-lines" style="left:${LEFT}px;width:${H.W}px">${H.lines}</div>${body ||
+        `<div class="muted" style="padding:30px;text-align:center;font-size:.84rem">선택한 연차에 해당하는 과업이 없습니다.</div>`}</div></div></div>
+    <p class="muted" style="font-size:.72rem; margin-top:8px">막대를 끌어 일정을 옮기고, 양쪽 끝을 끌어 기간을 조정합니다. 막대나 과업명을 누르면 진행률·산출물을 편집할 수 있습니다. 상위 과업은 세부 과업에서 자동 집계됩니다.</p>`;
+  const sc = document.getElementById("gScroll");
+  const t = TODAY();
+  if (t >= R.s && t <= R.e) sc.scrollLeft = Math.max(0, X(t) - 160);
+  window._g = { R, ppd };
+}
+
+/* 드래그 이동·크기 조절 */
+let drag = null;
+const tip = document.createElement("div"); tip.className = "g-tip"; tip.hidden = true; document.body.appendChild(tip);
+document.addEventListener("pointerdown", e => {
+  const bar = e.target.closest(".gbar"); if (!bar || !document.getElementById("gScroll")) return;
+  const p = P(), t = p.tasks.find(x => x.id === bar.dataset.id), f = eff(p, t);
+  drag = { bar, t, mode: e.target.dataset.mode || "move", x0: e.clientX, s: dn(f.start), e: dn(f.end), moved: false, grp: bar.dataset.grp === "1",
+    l0: parseFloat(bar.style.left), w0: parseFloat(bar.style.width) };
+  bar.setPointerCapture(e.pointerId); e.preventDefault();
+});
+document.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x0; if (Math.abs(dx) > 3) drag.moved = true; if (!drag.moved) return;
+  const ppd = window._g.ppd, dd = Math.round(dx / ppd);
+  let s = drag.s, en = drag.e;
+  if (drag.mode === "move") { s += dd; en += dd; } else if (drag.mode === "rl") s = Math.min(s + dd, en); else en = Math.max(en + dd, s);
+  drag.ns = s; drag.ne = en;
+  drag.bar.style.left = (drag.l0 + (s - drag.s) * ppd) + "px"; drag.bar.style.width = ((en - s + 1) * ppd) + "px";
+  tip.hidden = false; tip.textContent = PM.ymd(ds(s)) + " ~ " + PM.ymd(ds(en)) + " (" + (en - s + 1) + "일)";
+  tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY - 30) + "px";
+});
+document.addEventListener("pointerup", () => {
+  if (!drag) return;
+  const d = drag; drag = null; tip.hidden = true;
+  if (!d.moved) { openTask(d.t.id); return; }
+  if (d.ns == null) return;
+  const p = P();
+  if (d.grp) { const sh = d.ns - d.s; kidsOf(p, d.t.id).forEach(c => { c.start = ds(dn(c.start) + sh); c.end = ds(dn(c.end) + sh); }); }
+  else { d.t.start = ds(d.ns); d.t.end = ds(d.ne); }
+  save(); refreshKeep(); PM.toast("일정을 변경했습니다");
+});
+
+/* ================= 과업 편집 ================= */
+function openTask(id, pre) {
+  const p = P(), t = id ? p.tasks.find(x => x.id === id) : null, hasKids = t && kidsOf(p, t.id).length > 0;
+  pre = pre || {};
+  const tops = p.tasks.filter(x => !x.parent && (!t || x.id !== t.id));
+  const f = t ? eff(p, t) : null;
+  const pj0 = p.start && dn(p.start) > TODAY() ? p.start : (p.end && dn(p.end) < TODAY() ? p.start : PM.todayS());
+  const par = pre.parent ? p.tasks.find(x => x.id === pre.parent) : null;
+  const ds0 = t ? t.start : (par ? eff(p, par).start : pj0);
+  const de0 = t ? t.end : (par ? eff(p, par).end : PM.ds(dn(pj0) + 29));
+  PM.dialog({
+    title: t ? "과업 편집" : (pre.parent ? "세부 과업 추가" : "과업 추가"),
+    body: `<div class="fgrid">
+      <label class="fld full">과업명 *<input type="text" id="tName" value="${esc(t ? t.name : "")}" placeholder="예: 시제품 설계·제작"></label>
+      <label class="fld">상위 과업<select id="tPar"><option value="">— 최상위 과업 —</option>${tops.map(x =>
+        `<option value="${x.id}" ${(t ? t.parent : pre.parent) === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <label class="fld">담당<input type="text" id="tOwn" value="${esc(t ? t.owner : "")}"></label>
+      <label class="fld">시작일<input type="date" id="tS" value="${hasKids ? f.start : ds0}" ${hasKids ? "disabled" : ""}></label>
+      <label class="fld">종료일<input type="date" id="tE" value="${hasKids ? f.end : de0}" ${hasKids ? "disabled" : ""}></label>
+      <label class="fld full">진행률 <span id="tPv" style="color:var(--accent);font-weight:700">${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}%</span>
+        <input type="range" id="tP" min="0" max="100" step="5" value="${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}" ${hasKids ? "disabled" : ""}></label>
+      <label class="fld full">산출물 (보고서·시제품·논문 등)<input type="text" id="tDel" value="${esc(t ? t.deliverable || "" : "")}"></label>
+      <label class="fld full">비고<textarea id="tNote" style="min-height:60px">${esc(t ? t.note || "" : "")}</textarea></label>
+      ${hasKids ? "" : `<label class="chk full"><input type="checkbox" id="tHold" ${t && t.hold ? "checked" : ""}> 보류 (일정 지연으로 계산하지 않음)</label>`}
+    </div>${hasKids ? `<p class="muted" style="font-size:.74rem;margin-top:8px">세부 과업이 ${kidsOf(p, t.id).length}개 있어 기간·진행률은 하위 과업에서 자동 계산됩니다.</p>` : ""}`,
+    buttons: [
+      ...(t ? [{ label: "삭제", cls: "danger left", left: true, onClick: (root, close) => {
+        if (!confirm("'" + t.name + "'" + (hasKids ? " 과 세부 과업 " + kidsOf(p, t.id).length + "개를" : "을(를)") + " 삭제할까요?")) return;
+        p.tasks = p.tasks.filter(x => x.id !== t.id && x.parent !== t.id); save(); close(); refreshAll(); } }] : []),
+      { label: "취소" },
+      { label: "저장", cls: "primary", onClick: (root, close) => {
+        const name = PM.v(root, "tName"); if (!name) { root.querySelector("#tName").focus(); return; }
+        const s = root.querySelector("#tS").value, e = root.querySelector("#tE").value;
+        if (!hasKids && (!s || !e || dn(s) > dn(e))) { PM.toast("시작일·종료일을 확인하세요"); return; }
+        const o = t || { id: PM.uid("t") };
+        const oldP = t ? PM.num(t.progress) : 0, newP = hasKids ? oldP : +root.querySelector("#tP").value;
+        Object.assign(o, { name, parent: root.querySelector("#tPar").value || "", owner: PM.v(root, "tOwn"),
+          deliverable: PM.v(root, "tDel"), note: PM.v(root, "tNote") });
+        if (!hasKids) { o.start = s; o.end = e; o.progress = newP; o.hold = root.querySelector("#tHold").checked; }
+        if (!t) p.tasks.push(o);
+        else if (!hasKids && oldP !== newP)
+          p.logs.unshift({ id: PM.uid("l"), date: PM.todayS(), task: o.id, auto: true, author: PM.user(), text: "「" + name + "」 진행률 " + oldP + "% → " + newP + "%" });
+        save(); close(); refreshAll();
+      } }],
+    onOpen: root => root.querySelector("#tP").addEventListener("input", e => root.querySelector("#tPv").textContent = e.target.value + "%"),
+  });
+}
+function tplTasks(p) {
+  p.years.forEach((y, i) => {
+    const s = dn(y.start), e = dn(y.end), len = e - s + 1, a = Math.max(7, Math.round(len * .12)), r = Math.max(14, Math.round(len * .1));
+    const g = { id: PM.uid("t"), parent: "", name: y.label + " 수행", owner: p.pm, start: y.start, end: y.end, progress: 0 };
+    p.tasks.push(g);
+    [[i === 0 ? "사업 착수·협약·계획 수립" : y.label + " 계획 수립", s, s + a - 1, "연차 수행계획서"],
+     ["세부 과업 수행", s + a, e - r - 1, ""], [y.label + " 결과 정리·보고", e - r, e, "연차 결과보고서"]]
+      .forEach(([n, a1, b1, d]) => p.tasks.push({ id: PM.uid("t"), parent: g.id, name: n, owner: p.pm, start: ds(a1), end: ds(Math.max(a1, b1)), progress: 0, deliverable: d }));
+  });
+}
+
+/* ================= 진행·이슈 ================= */
+function taskOpts(p, v) { return `<option value="">전체/해당 없음</option>` + p.tasks.map(t => `<option value="${t.id}" ${t.id === v ? "selected" : ""}>${esc(t.name)}</option>`).join(""); }
+function renderLogIssue() {
+  const p = P(), el = document.getElementById("tabBody");
+  const logs = p.logs.slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  const iss = p.issues.filter(i => issueF === "전체" || i.status === issueF)
+    .sort((a, b) => (a.status === "해결") - (b.status === "해결") || ["긴급", "높음", "보통", "낮음"].indexOf(a.sev) - ["긴급", "높음", "보통", "낮음"].indexOf(b.sev));
+  const tn = id => { const t = p.tasks.find(x => x.id === id); return t ? t.name : ""; };
+  el.innerHTML = `<div class="two">
+    <div class="pcard"><div class="pcard-h"><h2>진행 기록</h2><span class="muted" style="font-size:.74rem">${p.logs.length}건</span></div><div class="pcard-b">
+      <div class="fgrid" style="grid-template-columns:130px minmax(0,1fr)">
+        <label class="fld">날짜<input type="date" id="lgD" value="${PM.todayS()}"></label>
+        <label class="fld">관련 과업<select id="lgT">${taskOpts(p, "")}</select></label>
+        <label class="fld full"><textarea id="lgX" placeholder="이번 주 수행 내용, 협의 사항, 결정 사항 …" style="min-height:68px"></textarea></label></div>
+      <div style="display:flex;justify-content:flex-end;margin:8px 0 6px"><button class="primary btn-s" data-act="addLog">기록 추가</button></div>
+      ${logs.map(l => { const d = /\d{4}-(\d{2})-(\d{2})/.exec(l.date) || [0, "", ""];
+        return `<div class="lg-i ${l.auto ? "auto" : ""}"><div class="lg-d"><b>${d[2]}</b><small>${d[1]}월</small></div>
+        <div class="lg-t"><div class="mt">${l.auto ? '<span class="pb ts-대기">자동</span>' : ""}${l.task && tn(l.task) ? `<span class="pb ts-진행">${esc(tn(l.task))}</span>` : ""}${l.author ? esc(l.author) : ""}
+          <button class="iconbtn" data-dlg="${l.id}" title="삭제" style="margin-left:auto">✕</button></div><div class="tx">${esc(l.text)}</div></div></div>`; }).join("") ||
+        `<div class="muted" style="font-size:.82rem;padding:14px 2px">아직 진행 기록이 없습니다. 과업 진행률을 바꾸면 자동으로도 기록됩니다.</div>`}
+    </div></div>
+    <div class="pcard"><div class="pcard-h"><h2>이슈 관리</h2>
+      <div class="seg">${["전체", "열림", "조치중", "해결"].map(k => `<button data-if="${k}" class="${k === issueF ? "on" : ""}">${k}</button>`).join("")}</div>
+      <button class="primary btn-s" data-act="addIssue">+ 이슈</button></div><div class="pcard-b">
+      ${iss.map(i => `<div class="isu s-${i.sev} ${i.status === "해결" ? "done" : ""}" data-issue="${i.id}">
+        <div class="tp"><span class="pb sv-${i.sev}">${i.sev}</span><span class="pb is-${i.status}">${i.status}</span>
+          ${i.task && tn(i.task) ? `<span class="muted" style="font-size:.7rem">${esc(tn(i.task))}</span>` : ""}
+          <span class="muted" style="font-size:.7rem;margin-left:auto">${PM.md(i.date)} 등록${i.owner ? " · " + esc(i.owner) : ""}${i.due && i.status !== "해결" ? " · 기한 " + PM.md(i.due) : ""}</span></div>
+        <b>${esc(i.title)}</b>${i.action ? `<div class="ds">조치: ${esc(i.action)}</div>` : i.desc ? `<div class="ds">${esc(i.desc)}</div>` : ""}</div>`).join("") ||
+        `<div class="muted" style="font-size:.82rem;padding:14px 2px">${p.issues.length ? "해당 상태의 이슈가 없습니다." : "등록된 이슈가 없습니다. 지연·리스크·협의 필요 사항을 기록하세요."}</div>`}
+    </div></div></div>`;
+}
+function openIssue(id) {
+  const p = P(), i = id ? p.issues.find(x => x.id === id) : null;
+  PM.dialog({
+    title: i ? "이슈 편집" : "이슈 등록", wide: true,
+    body: `<div class="fgrid">
+      <label class="fld full">제목 *<input type="text" id="iT" value="${esc(i ? i.title : "")}" placeholder="예: 시료 수급 지연으로 시험 일정 차질"></label>
+      <label class="fld">심각도<select id="iSv">${["낮음", "보통", "높음", "긴급"].map(x => `<option ${(i ? i.sev : "보통") === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="fld">상태<select id="iSt">${["열림", "조치중", "해결"].map(x => `<option ${(i ? i.status : "열림") === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="fld">관련 과업<select id="iTk">${taskOpts(p, i ? i.task : "")}</select></label>
+      <label class="fld">담당<input type="text" id="iOw" value="${esc(i ? i.owner : PM.user())}"></label>
+      <label class="fld">등록일<input type="date" id="iD" value="${i ? i.date : PM.todayS()}"></label>
+      <label class="fld">조치 기한<input type="date" id="iDue" value="${i ? i.due || "" : ""}"></label>
+      <label class="fld full">내용·영향<textarea id="iDs">${esc(i ? i.desc || "" : "")}</textarea></label>
+      <label class="fld full">조치 내용·결과<textarea id="iAc">${esc(i ? i.action || "" : "")}</textarea></label></div>`,
+    buttons: [
+      ...(i ? [{ label: "삭제", cls: "danger", left: true, onClick: (r, close) => { if (!confirm("이 이슈를 삭제할까요?")) return;
+        p.issues = p.issues.filter(x => x.id !== i.id); save(); close(); refreshKeep(); } }] : []),
+      { label: "취소" },
+      { label: "저장", cls: "primary", onClick: (root, close) => {
+        const title = PM.v(root, "iT"); if (!title) { root.querySelector("#iT").focus(); return; }
+        const o = i || { id: PM.uid("i") };
+        const st = root.querySelector("#iSt").value;
+        Object.assign(o, { title, sev: root.querySelector("#iSv").value, status: st, task: root.querySelector("#iTk").value,
+          owner: PM.v(root, "iOw"), date: root.querySelector("#iD").value || PM.todayS(), due: root.querySelector("#iDue").value,
+          desc: PM.v(root, "iDs"), action: PM.v(root, "iAc") });
+        if (st === "해결" && !o.resolved) o.resolved = PM.todayS(); if (st !== "해결") o.resolved = "";
+        if (!i) p.issues.push(o);
+        save(); close(); refreshKeep();
+      } }],
+  });
+}
+
+/* ================= 개요·연차 ================= */
+function renderSettings() {
+  const p = P(), el = document.getElementById("tabBody");
+  const linked = p.fromApplyId && PM.loadApply().find(a => a.id === p.fromApplyId);
+  el.innerHTML = `<div class="two">
+    <div class="pcard"><div class="pcard-h"><h2>프로젝트 정보</h2></div><div class="pcard-b"><div class="fgrid">
+      <label class="fld full">프로젝트명<input type="text" data-f="name" value="${esc(p.name)}"></label>
+      <label class="fld">주관기관<input type="text" data-f="org" value="${esc(p.org)}"></label>
+      <label class="fld">유형<select data-f="kind">${["연구과제", "지원사업", "컨설팅", "기타"].map(x => `<option ${p.kind === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="fld">총사업비<input type="text" data-f="budget" value="${esc(p.budget)}" placeholder="예: 3억원"></label>
+      <label class="fld">PM(책임자)<input type="text" data-f="pm" value="${esc(p.pm)}"></label>
+      <label class="fld">시작일<input type="date" data-f="start" value="${esc(p.start)}"></label>
+      <label class="fld">종료일<input type="date" data-f="end" value="${esc(p.end)}"></label>
+      <label class="fld">상태<select data-f="status">${["진행중", "완료", "보류"].map(x => `<option ${p.status === x ? "selected" : ""}>${x}</option>`).join("")}</select></label></div>
+      ${linked ? `<p style="font-size:.78rem;margin-top:12px">신청 건 연결: <a href="apply.html#${linked.id}">${esc(linked.title)}</a></p>` : ""}
+      <div class="dr-actions" style="margin-top:16px"><button class="btn-s danger" data-act="delPj">이 프로젝트 삭제</button></div></div></div>
+    <div class="pcard"><div class="pcard-h"><h2>연차 구분</h2><button class="btn-s" data-act="autoYears">기간으로 자동 분할</button><button class="btn-s" data-act="addYear">+ 연차</button></div><div class="pcard-b">
+      <table class="yt"><thead><tr><th>연차명</th><th>시작</th><th>종료</th><th>연차 사업비</th><th></th></tr></thead><tbody>
+      ${p.years.map((y, i) => `<tr data-yi="${i}"><td><input type="text" data-y="label" value="${esc(y.label)}"></td>
+        <td><input type="date" data-y="start" value="${esc(y.start)}"></td><td><input type="date" data-y="end" value="${esc(y.end)}"></td>
+        <td><input type="text" data-y="budget" value="${esc(y.budget || "")}"></td><td><button class="iconbtn" data-dy="${i}">✕</button></td></tr>`).join("") ||
+        `<tr><td colspan="5" class="muted" style="padding:16px;text-align:center">연차가 없습니다. 자동 분할을 눌러 보세요.</td></tr>`}</tbody></table>
+      <p class="muted" style="font-size:.72rem;margin-top:10px">연차는 간트차트의 색 띠, 연차별 필터, 보고서의 연차별 진행률에 쓰입니다. 연차를 바꾼 뒤 과업을 다시 만들려면 '과업·간트' 탭에서 직접 추가하세요.</p>
+    </div></div></div>`;
+}
+
+/* ================= 보고서 ================= */
+const REP = { range: "all", from: "", to: "", sec: { gantt: 1, tasks: 1, logs: 1, issues: 1, next: 1 }, type: "진행 보고서" };
+function renderReportTab() {
+  const p = P(), el = document.getElementById("tabBody");
+  el.innerHTML = `<div class="rep-ctl"><div class="stk">
+      <div class="pcard"><div class="pcard-h"><h2>보고서 설정</h2></div><div class="pcard-b">
+        <label class="fld">보고서 종류<select id="rType">${["진행 보고서", "연차 보고서", "중간 보고서", "최종 보고서"].map(x => `<option ${REP.type === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+        <label class="fld" style="margin-top:10px">대상 기간<select id="rRange"><option value="all">전체 기간</option>
+          ${p.years.map(y => `<option value="${esc(y.label)}" ${REP.range === y.label ? "selected" : ""}>${esc(y.label)}</option>`).join("")}<option value="custom" ${REP.range === "custom" ? "selected" : ""}>직접 지정</option></select></label>
+        <div class="fgrid" id="rCustom" style="margin-top:8px" ${REP.range === "custom" ? "" : "hidden"}><label class="fld">시작<input type="date" id="rFrom" value="${REP.from}"></label><label class="fld">종료<input type="date" id="rTo" value="${REP.to}"></label></div>
+        <div class="hint-t" style="margin-top:14px">포함 항목</div>
+        ${[["gantt", "간트 요약"], ["tasks", "과업별 진행표"], ["logs", "기간 내 진행 기록"], ["issues", "이슈 현황"], ["next", "향후 30일 계획"]].map(([k, l]) =>
+          `<label class="chk"><input type="checkbox" data-sec="${k}" ${REP.sec[k] ? "checked" : ""}> ${l}</label>`).join("")}
+        <label class="fld" style="margin-top:12px">종합 의견 (보고서에 표시)<textarea id="rOpn" placeholder="전체 진행 상황 평가, 건의 사항 등">${esc(p.reportNote || "")}</textarea></label>
+      </div></div>
+      <div class="pcard"><div class="pcard-b" style="display:flex;flex-direction:column;gap:8px">
+        <button class="primary" data-act="print">인쇄 · PDF로 저장</button>
+        <button data-act="saveHtml">HTML 파일로 저장</button>
+        <button data-act="copyTxt">요약 텍스트 복사</button>
+        <p class="muted" style="font-size:.72rem;margin:0">인쇄 창에서 '대상 프린터'를 'PDF로 저장'으로 선택하면 PDF 파일이 됩니다.</p></div></div>
+    </div><div class="report-wrap"><div class="paper" id="paper"></div></div></div>`;
+  drawReport();
+}
+function repRange(p) {
+  if (REP.range === "all") return { s: dn(p.start), e: dn(p.end), label: PM.ymd(p.start) + " ~ " + PM.ymd(p.end) };
+  if (REP.range === "custom") { const s = dn(REP.from) ?? dn(p.start), e = dn(REP.to) ?? dn(p.end); return { s, e, label: PM.ymd(ds(s)) + " ~ " + PM.ymd(ds(e)) }; }
+  const y = p.years.find(x => x.label === REP.range) || { start: p.start, end: p.end, label: "" };
+  return { s: dn(y.start), e: dn(y.end), label: y.label + " (" + PM.ymd(y.start) + " ~ " + PM.ymd(y.end) + ")" };
+}
+function miniGantt(p, rg) {
+  const rows = []; p.tasks.filter(t => !t.parent).forEach(t => { rows.push({ t, k: 0 }); if (isGrp(p, t)) kidsOf(p, t.id).forEach(c => rows.push({ t: c, k: 1 })); });
+  const vis = rows.filter(({ t }) => { const f = eff(p, t); return dn(f.end) >= rg.s && dn(f.start) <= rg.e; });
+  const s0 = rg.s, tot = rg.e - rg.s + 1, pc = n => Math.max(0, Math.min(100, (n - s0) / tot * 100));
+  let ticks = "", lab = "";
+  for (let d = new Date(s0 * 864e5), c = 0; d.getTime() <= rg.e * 864e5; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)), c++) {
+    const n = Math.round(d.getTime() / 864e5); if (n < s0) continue;
+    ticks += `<em style="left:${pc(n)}%"></em>`;
+    if (d.getUTCMonth() % 3 === 0 || c === 0) lab += `<s style="left:${pc(n) + .3}%">${String(d.getUTCFullYear()).slice(2)}.${String(d.getUTCMonth() + 1).padStart(2, "0")}</s>`;
+  }
+  const td = TODAY(), tl = td >= rg.s && td <= rg.e ? `<u style="left:${pc(td)}%"></u>` : "";
+  return `<div class="mg"><div class="mr h"><div class="mn">과업</div><div class="mt">${ticks}${lab}${tl}</div></div>${vis.map(({ t, k }) => {
+    const f = eff(p, t), st = statusOf(p, t), a = pc(dn(f.start)), b = pc(dn(f.end) + 1);
+    return `<div class="mr"><div class="mn ${k ? "k" : ""}" style="${k ? "" : "font-weight:700"}">${esc(t.name)}</div><div class="mt">${ticks}${tl}
+      <b style="left:${a}%;width:${Math.max(.8, b - a)}%;--c:${TS_COLOR[st]}"><i style="width:${f.progress}%"></i></b></div></div>`; }).join("")}</div>`;
+}
+const stBd = st => `<span class="bd" style="background:color-mix(in srgb, ${TS_COLOR[st]} 22%, #fff);color:#123">${st}</span>`;
+function reportHtml(p) {
+  const rg = repRange(p), td = TODAY(), S = stats(p, rg.s, rg.e), all = stats(p);
+  const logs = p.logs.filter(l => { const d = dn(l.date); return d >= rg.s && d <= rg.e; }).sort((a, b) => a.date < b.date ? -1 : 1);
+  const tn = id => { const t = p.tasks.find(x => x.id === id); return t ? t.name : ""; };
+  const issues = p.issues.filter(i => i.status !== "해결" || (dn(i.date) >= rg.s && dn(i.date) <= rg.e));
+  const nxt = leaves(p).filter(t => statusOf(p, t) !== "완료" && dn(t.end) >= td && dn(t.start) <= td + 30).sort((a, b) => a.start < b.start ? -1 : 1);
+  let n = 0; const H = t => `<h2>${++n}. ${t}</h2>`;
+  const yrRows = p.years.map(y => { const st = stats(p, dn(y.start), dn(y.end)); return `<div class="yr"><span>${esc(y.label)} (${PM.md(y.start)}~${PM.md(y.end)})</span><div class="pb2"><i style="width:${st.act}%"></i></div><b>${st.act}%</b></div>`; }).join("");
+  return `<h1>${esc(p.name)}</h1><div class="rp-sub">${esc(REP.type)} · 대상 기간 ${rg.label} · 기준일 ${PM.ymd(PM.todayS())}${PM.user() ? " · 작성 " + esc(PM.user()) : ""}</div><div class="rp-bar"></div>
+  <div class="sec">${H("사업 개요")}<table>
+    <tr><th style="width:15%">사업명</th><td colspan="3">${esc(p.name)}</td></tr>
+    <tr><th>주관기관</th><td style="width:35%">${esc(p.org || "—")}</td><th style="width:15%">유형</th><td>${esc(p.kind)}</td></tr>
+    <tr><th>수행기간</th><td>${PM.ymd(p.start)} ~ ${PM.ymd(p.end)}</td><th>총사업비</th><td>${esc(p.budget || "—")}</td></tr>
+    <tr><th>책임자(PM)</th><td>${esc(p.pm || "—")}</td><th>연차 구성</th><td>${p.years.map(y => esc(y.label)).join(", ") || "—"}</td></tr></table></div>
+  <div class="sec">${H("총괄 진행 현황")}<div class="sc">
+    <div><small>실적 진행률 (대상 기간)</small><b>${S.act}%</b></div><div><small>계획 진행률 (오늘 기준)</small><b>${S.plan}%</b></div>
+    <div><small>계획 대비</small><b style="color:${S.gap < -5 ? "#b91c1c" : "#0d7a4f"}">${S.gap > 0 ? "+" : ""}${S.gap}%p</b></div><div><small>지연 과업 / 전체</small><b>${S.late} / ${S.n}</b></div></div>
+    <div class="yr"><span><b>전체 사업</b></span><div class="pb2"><i style="width:${all.act}%"></i></div><b>${all.act}%</b></div>${yrRows}
+    ${p.reportNote ? `<div style="margin-top:10px"><b style="font-size:11px">종합 의견</b><div class="opn" style="margin-top:4px">${esc(p.reportNote)}</div></div>` : ""}</div>
+  ${REP.sec.gantt && p.tasks.length ? `<div class="sec">${H("간트 요약")}${miniGantt(p, rg)}<div style="font-size:9.5px;color:#7b8c83;margin-top:4px">막대 안 진한 부분이 진행률, 붉은 선이 오늘입니다.</div></div>` : ""}
+  ${REP.sec.tasks ? `<div class="sec">${H("과업별 진행 현황")}<table><thead><tr><th>과업</th><th style="width:11%">담당</th><th style="width:19%">기간</th><th class="c" style="width:9%">진행률</th><th class="c" style="width:8%">상태</th><th style="width:20%">산출물</th></tr></thead><tbody>
+    ${p.tasks.filter(t => !t.parent).map(t => [t, ...kidsOf(p, t.id)]).flat().map(t => { const f = eff(p, t), g = isGrp(p, t);
+      return `<tr class="${g ? "g" : ""}"><td style="${t.parent ? "padding-left:18px" : ""}">${esc(t.name)}</td><td>${esc(t.owner || "")}</td><td>${PM.ymd(f.start)} ~ ${PM.md(f.end)}</td><td class="c">${f.progress}%</td><td class="c">${stBd(statusOf(p, t))}</td><td>${esc(t.deliverable || "")}</td></tr>`; }).join("") ||
+      `<tr><td colspan="6" style="color:#7b8c83">등록된 과업이 없습니다.</td></tr>`}</tbody></table></div>` : ""}
+  ${REP.sec.logs ? `<div class="sec">${H("기간 내 진행 기록")}<table><thead><tr><th style="width:12%">일자</th><th style="width:22%">관련 과업</th><th>내용</th></tr></thead><tbody>${
+    logs.map(l => `<tr><td>${PM.ymd(l.date)}</td><td>${esc(tn(l.task))}</td><td style="white-space:pre-wrap">${esc(l.text)}</td></tr>`).join("") || `<tr><td colspan="3" style="color:#7b8c83">해당 기간의 기록이 없습니다.</td></tr>`}</tbody></table></div>` : ""}
+  ${REP.sec.issues ? `<div class="sec">${H("이슈 현황")}<table><thead><tr><th>이슈</th><th class="c" style="width:8%">심각도</th><th class="c" style="width:8%">상태</th><th style="width:10%">담당</th><th style="width:34%">조치 내용</th></tr></thead><tbody>${
+    issues.map(i => `<tr><td><b>${esc(i.title)}</b><div style="color:#5f7268;font-size:10px">${PM.ymd(i.date)} 등록${i.task && tn(i.task) ? " · " + esc(tn(i.task)) : ""}</div></td><td class="c">${i.sev}</td><td class="c">${i.status}</td><td>${esc(i.owner || "")}</td><td style="white-space:pre-wrap">${esc(i.action || "")}</td></tr>`).join("") ||
+      `<tr><td colspan="5" style="color:#7b8c83">보고할 이슈가 없습니다.</td></tr>`}</tbody></table></div>` : ""}
+  ${REP.sec.next ? `<div class="sec">${H("향후 30일 수행 계획")}<table><thead><tr><th>과업</th><th style="width:13%">담당</th><th style="width:25%">기간</th><th class="c" style="width:10%">현재 진행률</th></tr></thead><tbody>${
+    nxt.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.owner || "")}</td><td>${PM.ymd(t.start)} ~ ${PM.md(t.end)}</td><td class="c">${PM.num(t.progress)}%</td></tr>`).join("") || `<tr><td colspan="4" style="color:#7b8c83">향후 30일 내 예정된 과업이 없습니다.</td></tr>`}</tbody></table></div>` : ""}
+  <div class="rp-foot"><span>G-PM · Green Project Management</span><span>${PM.ymd(PM.todayS())} 생성</span></div>`;
+}
+function drawReport() { const p = P(), el = document.getElementById("paper"); if (el) el.innerHTML = reportHtml(p); }
+function reportCss() { return [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } }).map(r => r.cssText).filter(t => /\.paper|:root/.test(t)).join("\n"); }
+
+/* ================= 새 프로젝트 ================= */
+function newProject(fromApplyId) {
+  let pre = {};
+  const ap = fromApplyId && PM.loadApply().find(a => a.id === fromApplyId);
+  if (ap) pre = { name: ap.title, org: ap.org, budget: ap.budget, pm: ap.owner };
+  else { let f = null; try { f = JSON.parse(localStorage.getItem("pj-prefill-v1")); } catch (e) {} if (f && f.name) { localStorage.removeItem("pj-prefill-v1"); pre = { name: f.name, org: (f.memo || "").split(" · 마감")[0] }; } }
+  const applies = PM.loadApply().filter(a => a.stage === "선정" && !a.runId);
+  PM.dialog({
+    title: "새 수행 프로젝트", wide: true,
+    body: `${applies.length ? `<label class="fld" style="margin-bottom:12px">신청 건에서 가져오기 (선정된 건)<select id="nAp"><option value="">— 직접 입력 —</option>${applies.map(a => `<option value="${a.id}" ${a.id === fromApplyId ? "selected" : ""}>${esc(a.title)}</option>`).join("")}</select></label>` : ""}
+      <div class="fgrid"><label class="fld full">프로젝트명 *<input type="text" id="nName" value="${esc(pre.name || "")}"></label>
+      <label class="fld">주관기관<input type="text" id="nOrg" value="${esc(pre.org || "")}"></label>
+      <label class="fld">유형<select id="nKind"><option>연구과제</option><option>지원사업</option><option>컨설팅</option><option>기타</option></select></label>
+      <label class="fld">총사업비<input type="text" id="nBud" value="${esc(pre.budget || "")}"></label>
+      <label class="fld">PM(책임자)<input type="text" id="nPm" value="${esc(pre.pm || PM.user())}"></label>
+      <label class="fld">시작일 *<input type="date" id="nS" value="${PM.todayS()}"></label>
+      <label class="fld">종료일 *<input type="date" id="nE" value="${PM.ds(dn(PM.addMonthsEnd(PM.todayS(), 12)))}"></label></div>
+      <p class="muted" style="font-size:.74rem;margin-top:8px" id="nYinfo"></p>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="nTpl" checked> 연차별 기본 과업 틀(계획·수행·결과 보고)을 함께 만들기</label>`,
+    buttons: [{ label: "취소" }, { label: "만들기", cls: "primary", onClick: (root, close) => {
+      const name = PM.v(root, "nName"), s = root.querySelector("#nS").value, e = root.querySelector("#nE").value;
+      if (!name) { root.querySelector("#nName").focus(); return; }
+      if (!s || !e || dn(s) > dn(e)) { PM.toast("시작일·종료일을 확인하세요"); return; }
+      const apSel = root.querySelector("#nAp") ? root.querySelector("#nAp").value : (ap ? ap.id : "");
+      const p = PM.normRun({ id: PM.uid("pj"), name, org: PM.v(root, "nOrg"), kind: root.querySelector("#nKind").value,
+        budget: PM.v(root, "nBud"), pm: PM.v(root, "nPm"), start: s, end: e, fromApplyId: apSel });
+      p.years = autoYears(s, e);
+      if (root.querySelector("#nTpl").checked) tplTasks(p);
+      RUNS.unshift(p); save();
+      if (apSel) { const A = PM.loadApply(), a = A.find(x => x.id === apSel); if (a) { a.runId = p.id; PM.saveApply(A); } }
+      curId = p.id; localStorage.setItem("run-cur-v1", curId); tab = "과업·간트"; yearF = "all";
+      close(); refreshAll(); history.replaceState(null, "", location.pathname);
+    } }],
+    onOpen: root => {
+      const upd = () => { const s = root.querySelector("#nS").value, e = root.querySelector("#nE").value;
+        root.querySelector("#nYinfo").textContent = s && e && dn(s) <= dn(e) ? "연차 " + autoYears(s, e).length + "개로 자동 분할됩니다 (12개월 단위)." : ""; };
+      ["nS", "nE"].forEach(i => root.querySelector("#" + i).addEventListener("change", upd)); upd();
+      const sel = root.querySelector("#nAp");
+      if (sel) sel.addEventListener("change", () => { const a = applies.find(x => x.id === sel.value); if (!a) return;
+        root.querySelector("#nName").value = a.title; root.querySelector("#nOrg").value = a.org || ""; root.querySelector("#nBud").value = a.budget || ""; root.querySelector("#nPm").value = a.owner || PM.user(); });
+    },
+  });
+}
+function autoYears(s, e) {
+  let n = 1; const out = [];
+  while (n < 15 && dn(PM.addMonthsEnd(s, 12 * n)) < dn(e)) n++;
+  for (let i = 0; i < n; i++) {
+    const ys = PM.addMonthsStart(s, 12 * i), ye0 = PM.addMonthsEnd(s, 12 * (i + 1));
+    out.push({ label: (i + 1) + "차년도", start: ys, end: dn(ye0) > dn(e) ? e : ye0, budget: "" });
+  }
+  return out;
+}
+
+/* ================= 이벤트 ================= */
+document.getElementById("strip").addEventListener("click", e => {
+  if (e.target.closest("#addPj")) return newProject();
+  const c = e.target.closest("[data-pj]"); if (!c) return;
+  curId = c.dataset.pj; localStorage.setItem("run-cur-v1", curId); yearF = "all"; refreshAll();
+});
+document.getElementById("newBtn").addEventListener("click", () => newProject());
+const ws = document.getElementById("ws");
+ws.addEventListener("click", e => {
+  const p = P(); let b;
+  if ((b = e.target.closest("[data-newpj]"))) return newProject(b.dataset.newpj);
+  if (!p) return;
+  if ((b = e.target.closest("[data-tab]"))) { tab = b.dataset.tab; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); renderTab(); return; }
+  if ((b = e.target.closest("[data-tog]"))) { collapsed[b.dataset.tog] = !collapsed[b.dataset.tog]; renderGanttTab(); return; }
+  if ((b = e.target.closest("[data-edit]"))) return openTask(b.dataset.edit);
+  if ((b = e.target.closest("[data-sc]"))) { scale = b.dataset.sc; localStorage.setItem("run-scale-v1", scale); renderGanttTab(); return; }
+  if ((b = e.target.closest("[data-if]"))) { issueF = b.dataset.if; renderLogIssue(); return; }
+  if ((b = e.target.closest("[data-issue]"))) return openIssue(b.dataset.issue);
+  if ((b = e.target.closest("[data-dlg]"))) { if (!confirm("이 기록을 삭제할까요?")) return; p.logs = p.logs.filter(l => l.id !== b.dataset.dlg); save(); renderLogIssue(); return; }
+  if ((b = e.target.closest("[data-dy]"))) { p.years.splice(+b.dataset.dy, 1); save(); renderSettings(); return; }
+  if ((b = e.target.closest("[data-act]"))) {
+    const a = b.dataset.act;
+    if (a === "addTask") openTask(null);
+    else if (a === "addSub") { const g = p.tasks.filter(t => !t.parent); if (!g.length) { PM.toast("먼저 상위 과업을 추가하세요"); return; } openTask(null, { parent: g[0].id }); }
+    else if (a === "tplTasks") { if (!p.years.length) p.years = autoYears(p.start, p.end); tplTasks(p); save(); refreshAll(); }
+    else if (a === "today") { const sc = document.getElementById("gScroll"), g = window._g; sc.scrollTo({ left: Math.max(0, (TODAY() - g.R.s) * g.ppd - 160), behavior: "smooth" }); }
+    else if (a === "csv") csv(p);
+    else if (a === "addLog") {
+      const txt = document.getElementById("lgX").value.trim(); if (!txt) { document.getElementById("lgX").focus(); return; }
+      p.logs.unshift({ id: PM.uid("l"), date: document.getElementById("lgD").value || PM.todayS(), task: document.getElementById("lgT").value, author: PM.user(), text: txt });
+      save(); renderLogIssue();
+    } else if (a === "addIssue") openIssue(null);
+    else if (a === "autoYears") { if (!confirm("현재 연차 구분을 시작·종료일 기준 12개월 단위로 다시 만들까요?")) return; p.years = autoYears(p.start, p.end); save(); renderSettings(); }
+    else if (a === "addYear") { const l = p.years[p.years.length - 1], s = l ? PM.ds(dn(l.end) + 1) : p.start; p.years.push({ label: (p.years.length + 1) + "차년도", start: s, end: PM.addMonthsEnd(s, 12), budget: "" }); save(); renderSettings(); }
+    else if (a === "delPj") { if (!confirm("'" + p.name + "' 프로젝트와 과업·기록·이슈를 모두 삭제할까요? 되돌릴 수 없습니다.")) return;
+      RUNS = RUNS.filter(x => x.id !== p.id); save(); curId = RUNS[0] ? RUNS[0].id : ""; localStorage.setItem("run-cur-v1", curId); refreshAll(); }
+    else if (a === "print") { drawReport(); document.body.classList.add("printing"); window.print(); }
+    else if (a === "saveHtml") {
+      const html = "<!DOCTYPE html><html lang=ko><head><meta charset=utf-8><title>" + esc(p.name) + " " + esc(REP.type) + "</title><style>body{font-family:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;margin:0;background:#dfe7e2;padding:20px}"
+        + ":root{}" + reportCss() + ".paper{margin:0 auto}@page{size:A4;margin:12mm}@media print{body{background:#fff;padding:0}.paper{box-shadow:none;width:auto;padding:0}}</style></head><body><div class=paper>" + reportHtml(p) + "</div></body></html>";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = p.name + "_" + REP.type + "_" + PM.todayS() + ".html"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } else if (a === "copyTxt") {
+      const S = stats(p), t = `[${p.name}] ${REP.type} (${PM.ymd(PM.todayS())})\n- 실적 진행률 ${S.act}% / 계획 ${S.plan}% (${S.gap > 0 ? "+" : ""}${S.gap}%p)\n- 지연 과업 ${S.late}건, 미해결 이슈 ${openIssues(p).length}건\n` +
+        leaves(p).filter(x => statusOf(p, x) !== "완료").slice(0, 8).map(x => `· ${x.name} ${PM.num(x.progress)}% (~${PM.md(x.end)})`).join("\n");
+      navigator.clipboard.writeText(t).then(() => PM.toast("요약을 복사했습니다"));
+    }
+  }
+});
+window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
+ws.addEventListener("change", e => {
+  const p = P(), t = e.target; if (!p) return;
+  if (t.id === "yearSel") { yearF = t.value; renderGanttTab(); }
+  else if (t.dataset.f) { p[t.dataset.f] = t.value; save(); renderStrip(); if (["start", "end", "status"].includes(t.dataset.f)) renderWs(), renderSettings(); }
+  else if (t.dataset.y) { const i = +t.closest("[data-yi]").dataset.yi; p.years[i][t.dataset.y] = t.value; save(); }
+  else if (t.dataset.sec) { REP.sec[t.dataset.sec] = t.checked ? 1 : 0; drawReport(); }
+  else if (t.id === "rType") { REP.type = t.value; drawReport(); }
+  else if (t.id === "rRange") { REP.range = t.value; document.getElementById("rCustom").hidden = t.value !== "custom"; drawReport(); }
+  else if (t.id === "rFrom" || t.id === "rTo") { REP[t.id === "rFrom" ? "from" : "to"] = t.value; drawReport(); }
+});
+ws.addEventListener("input", e => {
+  const p = P(), t = e.target; if (!p) return;
+  if (t.dataset.f === "name") { p.name = t.value; save(); renderStrip(); }
+  else if (t.id === "rOpn") { p.reportNote = t.value; save(); drawReport(); }
+});
+function csv(p) {
+  const q = v => { let s = String(v == null ? "" : v); if (/^[=+@\t-]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [["구분", "과업", "담당", "시작", "종료", "진행률(%)", "상태", "산출물"]];
+  p.tasks.filter(t => !t.parent).forEach(t => [t, ...kidsOf(p, t.id)].forEach(x => { const f = eff(p, x);
+    rows.push([x.parent ? "세부" : "과업", x.name, x.owner, f.start, f.end, f.progress, statusOf(p, x), x.deliverable]); }));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = p.name + "_과업.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+PM.bindBackup(document.getElementById("bkExp"), document.getElementById("bkImp"), document.getElementById("bkFile"),
+  () => { RUNS = PM.loadRun(); curId = RUNS[0] ? RUNS[0].id : ""; refreshAll(); });
+
+/* ================= 시작 ================= */
+(function init() {
+  const q = new URLSearchParams(location.search), h = decodeURIComponent(location.hash.slice(1));
+  if (h && RUNS.some(r => r.id === h)) curId = h;
+  if (!RUNS.some(r => r.id === curId)) curId = RUNS[0] ? RUNS[0].id : "";
+  refreshAll();
+  const from = q.get("from"), pre = localStorage.getItem("pj-prefill-v1");
+  if (from) { const a = PM.loadApply().find(x => x.id === from); if (a && a.runId && RUNS.some(r => r.id === a.runId)) { curId = a.runId; refreshAll(); } else newProject(from); }
+  else if (pre) newProject();
+})();
+window.addEventListener("storage", () => { RUNS = PM.loadRun(); if (!P()) curId = RUNS[0] ? RUNS[0].id : ""; refreshAll(); });
+</script>
+</body>
+</html>
