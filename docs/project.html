@@ -102,6 +102,21 @@ document.getElementById("closeBtn").onclick = function () { window.close(); if (
 document.getElementById("talkBtn").onclick = function () { if (window.GreenBot) GreenBot.open(KIND + ":" + ID); };
 
 function R() { return PM.getRec(KIND, ID); }
+/* 관리자 전용: 총괄PM 변경 */
+document.addEventListener("click", function (e) {
+  if (!e.target.closest("#chgPm")) return;
+  if (!PM.isAdmin()) return PM.toast("관리자만 변경할 수 있습니다");
+  var r = R(); if (!r) return; var cur = PM.recOwner(KIND, r) || "";
+  gfAccounts().then(function (list) {
+    var names = list.filter(function (a) { return !a.disabled; }).map(function (a) { return a.name; });
+    if (cur && names.indexOf(cur) < 0) names.unshift(cur);
+    PM.dialog({ title: "총괄PM 변경", body: '<label class="fld">새 총괄PM<select id="npm">' + names.map(function (n) { return '<option' + (n === cur ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + '</select></label><p style="font-size:.78rem;color:var(--muted);margin-top:8px">현재: ' + esc(cur || "미지정") + ". 총괄PM은 이 프로젝트 전체를 수정할 수 있습니다.</p>",
+      buttons: [{ label: "취소" }, { label: "변경", cls: "primary", onClick: function (rt, close) {
+        var nv = rt.querySelector("#npm").value; if (nv === cur) return close();
+        if (mutate(function (x) { if (KIND === "run") x.pm = nv; else x.owner = nv; }, null, "총괄PM 변경: " + (cur || "미지정") + " → " + nv + " (관리자)")) { close(); PM.toast("총괄PM을 " + nv + "(으)로 바꿨습니다"); }
+      } }] });
+  });
+});
 /* 레코드를 다시 읽어 고치고 저장한다. who: 권한 확인용 업체(없으면 프로젝트 전체 권한) */
 function mutate(fn, sub, logText) {
   var r = R(); if (!r) return false;
@@ -285,10 +300,11 @@ function render() {
   document.getElementById("crumb").textContent = PM.KINDS[KIND] + " 프로젝트";
   var stat = KIND === "apply" ? '<span class="pb sg-' + r.stage.replace(/ /g, "-") + '">' + esc(r.stage) + "</span>" : '<span class="pb ts-' + (r.status === "진행중" ? "진행" : r.status === "완료" ? "완료" : "보류") + '">' + esc(r.status) + "</span>";
   var meta = KIND === "apply" ?
-    "<span>주관 <b>" + esc(r.org || "—") + "</b></span><span>담당 <b>" + esc(r.owner || "—") + "</b></span><span>사업비 <b>" + esc(r.budget || "—") + "</b></span><span>접수 마감 <b>" + PM.ymd(r.deadline) + "</b> " + (r.deadline ? PM.ddBadge(r.deadline) : "") + "</span>" :
-    "<span>" + esc(r.kind || "") + "</span><span>주관 <b>" + esc(r.org || "—") + "</b></span><span>PM <b>" + esc(r.pm || "—") + "</b></span><span>사업비 <b>" + esc(r.budget || "—") + "</b></span><span>" + PM.ymd(r.start) + " ~ " + PM.ymd(r.end) + "</span>";
+    "<span>주관 <b>" + esc(r.org || "—") + "</b></span><span>총괄PM <b>" + esc(r.owner || "—") + "</b></span><span>사업비 <b>" + esc(r.budget || "—") + "</b></span><span>접수 마감 <b>" + PM.ymd(r.deadline) + "</b> " + (r.deadline ? PM.ddBadge(r.deadline) : "") + "</span>" :
+    "<span>" + esc(r.kind || "") + "</span><span>주관 <b>" + esc(r.org || "—") + "</b></span><span>총괄PM <b>" + esc(r.pm || "—") + "</b></span><span>사업비 <b>" + esc(r.budget || "—") + "</b></span><span>" + PM.ymd(r.start) + " ~ " + PM.ymd(r.end) + "</span>";
   var body = tab === "요약" ? renderSummary(r, can) : tab === TABS[1] ? renderSubs(r, can) : tab === TABS[2] ? renderForms(r, can) : renderCost(r, can);
   root.innerHTML = '<div class="crumb">' + PM.KINDS[KIND] + " 프로젝트</div><h1>" + esc(name) + " " + stat + '</h1><div class="meta">' + meta +
+    (PM.isAdmin() ? '<button class="btn-s" id="chgPm" style="margin-left:8px" type="button">총괄PM 변경 (관리자)</button>' : "") +
     '<a href="' + (KIND === "run" ? "run.html#" : "apply.html#") + r.id + '" target="_blank" rel="noopener">' + (KIND === "run" ? "과업·간트·보고서 화면 ↗" : "신청 요건·서류·일정 화면 ↗") + "</a></div>" +
     (can ? "" : '<div class="ro">읽기 전용입니다. 이 프로젝트는 책임자(' + esc(PM.recOwner(KIND, r) || "미지정") + "), 해당 업체 담당자 또는 ‘담당자’ 역할만 수정할 수 있습니다.</div>") +
     '<div class="pm-tabs">' + TABS.map(function (t) {
