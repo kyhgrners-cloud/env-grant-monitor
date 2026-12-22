@@ -164,8 +164,11 @@
   .gbar:active { cursor: grabbing; }
   .gbar .gp { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c); opacity: .9; border-radius: 5px 0 0 5px; pointer-events: none; }
   .gbar .gl { position: relative; padding: 0 7px; font-size: .68rem; font-weight: 700; color: #123; mix-blend-mode: normal; pointer-events: none; white-space: nowrap; overflow: hidden; }
-  .gbar .rh { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; z-index: 3; }
-  .gbar .rh.l { left: -2px; } .gbar .rh.r { right: -2px; }
+  .gbar .rh { position: absolute; top: -2px; bottom: -2px; width: 12px; cursor: ew-resize; z-index: 3; touch-action: none; }
+  .gbar .rh::after { content: ""; position: absolute; top: 6px; bottom: 6px; width: 4px; border-radius: 3px; background: var(--c); opacity: 0; transition: opacity .12s; }
+  .gbar .rh.l { left: -6px; } .gbar .rh.r { right: -6px; } .gbar .rh.l::after { right: 4px; } .gbar .rh.r::after { left: 4px; }
+  .gbar:hover .rh::after, .rh:hover::after { opacity: 1; } .rh:hover::after { background: #0d7a4f; width: 5px; }
+  .lnk { font-size: .66rem; color: #6b46c1; margin-left: 4px; }
   .gbar.grp { top: 13px; height: 12px; border-radius: 3px; background: #26423a; border: 0; }
   .gbar.grp .gp { background: #5fc89a; border-radius: 3px 0 0 3px; opacity: 1; }
   .gbar.grp::before, .gbar.grp::after { content: ""; position: absolute; top: 8px; border: 5px solid transparent; border-top-color: #26423a; }
@@ -322,7 +325,7 @@ function saveMark(manual) {
   el.className = "save-st ok"; el.innerHTML = `<b>✓</b> ${manual ? "저장됨" : "자동 저장됨"} ${z(t.getHours())}:${z(t.getMinutes())}:${z(t.getSeconds())}`;
   void el.offsetWidth; el.classList.add("pulse");
 }
-const save = () => { const p = P(); if (p) { syncSubs(p); p.updated = PM.stamp(); p.updatedBy = PM.user(); } PM.saveRun(RUNS); saveMark(false); };
+const save = () => { const p = P(); if (p) { enforcePreds(p); syncSubs(p); p.updated = PM.stamp(); p.updatedBy = PM.user(); } PM.saveRun(RUNS); saveMark(false); };
 /* 저장: 입력 중인 칸을 확정하고 바로 저장 (Ctrl+S 도 동일) */
 function saveNow() {
   const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur();   // 입력 중 값 확정(change 이벤트)
@@ -333,6 +336,29 @@ const P = () => RUNS.find(r => r.id === curId);
 /* ================= 과업 계산 ================= */
 const kidsOf = (p, id) => p.tasks.filter(t => (t.parent || "") === id);
 const isGrp = (p, t) => kidsOf(p, t.id).length > 0;
+/* ---- 선행 과업 연결: 선행이 지연(이동)되면 뒤 과업이 같은 일수만큼 자동으로 밀림. 연결하지 않은 과업은 독립 ---- */
+const predOf = (p, q) => q.pred ? p.tasks.find(z => z.id === q.pred) : null;
+function shiftTask(p, q, d) {
+  if (!d) return;
+  const leaves = isGrp(p, q) ? descIds(p, q.id).map(i => p.tasks.find(x => x.id === i)).filter(c => c && !isGrp(p, c)) : [q];
+  leaves.forEach(c => { c.start = ds(dn(c.start) + d); c.end = ds(dn(c.end) + d); });
+}
+function predEnds(p) { const m = {}; p.tasks.forEach(q => { const x = predOf(p, q); if (x && !(x.id in m)) m[x.id] = dn(eff(p, x).end); }); return m; }
+function propagate(p, before) {   // 변경 전 종료일(before)과 비교해, 달라진 선행의 후행 과업을 같은 일수만큼 이동
+  for (let i = 0; i < 200; i++) {
+    const now = predEnds(p); let ch = false;
+    for (const id in now) { const d = now[id] - (id in before ? before[id] : now[id]); before[id] = now[id]; if (d) { ch = true; p.tasks.filter(q => q.pred === id).forEach(q => shiftTask(p, q, d)); } }
+    if (!ch) break;
+  }
+}
+function enforcePreds(p) {   // 후행 과업은 선행 종료일 다음 날 이전에 시작할 수 없음
+  for (let i = 0; i < 200; i++) {
+    let ch = false;
+    p.tasks.forEach(q => { const x = predOf(p, q); if (!x) return; const st = dn(eff(p, q).start), need = dn(eff(p, x).end) + 1; if (st < need) { shiftTask(p, q, need - st); ch = true; } });
+    if (!ch) break;
+  }
+}
+function dependents(p, id) { const out = new Set(), walk = i => p.tasks.filter(q => q.pred === i).forEach(q => { if (!out.has(q.id)) { out.add(q.id); walk(q.id); } }); walk(id); return out; }
 function descIds(p, id, out) { out = out || []; kidsOf(p, id).forEach(c => { if (!out.includes(c.id)) { out.push(c.id); descIds(p, c.id, out); } }); return out; }
 const dur = (s, e) => Math.max(1, dn(e) - dn(s) + 1);
 
@@ -606,7 +632,7 @@ function ganttInner(p, dz) {
     const label = f.progress + "%";
     return `<div class="g-row ${g ? "grp" : ""}" data-id="${t.id}">
       <div class="g-l" style="width:${LEFT}px"><span class="no">${no}</span>
-        <div class="nm" style="padding-left:${lv * 14}px" data-edit="${t.id}">${g ? `<button class="tg" data-tog="${t.id}">${collapsed[t.id] ? "▶" : "▼"}</button>` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span>${dz && lv < MAXLV ? `<button class="ad" data-addch="${t.id}" title="이 과업 아래에 세부 과업 추가 (${no}.${kidsOf(p, t.id).length + 1})">＋</button>` : ""}${dz && g && t.tpl ? `<button class="ad co" data-addco="${t.id}" title="업체 추가 — 단계가 자동으로 들어갑니다">🏢＋</button>` : ""}</div>
+        <div class="nm" style="padding-left:${lv * 14}px" data-edit="${t.id}">${g ? `<button class="tg" data-tog="${t.id}">${collapsed[t.id] ? "▶" : "▼"}</button>` : ""}<span title="${esc(t.name)}">${esc(t.name)}</span>${t.pred && predOf(p, t) ? `<span class="lnk" title="선행: ${esc(predOf(p, t).name)} — 선행이 지연되면 함께 밀립니다">⛓</span>` : ""}${dz && lv < MAXLV ? `<button class="ad" data-addch="${t.id}" title="이 과업 아래에 세부 과업 추가 (${no}.${kidsOf(p, t.id).length + 1})">＋</button>` : ""}${dz && g && t.tpl ? `<button class="ad co" data-addco="${t.id}" title="업체 추가 — 단계가 자동으로 들어갑니다">🏢＋</button>` : ""}</div>
         <span class="ow">${esc(t.owner || "")}</span><span class="pd">${PM.md(f.start)}~${PM.md(f.end)}</span>
         <span class="pg"><div class="bar ${st === "지연" ? "red" : ""}"><i style="width:${f.progress}%"></i></div>${f.progress}</span></div>
       <div class="g-r" style="width:${H.W}px">
@@ -677,7 +703,7 @@ document.addEventListener("pointerdown", e => {
   const p = P(), t = p.tasks.find(x => x.id === bar.dataset.id), f = eff(p, t);
   drag = { bar, t, mode: e.target.dataset.mode || "move", x0: e.clientX, s: dn(f.start), e: dn(f.end), moved: false, grp: bar.dataset.grp === "1",
     l0: parseFloat(bar.style.left), w0: parseFloat(bar.style.width) };
-  bar.setPointerCapture(e.pointerId); e.preventDefault();
+  try { bar.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
 });
 document.addEventListener("pointermove", e => {
   if (!drag) return;
@@ -696,10 +722,11 @@ document.addEventListener("pointerup", () => {
   const d = drag; drag = null; tip.hidden = true;
   if (!d.moved) { openTask(d.t.id); return; }
   if (d.ns == null) return;
-  const p = P();
+  const p = P(), before = predEnds(p);
   if (d.grp) { const sh = d.ns - d.s; descIds(p, d.t.id).map(i => p.tasks.find(x => x.id === i)).filter(c => c && !isGrp(p, c)).forEach(c => { c.start = ds(dn(c.start) + sh); c.end = ds(dn(c.end) + sh); }); }
   else { d.t.start = ds(d.ns); d.t.end = ds(d.ne); }
-  save(); refreshKeep(); PM.toast("일정을 변경했습니다");
+  propagate(p, before);
+  save(); refreshKeep(); PM.toast(Object.keys(before).length && p.tasks.some(q => q.pred) ? "일정을 변경했습니다 · 연결된 후행 과업도 함께 조정됩니다" : "일정을 변경했습니다");
 });
 
 /* ================= 과업 편집 ================= */
@@ -719,6 +746,8 @@ function openTask(id, pre) {
   if (!t && lock) { needPm(p); return; }
   pre = pre || {};
   const banned = new Set(t ? [t.id, ...descIds(p, t.id)] : []);
+  const depSet = t ? dependents(p, t.id) : new Set(), ancSet = new Set();
+  for (let c = t ? p.tasks.find(x => x.id === t.parent) : null; c; c = p.tasks.find(x => x.id === c.parent)) ancSet.add(c.id);
   const popts = flat(p, true).filter(r => !banned.has(r.t.id) && r.lv < MAXLV);
   const f = t ? eff(p, t) : null;
   const pj0 = p.start && dn(p.start) > TODAY() ? p.start : (p.end && dn(p.end) < TODAY() ? p.start : PM.todayS());
@@ -735,6 +764,11 @@ function openTask(id, pre) {
       <label class="fld">담당<input type="text" id="tOwn" data-who autocomplete="off" value="${esc(t ? t.owner : defOwner(p, curPar))}" ${dis}></label>
       <label class="fld">시작일<input type="date" id="tS" value="${hasKids ? f.start : ds0}" ${hasKids || lock ? "disabled" : ""}>${hasKids || lock ? "" : `<span class="qdur"><button type="button" data-dur="w1">+1주</button><button type="button" data-dur="w2">+2주</button><button type="button" data-dur="m1">+1달</button><button type="button" data-dur="-w1">−1주</button><button type="button" data-dur="-w2">−2주</button><button type="button" data-dur="-m1">−1달</button><small>+ 시작일 기준 · − 현재 종료일에서 줄임</small></span>`}</label>
       <label class="fld">종료일<input type="date" id="tE" value="${hasKids ? f.end : de0}" ${hasKids || lock ? "disabled" : ""}></label>
+      <label class="fld">과업 일수<input type="number" id="tD" min="1" step="1" value="${hasKids ? dn(f.end) - dn(f.start) + 1 : dn(de0) - dn(ds0) + 1}" ${hasKids || lock ? "disabled" : ""}><small class="muted" style="font-size:.68rem">일수를 입력하면 종료일이 자동 계산됩니다</small></label>
+      <div class="fld full">선행 과업 <small class="muted" style="font-weight:400">— 선행이 끝난 뒤 시작하며, 선행이 지연되면 이 과업도 같은 일수만큼 자동으로 밀립니다</small>
+        <select id="tPre" ${dis}><option value="">— 없음 (독립 진행: 다른 과업과 무관) —</option>${flat(p, true).filter(r => !banned.has(r.t.id) && !depSet.has(r.t.id) && !ancSet.has(r.t.id)).map(r =>
+          `<option value="${r.t.id}" ${t && t.pred === r.t.id ? "selected" : ""}>${"\u00a0\u00a0".repeat(r.lv)}${r.no} ${esc(r.t.name)} (~${PM.ymd(eff(p, r.t).end)})</option>`).join("")}</select>
+        ${lock ? "" : `<span class="qdur"><button type="button" id="tPreLast">⛓ 직전 과업에 이어서 연결</button><button type="button" id="tPreNone">연결 해제</button></span>`}</div>
       <label class="fld full">진행률 <span id="tPv" style="color:var(--accent);font-weight:700">${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}%</span>
         <input type="hidden" id="tP" value="${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}">
         <span class="pstep" id="tSteps">${[[33, "초기"], [66, "진행"], [100, "완료"]].map(([v, l]) => `<button type="button" data-pv="${v}" ${hasKids ? "disabled" : ""}>${l}<small>${v}%</small></button>`).join("")}</span>
@@ -754,12 +788,15 @@ function openTask(id, pre) {
         const s = root.querySelector("#tS").value, e = root.querySelector("#tE").value;
         if (!lock && !hasKids && (!s || !e || dn(s) > dn(e))) { PM.toast("시작일·종료일을 확인하세요"); return; }
         const o = t || { id: PM.uid("t") };
+        const before = predEnds(p);
         const oldP = t ? PM.num(t.progress) : 0, newP = hasKids ? oldP : +root.querySelector("#tP").value;
         if (lock) o.note = PM.v(root, "tNote");
         else Object.assign(o, { name, parent: root.querySelector("#tPar").value || "", owner: PM.v(root, "tOwn"), deliverable: PM.v(root, "tDel"), note: PM.v(root, "tNote") });
         if (!hasKids) { if (!lock) { o.start = s; o.end = e; } o.progress = newP; o.hold = root.querySelector("#tHold").checked; }
+        if (!lock) { const pv = root.querySelector("#tPre").value; if (pv) o.pred = pv; else delete o.pred; }
         if (!t) p.tasks.push(o);
-        else if (!hasKids && oldP !== newP)
+        propagate(p, before);
+        if (t && !hasKids && oldP !== newP)
           p.logs.unshift({ id: PM.uid("l"), date: PM.todayS(), task: o.id, auto: true, author: PM.user(), text: "「" + name + "」 진행률 " + oldP + "% → " + newP + "%" });
         save(); close(); refreshAll();
       } }],
@@ -780,6 +817,23 @@ function openTask(id, pre) {
         ei.value = k === "m1" ? PM.addMonthsEnd(si.value, 1) : PM.ds(PM.dn(si.value) + (k === "w1" ? 6 : 13));
         ei.dispatchEvent(new Event("input", { bubbles: true })); ei.dispatchEvent(new Event("change", { bubbles: true }));
       });
+      { const si = root.querySelector("#tS"), ei = root.querySelector("#tE"), di = root.querySelector("#tD"), pre = root.querySelector("#tPre");
+        const showD = () => { if (si.value && ei.value && dn(ei.value) >= dn(si.value)) di.value = dn(ei.value) - dn(si.value) + 1; };
+        di.addEventListener("input", () => { if (si.value && +di.value >= 1) { ei.value = ds(dn(si.value) + Math.floor(+di.value) - 1); } });
+        si.addEventListener("input", showD); ei.addEventListener("input", showD);
+        const snap = () => {   // 선행 종료일 다음 날로 시작일을 맞추고 기간은 유지
+          const x = pre.value && p.tasks.find(z => z.id === pre.value); if (!x || hasKids) return;
+          const need = dn(eff(p, x).end) + 1, dur = Math.max(1, +di.value || (si.value && ei.value ? dn(ei.value) - dn(si.value) + 1 : 1));
+          if (!si.value || dn(si.value) < need) { si.value = ds(need); ei.value = ds(need + dur - 1); showD(); PM.toast("선행 과업 종료일 다음 날로 시작일을 맞췄습니다"); }
+        };
+        if (pre) pre.addEventListener("change", snap);
+        const last = root.querySelector("#tPreLast"); if (last) last.addEventListener("click", () => {
+          const par = root.querySelector("#tPar").value, kids = kidsOf(p, par).filter(x => !t || x.id !== t.id);
+          let cand = null; if (t && (t.parent || "") === par) { const all = kidsOf(p, par), i = all.findIndex(x => x.id === t.id); cand = all[i - 1] || null; } else cand = kids[kids.length - 1] || null;
+          if (!cand) { PM.toast("같은 상위 안에 직전 과업이 없습니다"); return; }
+          if (![...pre.options].some(o => o.value === cand.id)) { PM.toast("이 과업은 선행으로 연결할 수 없습니다"); return; }
+          pre.value = cand.id; snap(); });
+        const none = root.querySelector("#tPreNone"); if (none) none.addEventListener("click", () => { pre.value = ""; }); }
       if (!t) {   // 새 과업: 상위 과업을 바꾸면, 담당을 직접 고치지 않은 경우 그 상위 기준 담당으로 다시 채움
         const oi = root.querySelector("#tOwn"), pr = root.querySelector("#tPar"); let auto = oi.value;
         oi.addEventListener("input", () => { auto = null; });
