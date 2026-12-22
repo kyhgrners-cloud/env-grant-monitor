@@ -10,20 +10,41 @@
 <style>
   .page-head .sub { font-size: .8rem; color: var(--muted); }
 
-  /* ---- 통합 검색 2개 ---- */
-  .search2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-  .s-box {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px 14px;
-  }
-  .s-box .lb { font-size: .72rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-  .s-box input {
+  /* ---- 레이아웃: 본문 + 우측 일정 레일 ---- */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 332px; gap: 16px; align-items: start; }
+  .col-main, .col-rail { min-width: 0; }
+
+  /* ---- 공고 검색 카드 ---- */
+  .search-card { margin-bottom: 16px; }
+  .search-card .hint { flex: 1; font-size: .72rem; color: var(--muted); font-weight: 400; }
+  .kw2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .s-zone { background: #f7faf8; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .s-zone .zl { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .s-zone .dot { width: 8px; height: 8px; border-radius: 999px; }
+  .z1 .dot { background: var(--accent); }
+  .z2 .dot { background: var(--blue); }
+  .s-zone .zchip { font-size: .7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .z1 .zchip { background: var(--accent-soft); color: var(--accent); }
+  .z2 .zchip { background: var(--blue-soft); color: var(--blue); }
+  .s-zone input {
     width: 100%; box-sizing: border-box; font: inherit; font-size: .84rem;
     padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff;
   }
-  .s-box input:focus { outline: none; border-color: var(--accent); }
+  .s-zone input:focus { outline: none; border-color: var(--accent); }
+  .cond-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 0 2px; }
+  .cond-bar select, .cond-chip {
+    font: inherit; font-size: .73rem; color: var(--muted); background: #fff;
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  }
+  .cond-bar select:focus { outline: none; border-color: var(--accent); }
+  .cond-chip.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 700; }
   .s-res { margin-top: 4px; }
-  .s-cnt { font-size: .7rem; color: var(--muted); padding: 6px 2px 2px; }
+  .s-cnt { display: flex; align-items: center; gap: 8px; font-size: .7rem; color: var(--muted); padding: 8px 2px 2px; }
+  .s-cnt a { margin-left: auto; font-size: .74rem; color: var(--accent); font-weight: 600; text-decoration: none; }
+  .s-cnt a:hover { text-decoration: underline; }
+  .s-row .qd { flex: none; width: 7px; height: 7px; border-radius: 999px; }
+  .s-row .qd.q1 { background: var(--accent); }
+  .s-row .qd.q2 { background: var(--blue); }
   .s-row {
     display: flex; align-items: center; gap: 8px; padding: 7px 2px;
     border-top: 1px solid var(--line-soft); text-decoration: none; color: inherit;
@@ -41,7 +62,6 @@
 
   /* ---- 패널 공통 + 숨김 토글 ---- */
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-bottom: 16px; }
-  .gridB { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
   .panel { margin-bottom: 0; min-width: 0; }
   .p-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
   .p-head h2 { font-size: .92rem; margin: 0; flex: 1; }
@@ -126,6 +146,20 @@
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sch-row .t span { display: block; font-size: .69rem; color: var(--muted); margin-top: 1px; }
 
+  /* ---- 미니 달력 ---- */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 6px; }
+  .cal-head b { font-size: .8rem; }
+  .cal-head button {
+    border: 0; background: none; cursor: pointer; color: var(--muted);
+    font-size: .95rem; padding: 2px 10px; border-radius: 6px; line-height: 1.2;
+  }
+  .cal-head button:hover { background: #f0f5f2; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; margin-bottom: 10px; }
+  .cal-grid .wd { font-size: .64rem; color: var(--muted); padding: 2px 0 4px; }
+  .cal-grid .dy { font-size: .72rem; padding: 4px 0; border-radius: 999px; }
+  .cal-grid .dy.ev { background: var(--warn-soft); color: var(--warn); font-weight: 700; }
+  .cal-grid .dy.today { background: var(--accent); color: #fff; font-weight: 700; }
+
   /* ---- 신청 중 공고 — 간단 추가 폼 ---- */
   .add-btn {
     width: 100%; margin-top: 8px; padding: 7px 0; font-size: .78rem; font-weight: 600;
@@ -148,7 +182,7 @@
   .add-form .save:hover { background: var(--accent-dark); }
 
   @media (max-width: 1080px) {
-    .search2, .grid2, .gridB { grid-template-columns: 1fr; }
+    .layout, .grid2, .kw2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -163,34 +197,50 @@
     <div class="sub" id="headSub">—</div>
   </div>
 
-  <!-- 통합 검색 2개 -->
-  <div class="search2">
-    <div class="s-box">
-      <div class="lb">키워드 검색 ①</div>
-      <input type="search" id="q1" placeholder="공고·프로젝트·신청 건 통합 검색 (예: LCA, 배출권)">
-      <div class="s-res" id="r1"></div>
+  <div class="layout">
+  <div class="col-main">
+
+  <!-- 공고 검색 -->
+  <div class="panel search-card" data-pid="search">
+    <div class="p-head">
+      <h2>공고 검색</h2>
+      <span class="hint">키워드 영역별로 조건을 걸면 아래에 일치 공고가 바로 표시됩니다</span>
+      <button class="fold" type="button">숨김</button>
     </div>
-    <div class="s-box">
-      <div class="lb">키워드 검색 ②</div>
-      <input type="search" id="q2" placeholder="다른 키워드로 동시에 비교 검색">
-      <div class="s-res" id="r2"></div>
+    <div class="p-body">
+      <div class="kw2">
+        <div class="s-zone z1">
+          <div class="zl"><i class="dot"></i><span class="zchip">키워드 ①</span></div>
+          <input type="search" id="q1" placeholder="공고·프로젝트·신청 건 통합 검색 (예: LCA, 배출권)">
+        </div>
+        <div class="s-zone z2">
+          <div class="zl"><i class="dot"></i><span class="zchip">키워드 ②</span></div>
+          <input type="search" id="q2" placeholder="다른 키워드로 동시에 비교 검색">
+        </div>
+      </div>
+      <div class="cond-bar">
+        <select id="fSrc" title="출처">
+          <option value="">출처 · 전체</option>
+          <option value="기업마당">기업마당</option>
+          <option value="나라장터">나라장터</option>
+        </select>
+        <select id="fDue" title="마감">
+          <option value="">마감 · 전체</option>
+          <option value="7">마감 D-7 이내</option>
+          <option value="14">마감 D-14 이내</option>
+          <option value="30">마감 D-30 이내</option>
+        </select>
+        <button class="cond-chip" id="fCore" type="button">★ 핵심 공고만</button>
+      </div>
+      <div class="s-res" id="searchRes"></div>
     </div>
   </div>
 
-  <!-- 진행 중 / 신청 중 -->
+  <!-- 신청 중 / 진행 중 -->
   <div class="grid2">
-    <div class="panel" data-pid="run">
-      <div class="p-head">
-        <h2>진행 중인 프로젝트 <span class="cnt" id="runCnt"></span></h2>
-        <a href="run.html">수행 관리 →</a>
-        <button class="fold" type="button">숨김</button>
-      </div>
-      <div class="p-body"><div id="runList"></div></div>
-    </div>
-
     <div class="panel" data-pid="apply">
       <div class="p-head">
-        <h2>신청 중인 공고 <span class="cnt" id="applyCnt"></span></h2>
+        <h2>신청 중인 프로젝트 <span class="cnt" id="applyCnt"></span></h2>
         <a href="apply.html">신청 관리 →</a>
         <button class="fold" type="button">숨김</button>
       </div>
@@ -210,10 +260,28 @@
         </form>
       </div>
     </div>
+
+    <div class="panel" data-pid="run">
+      <div class="p-head">
+        <h2>진행 중인 프로젝트 <span class="cnt" id="runCnt"></span></h2>
+        <a href="run.html">수행 관리 →</a>
+        <button class="fold" type="button">숨김</button>
+      </div>
+      <div class="p-body"><div id="runList"></div></div>
+    </div>
   </div>
 
-  <!-- 우선순위 키워드 공고 / 주요 일정 -->
-  <div class="gridB">
+  <!-- 즐겨찾기 / 우선순위 키워드 공고 -->
+  <div class="grid2">
+    <div class="panel" data-pid="fav">
+      <div class="p-head">
+        <h2>⭐ 즐겨찾기 <span class="cnt" id="favCnt"></span></h2>
+        <a href="index.html">전체 보기 →</a>
+        <button class="fold" type="button">숨김</button>
+      </div>
+      <div class="p-body"><div id="favList"></div></div>
+    </div>
+
     <div class="panel" data-pid="kw">
       <div class="p-head">
         <h2>우선순위 키워드 공고 <span class="cnt" id="kwCnt"></span></h2>
@@ -225,15 +293,29 @@
         <div id="kwList"></div>
       </div>
     </div>
+  </div>
 
+  </div><!-- /.col-main -->
+
+  <!-- 우측 레일: 주요 일정 -->
+  <div class="col-rail">
     <div class="panel" data-pid="sch">
       <div class="p-head">
         <h2>주요 일정</h2>
         <button class="fold" type="button">숨김</button>
       </div>
-      <div class="p-body"><div id="schList"></div></div>
+      <div class="p-body">
+        <div class="cal-head">
+          <button type="button" id="calPrev" title="이전 달">‹</button>
+          <b id="calTitle">—</b>
+          <button type="button" id="calNext" title="다음 달">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div id="schList"></div>
+      </div>
     </div>
   </div>
+  </div><!-- /.layout -->
 
 </div>
 </div>
@@ -435,7 +517,59 @@ document.getElementById("kwList").addEventListener("click", e => {
   if (!b) return;
   e.preventDefault();
   toggleStar(b.dataset.id);
-  renderKw(); renderSchedule();
+  renderKw(); renderFav(); renderSchedule();
+});
+
+/* ---- 렌더: 즐겨찾기 ---- */
+function renderFav() {
+  const stars = loadStars();
+  const favs = ANN.filter(a => stars.has(a.id)).sort((x, y) => {
+    const dx = ddayOf(x.end_date), dy = ddayOf(y.end_date);
+    return (dx === null ? 9000 : dx < 0 ? 8000 - dx : dx) -
+           (dy === null ? 9000 : dy < 0 ? 8000 - dy : dy);
+  });
+  document.getElementById("favCnt").textContent = favs.length ? `· ${favs.length}건` : "";
+  document.getElementById("favList").innerHTML = favs.slice(0, 8).map(a => `
+    <a class="a-row" href="index.html#${encodeURIComponent(a.id)}">
+      <button class="star on" data-id="${esc(a.id)}" title="즐겨찾기 해제">★</button>
+      <div class="t"><b>${esc(a.title)}</b>
+        <span>${esc(a.organization || "기관 미상")} · ${esc(a.source || "")}</span></div>
+      ${ddayBadge(a.end_date)}
+    </a>`).join("") ||
+    `<div class="empty-s">즐겨찾기한 공고가 없습니다.<br>공고 목록에서 ☆를 누르면 여기에 모입니다.</div>`;
+}
+document.getElementById("favList").addEventListener("click", e => {
+  const b = e.target.closest(".star");
+  if (!b) return;
+  e.preventDefault();
+  toggleStar(b.dataset.id);
+  renderFav(); renderKw(); renderSchedule();
+});
+
+/* ---- 미니 달력 ---- */
+const CAL = (() => { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() }; })();
+let SCHED_DATES = new Set();   // "YYYY-MM-DD" 마감 일정이 있는 날
+function renderCal() {
+  const t = new Date();
+  document.getElementById("calTitle").textContent = `${CAL.y}년 ${CAL.m + 1}월`;
+  const first = new Date(CAL.y, CAL.m, 1).getDay();
+  const dim = new Date(CAL.y, CAL.m + 1, 0).getDate();
+  const cells = ["일", "월", "화", "수", "목", "금", "토"].map(w => `<span class="wd">${w}</span>`);
+  for (let i = 0; i < first; i++) cells.push(`<span class="dy"></span>`);
+  for (let d = 1; d <= dim; d++) {
+    const key = `${CAL.y}-${String(CAL.m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const isToday = d === t.getDate() && CAL.m === t.getMonth() && CAL.y === t.getFullYear();
+    const ev = SCHED_DATES.has(key);
+    cells.push(`<span class="dy${isToday ? " today" : ev ? " ev" : ""}"${
+      ev ? ` title="마감 일정 있음"` : ""}>${d}</span>`);
+  }
+  document.getElementById("calGrid").innerHTML = cells.join("");
+}
+document.getElementById("calPrev").addEventListener("click", () => {
+  CAL.m--; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } renderCal();
+});
+document.getElementById("calNext").addEventListener("click", () => {
+  CAL.m++; if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderCal();
 });
 
 /* ---- 렌더: 주요 일정 ---- */
@@ -463,8 +597,10 @@ function renderSchedule() {
   });
 
   const seen = new Set();
-  const list = items.filter(i => !seen.has(i.key) && seen.add(i.key))
-    .sort((x, y) => x.d - y.d).slice(0, 10);
+  const all = items.filter(i => !seen.has(i.key) && seen.add(i.key)).sort((x, y) => x.d - y.d);
+  SCHED_DATES = new Set(all.map(i => (String(i.date).match(/\d{4}-\d{2}-\d{2}/) || [""])[0]).filter(Boolean));
+  renderCal();
+  const list = all.slice(0, 10);
 
   document.getElementById("schList").innerHTML = list.map(i => {
     const md = (i.date.match(/\d{4}-(\d{2}-\d{2})/) || [,"--"])[1];
@@ -478,24 +614,26 @@ function renderSchedule() {
     `<div class="empty-s">예정된 일정이 없습니다.<br>공고에 별표(★)를 하거나 신청 건을 추가하면 마감일이 표시됩니다.</div>`;
 }
 
-/* ---- 통합 검색 ---- */
-function searchAll(q) {
+/* ---- 공고 검색 (키워드 ①·② + 조건 필터) ---- */
+function annToRow(a, dot) {
+  return {
+    tp: "공고", cls: "tp-ann", dot, ann: a, title: a.title,
+    sub: [a.organization, a.source, a.end_date ? "마감 " + a.end_date : ""].filter(Boolean).join(" · "),
+    href: "index.html#" + encodeURIComponent(a.id), nw: isNew(a.published),
+  };
+}
+function searchAll(q, dot) {
   q = q.trim().toLowerCase();
-  if (!q) return null;
+  if (!q) return [];
   const out = [];
   ANN.forEach(a => {
-    if (annHaystack(a).includes(q))
-      out.push({
-        tp: "공고", cls: "tp-ann", title: a.title,
-        sub: [a.organization, a.source, a.end_date ? "마감 " + a.end_date : ""].filter(Boolean).join(" · "),
-        href: "index.html#" + encodeURIComponent(a.id), nw: isNew(a.published),
-      });
+    if (annHaystack(a).includes(q)) out.push(annToRow(a, dot));
   });
   CLIENTS.forEach(c => {
     const h = [c.name, c.region, c.memo, c.type, c.status].filter(Boolean).join(" ").toLowerCase();
     if (h.includes(q))
       out.push({
-        tp: "프로젝트", cls: "tp-prj", title: c.name,
+        tp: "프로젝트", cls: "tp-prj", dot, title: c.name,
         sub: [c.status, c.region, c.memo].filter(Boolean).join(" · "),
         href: "map-manage.html", nw: false,
       });
@@ -504,7 +642,7 @@ function searchAll(q) {
     const h = [p.name, p.org, p.kind, p.pm].filter(Boolean).join(" ").toLowerCase();
     if (h.includes(q))
       out.push({
-        tp: "프로젝트", cls: "tp-prj", title: p.name,
+        tp: "프로젝트", cls: "tp-prj", dot, title: p.name,
         sub: [p.status, p.org, "진행 " + runProgress(p) + "%"].filter(Boolean).join(" · "),
         href: "run.html#" + p.id, nw: false,
       });
@@ -513,35 +651,74 @@ function searchAll(q) {
     const h = [p.title, p.memo, p.stage].filter(Boolean).join(" ").toLowerCase();
     if (h.includes(q))
       out.push({
-        tp: "신청", cls: "tp-apl", title: p.title,
+        tp: "신청", cls: "tp-apl", dot, title: p.title,
         sub: [p.stage, p.deadline ? "마감 " + p.deadline : ""].filter(Boolean).join(" · "),
         href: "apply.html#" + p.id, nw: false,
       });
   });
   return out;
 }
-function bindSearch(inputId, resId) {
-  const inp = document.getElementById(inputId);
-  const res = document.getElementById(resId);
-  inp.addEventListener("input", () => {
-    const r = searchAll(inp.value);
-    if (r === null) { res.innerHTML = ""; return; }
-    const rows = r.slice(0, 8).map(x => {
-      const inner = `
+function renderSearch() {
+  const res = document.getElementById("searchRes");
+  const q1 = document.getElementById("q1").value.trim();
+  const q2 = document.getElementById("q2").value.trim();
+  const src = document.getElementById("fSrc").value;
+  const due = document.getElementById("fDue").value;
+  const core = document.getElementById("fCore").classList.contains("on");
+  if (!q1 && !q2 && !src && !due && !core) { res.innerHTML = ""; return; }
+
+  let rows = [];
+  if (q1) rows = rows.concat(searchAll(q1, 1));
+  if (q2) rows = rows.concat(searchAll(q2, 2));
+  if (!q1 && !q2) rows = ANN.map(a => annToRow(a, 0));
+
+  // 조건 필터: 공고 행에 적용, 조건이 걸리면 공고 외 항목은 제외
+  const anyF = !!(src || due || core);
+  const pass = a => {
+    if (src && (a.source || "") !== src) return false;
+    if (due) { const d = ddayOf(a.end_date); if (d === null || d < 0 || d > +due) return false; }
+    if (core && !(a.matched_keywords || []).length) return false;
+    return true;
+  };
+  rows = rows.filter(x => x.ann ? pass(x.ann) : !anyF);
+
+  // 중복 합치기 (①·② 모두 일치하면 점 2개)
+  const map = new Map();
+  rows.forEach(x => {
+    const k = (x.href || "") + "|" + x.title;
+    if (map.has(k)) {
+      const p = map.get(k);
+      if (x.dot && !p.dots.includes(x.dot)) p.dots.push(x.dot);
+    } else map.set(k, Object.assign({}, x, { dots: x.dot ? [x.dot] : [] }));
+  });
+  const list = [...map.values()];
+  if (!q1 && !q2) {
+    list.sort((x, y) => {
+      const dx = ddayOf(x.ann.end_date), dy = ddayOf(y.ann.end_date);
+      return (dx === null ? 9000 : dx < 0 ? 8000 - dx : dx) -
+             (dy === null ? 9000 : dy < 0 ? 8000 - dy : dy);
+    });
+  }
+
+  res.innerHTML = `<div class="s-cnt"><span>조건 일치 ${list.length}건${
+      list.length > 8 ? " · 상위 8건 표시" : ""}</span><a href="index.html">파인더에서 전체 보기 →</a></div>` +
+    (list.slice(0, 8).map(x => {
+      const dots = (x.dots || []).map(d => `<i class="qd q${d}"></i>`).join("");
+      const inner = `${dots}
         <div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div>
         ${x.nw ? `<span class="badge new">NEW</span>` : ""}
-        <span class="badge ${x.cls}">${x.tp}</span>`;
+        ${x.ann ? ddayBadge(x.ann.end_date) : `<span class="badge ${x.cls}">${x.tp}</span>`}`;
       return x.href
         ? `<a class="s-row" href="${x.href}">${inner}</a>`
         : `<div class="s-row">${inner}</div>`;
-    }).join("");
-    res.innerHTML = `<div class="s-cnt">${r.length}건 일치${r.length > 8 ? " · 상위 8건 표시" : ""}</div>` +
-      (rows || "") +
-      (r.length ? "" : `<div class="empty-s">일치하는 항목이 없습니다.</div>`);
-  });
+    }).join("") || `<div class="empty-s">조건에 일치하는 항목이 없습니다.</div>`);
 }
-bindSearch("q1", "r1");
-bindSearch("q2", "r2");
+["q1", "q2"].forEach(id => document.getElementById(id).addEventListener("input", renderSearch));
+["fSrc", "fDue"].forEach(id => document.getElementById(id).addEventListener("change", renderSearch));
+document.getElementById("fCore").addEventListener("click", e => {
+  e.currentTarget.classList.toggle("on");
+  renderSearch();
+});
 
 /* ---- 신청 건 추가/삭제 ---- */
 document.getElementById("applyList").addEventListener("click", e => {
@@ -596,7 +773,9 @@ Promise.all([
   renderRun();
   renderApply();
   renderKw();
+  renderFav();
   renderSchedule();
+  renderSearch();
 });
 renderApply();
 </script>
