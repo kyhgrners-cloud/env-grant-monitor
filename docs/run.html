@@ -356,7 +356,7 @@ function yearRange(p, key) {
 /* ================= 화면: 스트립 / 헤더 ================= */
 function renderStrip() {
   const p = P(), st = document.getElementById("strip"); st.innerHTML = ""; st.style.display = "none";
-  document.getElementById("pgTitle").textContent = "수행 관리";
+  document.getElementById("pgTitle").textContent = p ? p.name + " 프로젝트 수행 관리" : "수행 관리";
   const sub = document.getElementById("pgSub");
   sub.textContent = "진행 중인 프로젝트를 한눈에 — 프로젝트를 누르거나 '들어가기'를 누르면 간트차트와 상세 화면이 열립니다";
   sub.style.display = p ? "none" : "";
