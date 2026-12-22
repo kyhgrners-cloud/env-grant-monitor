@@ -2,30 +2,54 @@
    사용법: <aside class="sidebar" id="sidebar"></aside> 를 두고 이 파일을 로드.
    메뉴를 바꾸려면 아래 PAGES 배열만 수정하면 된다. */
 (function () {
+  // [href, 아이콘, 이름, (선택) 같은 메뉴로 취급할 다른 페이지들]  /  {group, items} = 묶음 메뉴
   const PAGES = [
     ["home.html", "🏠", "홈"],
     ["index.html", "🔍", "파인더"],
-    ["manage.html", "🗂️", "리스트 관리"],
-    ["map-manage.html", "📍", "지도 관리"],
-    // 접근 코드로 잠긴 별도 사이트라 새 탭으로 연다. 데이터는 이 공개 저장소에 넣지 않는다.
-    ["https://c-epd-map.vercel.app/", "🏗️", "EPD 지도 ↗"],
+    // {fold} = 눌러서 펼치는 메뉴. 항목은 [href, 이름, (선택) 같은 메뉴로 취급할 다른 페이지들]
+    { fold: "지도 관리", ic: "📍", items: [
+      ["map-manage.html", "R&D 지도", ["manage.html"]],
+      ["epd.html", "EPD 지도"],
+    ] },
   ];
   const el = document.getElementById("sidebar");
   if (!el) return;
   const cur = (location.pathname.split("/").pop() || "index.html");
+  const link = (sub) => ([href, ic, label, alias]) => {
+    const on = href === cur || (alias || []).includes(cur);
+    return `<a href="${href}" class="${sub ? "sub " : ""}${on ? "on" : ""}"` +
+      `${href.startsWith("https://") ? ' target="_blank" rel="noopener"' : ""}>` +
+      `<span class="ic">${ic}</span>${label}</a>`;
+  };
   el.innerHTML = `
     <div class="sb-logo"><a href="home.html"><span class="sb-brand">
       <span class="l1">G<b> · </b>PM</span>
       <span class="l2">GREEN PROJECT MANAGEMENT</span></span></a></div>
     <div class="sb-cap">파인더 · 지도 · 프로젝트</div>
     <nav class="sb-nav">
-      ${PAGES.map(([href, ic, label]) =>
-        `<a href="${href}" class="${href === cur ? "on" : ""}"` +
-        `${href.startsWith("https://") ? ' target="_blank" rel="noopener"' : ""}>` +
-        `<span class="ic">${ic}</span>${label}</a>`).join("")}
+      ${PAGES.map((p) => {
+        if (p.fold) {
+          const open = p.items.some(([h, , al]) => h === cur || (al || []).includes(cur));
+          return `<div class="sb-group${open ? " open" : ""}">` +
+            `<button type="button" class="sb-gbtn${open ? " on" : ""}" aria-expanded="${open}">` +
+            `<span class="ic">${p.ic}</span>${p.fold}<span class="car">▾</span></button>` +
+            `<div class="sb-sub">${p.items.map(([h, l, al]) =>
+              `<a href="${h}" class="${h === cur || (al || []).includes(cur) ? "on" : ""}">${l}</a>`).join("")}</div></div>`;
+        }
+        return p.group
+          ? `<div class="sb-grp">${p.group}</div>` + p.items.map(link(true)).join("")
+          : link(false)(p);
+      }).join("")}
     </nav>
     <div class="sb-user" id="sbUser"></div>
     <div class="sb-foot">마지막 갱신<b id="sbUpdated">—</b></div>`;
+  el.querySelectorAll(".sb-gbtn").forEach((b) => {
+    b.onclick = () => {
+      const g = b.parentElement, o = !g.classList.contains("open");
+      g.classList.toggle("open", o);
+      b.setAttribute("aria-expanded", o);
+    };
+  });
   if (window.gfUser) {
     const u = window.gfUser();
     if (u) {

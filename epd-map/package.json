@@ -1,0 +1,25 @@
+{
+  "name": "c-epd-map",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "환경성적표지(EPD) 인증 건설자재 지도와 공장 선택 도구",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:gpm": "node scripts/build-gpm.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-kr": "^5.3.0",
+    "maplibre-gl": "^6.19.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.3.8"
+  }
+}
