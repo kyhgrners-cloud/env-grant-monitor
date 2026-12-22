@@ -733,7 +733,7 @@ function openTask(id, pre) {
       <label class="fld">상위 과업<select id="tPar" ${dis}><option value="">— 최상위 과업 —</option>${popts.map(r =>
         `<option value="${r.t.id}" ${curPar === r.t.id ? "selected" : ""}>${"\u00a0\u00a0".repeat(r.lv)}${r.no} ${esc(r.t.name)}</option>`).join("")}</select></label>
       <label class="fld">담당<input type="text" id="tOwn" data-who autocomplete="off" value="${esc(t ? t.owner : defOwner(p, curPar))}" ${dis}></label>
-      <label class="fld">시작일<input type="date" id="tS" value="${hasKids ? f.start : ds0}" ${hasKids || lock ? "disabled" : ""}>${hasKids || lock ? "" : `<span class="qdur"><button type="button" data-dur="w1">+1주</button><button type="button" data-dur="w2">+2주</button><button type="button" data-dur="m1">+1달</button><small>시작일부터 종료일 자동 계산</small></span>`}</label>
+      <label class="fld">시작일<input type="date" id="tS" value="${hasKids ? f.start : ds0}" ${hasKids || lock ? "disabled" : ""}>${hasKids || lock ? "" : `<span class="qdur"><button type="button" data-dur="w1">+1주</button><button type="button" data-dur="w2">+2주</button><button type="button" data-dur="m1">+1달</button><button type="button" data-dur="-w1">−1주</button><button type="button" data-dur="-w2">−2주</button><button type="button" data-dur="-m1">−1달</button><small>+ 시작일 기준 · − 현재 종료일에서 줄임</small></span>`}</label>
       <label class="fld">종료일<input type="date" id="tE" value="${hasKids ? f.end : de0}" ${hasKids || lock ? "disabled" : ""}></label>
       <label class="fld full">진행률 <span id="tPv" style="color:var(--accent);font-weight:700">${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}%</span>
         <input type="hidden" id="tP" value="${hasKids ? f.progress : (t ? PM.num(t.progress) : 0)}">
@@ -769,6 +769,14 @@ function openTask(id, pre) {
         const si = root.querySelector("#tS"), ei = root.querySelector("#tE");
         if (!si.value) { PM.toast("먼저 시작일을 입력하세요"); si.focus(); return; }
         const k = b.dataset.dur;
+        if (k[0] === "-") {   // 현재 종료일에서 줄이기 (시작일보다 앞서지 않게)
+          if (!ei.value) { PM.toast("종료일이 비어 있습니다 — 먼저 + 버튼으로 기간을 넣으세요"); return; }
+          let nv;
+          if (k === "-m1") { const d = new Date(ei.value + "T00:00:00"), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() - 1); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); nv = PM.ds(PM.dn(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"))); }
+          else nv = PM.ds(PM.dn(ei.value) - (k === "-w1" ? 7 : 14));
+          if (PM.dn(nv) < PM.dn(si.value)) { PM.toast("종료일이 시작일보다 앞설 수 없습니다"); return; }
+          ei.value = nv;
+        } else
         ei.value = k === "m1" ? PM.addMonthsEnd(si.value, 1) : PM.ds(PM.dn(si.value) + (k === "w1" ? 6 : 13));
         ei.dispatchEvent(new Event("input", { bubbles: true })); ei.dispatchEvent(new Event("change", { bubbles: true }));
       });
