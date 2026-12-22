@@ -273,7 +273,7 @@ let ACCTS = [];
 const ACC_READY = (window.gfAccounts ? gfAccounts() : Promise.resolve([])).then(l => { ACCTS = l.filter(a => !a.disabled); }).catch(() => {});
 /* 과업·간트 설계(구조·일정 변경)는 총괄(PM) 또는 관리자만. 실무자는 지정된 양식에 따라 실적(진행률·기록·이슈)을 입력한다. — 화면 수준의 구분이며 서버 인증이 아니다. */
 const me = () => (window.gfUser && gfUser()) || {};
-const canDesign = p => { const u = me(); return !!(p && u.name && (u.admin || (p.pm && u.name === p.pm))); };
+const canDesign = p => !!p && (PM.isLead ? PM.isLead("run", p) : (() => { const u = me(); return !!(u.name && (u.admin || (p.pm && u.name === p.pm))); })());   // 허브와 같은 기준: 관리자 · 담당자 역할 · 프로젝트 총괄(PM)
 function needPm(p) { if (canDesign(p)) return true; PM.toast("과업·일정 설계는 총괄(PM)만 수정할 수 있습니다" + (p && p.pm ? " (총괄: " + p.pm + ")" : " (총괄 미지정 — 관리자가 지정하세요)")); return false; }
 const save = () => { const p = P(); if (p) { p.updated = PM.stamp(); p.updatedBy = PM.user(); } PM.saveRun(RUNS); };
 const P = () => RUNS.find(r => r.id === curId);
