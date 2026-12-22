@@ -1,77 +1,68 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GREEN-talk — G-PM</title>
-<link rel="stylesheet" href="assets/site.css?v=20261223">
-<link rel="stylesheet" href="assets/pm.css?v=20261223">
-<script src="assets/auth.js?v=20261224"></script>
-<script>gfGuard();</script>
-<style>
-  .talk { display: flex; flex-direction: column; height: 100vh; min-width: 0; }
-  .t-head { display: flex; align-items: center; gap: 10px; padding: 14px 24px 12px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .t-head h1 { font-size: 1.1rem; margin: 0; } .t-head h1 small { font-weight: 500; color: var(--muted); font-size: .74rem; margin-left: 8px; }
-  .t-head .sp { flex: 1; }
-  .t-head select { max-width: 300px; }
-  .perm { font-size: .74rem; color: var(--muted); padding: 6px 24px; background: #f7faf8; border-bottom: 1px solid var(--line-soft); }
-  .t-body { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
-  .msg { max-width: 860px; display: flex; gap: 10px; }
-  .msg.me { align-self: flex-end; flex-direction: row-reverse; }
-  .msg .av { width: 30px; height: 30px; border-radius: 99px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: .72rem; font-weight: 700; flex: none; }
-  .msg.me .av { background: #5b6b64; }
-  .bub { background: #fff; border: 1px solid var(--line-soft); border-radius: 14px; padding: 10px 14px; font-size: .88rem; line-height: 1.65; box-shadow: var(--shadow-1); min-width: 0; overflow-wrap: anywhere; }
-  .msg.me .bub { background: var(--accent-soft); border-color: #cfe7da; }
-  .bub p { margin: 0 0 6px; } .bub p:last-child { margin: 0; } .bub ul { margin: 4px 0 6px 18px; padding: 0; }
-  .bub code { background: #eef3f0; padding: 1px 5px; border-radius: 5px; font-size: .82em; }
-  .bub pre { background: #0f2a20; color: #d7f0e2; padding: 10px 12px; border-radius: 10px; overflow-x: auto; font-size: .78rem; }
-  .acts { margin-top: 10px; border: 1px solid #cfe0d6; background: #f7fbf9; border-radius: 12px; padding: 10px 12px; }
-  .acts h4 { margin: 0 0 6px; font-size: .8rem; color: var(--accent); }
-  .act { display: flex; gap: 8px; align-items: flex-start; font-size: .82rem; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
-  .act:last-of-type { border-bottom: 0; }
-  .act .ok, .act .no, .act .done { font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; margin-top: 2px; }
-  .act .ok { background: var(--accent-soft); color: var(--accent); } .act .no { background: var(--danger-soft); color: var(--bad); } .act .done { background: #e5edfb; color: var(--blue); }
-  .act .t { flex: 1; } .act .t em { display: block; font-style: normal; font-size: .72rem; color: var(--bad); }
-  .acts .row { display: flex; gap: 8px; margin-top: 8px; }
-  .t-in { padding: 12px 24px 18px; background: var(--bg); }
-  .chips2 { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-  .chips2 button { font-size: .74rem; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
-  .chips2 button:hover { border-color: var(--accent); color: var(--accent); }
-  .box { display: flex; gap: 8px; align-items: flex-end; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 8px 14px; }
-  .box textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; font-size: .9rem; max-height: 160px; min-height: 24px; line-height: 1.5; background: transparent; }
-  .box button { flex: none; }
-  .setup { max-width: 760px; margin: 24px auto; }
-  .setup pre { background: #0f2a20; color: #d7f0e2; padding: 10px 12px; border-radius: 10px; font-size: .8rem; overflow-x: auto; }
-  .dots::after { content: "…"; animation: bl 1s infinite; } @keyframes bl { 50% { opacity: .2; } }
-  @media (max-width: 880px) { .talk { height: auto; min-height: 80vh; } .t-head, .t-body, .t-in, .perm { padding-left: 14px; padding-right: 14px; } }
-</style>
-</head>
-<body>
-<div class="app">
-<aside class="sidebar" id="sidebar"></aside>
-<div class="main talk">
-  <div class="t-head">
-    <h1>💬 GREEN-talk<small>내부 AI · 프로젝트 질의와 수정 요청</small></h1>
-    <span class="sp"></span>
-    <select id="ctx" class="in-s" aria-label="질문 대상 프로젝트"></select>
-    <button class="btn-s" id="newChat">새 대화</button>
-    <button class="btn-s" id="cfgBtn">⚙ AI 연결 설정</button>
-  </div>
-  <div class="perm" id="perm"></div>
-  <div class="t-body" id="log"></div>
-  <div class="t-in">
-    <div class="chips2" id="chips"></div>
-    <div class="box"><textarea id="inp" rows="1" placeholder="질문하거나 수정을 요청하세요.  예) A산업 담당자를 박민수로 바꾸고, 시험 성적서 150만원 비용을 추가해줘"></textarea>
-      <button class="primary" id="send">보내기</button></div>
-  </div>
-</div>
-</div>
-<script src="assets/shell.js?v=20261223"></script>
-<script src="assets/pm.js?v=20261223"></script>
-<script>
+/* 그린봇 — 모든 G-PM 화면 우측 하단에 떠 있는 내부 AI 도우미 (접기/펼치기, 대화로 질문·수정 요청).
+   OpenAI 호환 오픈소스 엔진(Ollama 등)에 브라우저가 직접 연결한다. 변경은 '제안 → 확인 → 적용'이며 로그인한 담당자의 권한 안에서만 이뤄진다. */
 (function () {
 "use strict";
-var esc = PM.esc, $ = function (s) { return document.querySelector(s); };
+if (window.top !== window || window.GreenBot || /start\.html$/.test(location.pathname)) return;
+var here = (document.currentScript && document.currentScript.src) || "";
+var ROOT = here.replace(/assets\/bot\.js.*$/, "");
+function loadDeps(cb) {
+  if (window.PM) return cb();
+  var l = document.createElement("link"); l.rel = "stylesheet"; l.href = ROOT + "assets/pm.css?v=20261224"; document.head.appendChild(l);
+  var s = document.createElement("script"); s.src = ROOT + "assets/pm.js?v=20261224"; s.onload = cb; document.head.appendChild(s);
+}
+loadDeps(function () {
+var st = document.createElement("style"); st.id = "gb-css"; st.textContent = `
+#gb-fab { position: fixed; right: 22px; bottom: 22px; z-index: 80; display: flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
+  background: var(--accent, #0d7a4f); color: #fff; font: inherit; font-size: .9rem; font-weight: 700; padding: 12px 18px; border-radius: 99px;
+  box-shadow: 0 8px 24px rgba(10,60,40,.35); }
+#gb-fab:hover { filter: brightness(1.08); } #gb-fab .e { font-size: 1.15rem; }
+#gb-panel { position: fixed; right: 22px; bottom: 22px; z-index: 81; width: 400px; height: min(640px, calc(100vh - 44px)); display: none; flex-direction: column;
+  background: var(--bg, #f3f6f4); border: 1px solid var(--line, #e2e8e4); border-radius: 18px; box-shadow: 0 18px 54px rgba(8,40,28,.28); overflow: hidden; font-size: 16px; }
+#gb-panel.on { display: flex; }
+#gb-panel .gb-h { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--sidebar, #0b3d2e); color: #fff; }
+#gb-panel .gb-h b { font-size: .95rem; flex: 1; } #gb-panel .gb-h b small { font-weight: 400; font-size: .68rem; color: #9dbfae; margin-left: 6px; }
+#gb-panel .gb-h button { border: 0; background: rgba(255,255,255,.12); color: #fff; border-radius: 8px; padding: 5px 9px; font-size: .74rem; cursor: pointer; }
+#gb-panel .gb-h button:hover { background: rgba(255,255,255,.25); }
+#gb-panel .gb-c { padding: 6px 12px; background: #fff; border-bottom: 1px solid var(--line-soft, #e7ede9); display: flex; gap: 6px; align-items: center; }
+#gb-panel .gb-c select { flex: 1; min-width: 0; font-size: .76rem; padding: 4px 6px; border: 1px solid var(--line, #e2e8e4); border-radius: 8px; background: #fff; }
+#gb-panel #perm { font-size: .68rem; color: var(--muted, #5f7268); padding: 5px 12px; background: #f7faf8; border-bottom: 1px solid var(--line-soft, #e7ede9); line-height: 1.45; }
+#gb-panel .t-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+#gb-panel .msg { display: flex; gap: 7px; max-width: 100%; } #gb-panel .msg.me { flex-direction: row-reverse; }
+#gb-panel .av { width: 26px; height: 26px; border-radius: 99px; background: var(--accent, #0d7a4f); color: #fff; display: grid; place-items: center; font-size: .62rem; font-weight: 700; flex: none; }
+#gb-panel .msg.me .av { background: #5b6b64; }
+#gb-panel .bub { background: #fff; border: 1px solid var(--line-soft, #e7ede9); border-radius: 12px; padding: 8px 11px; font-size: .82rem; line-height: 1.6; min-width: 0; overflow-wrap: anywhere; max-width: calc(100% - 34px); }
+#gb-panel .msg.me .bub { background: var(--accent-soft, #e3f3eb); border-color: #cfe7da; }
+#gb-panel .bub p { margin: 0 0 5px; } #gb-panel .bub p:last-child { margin: 0; } #gb-panel .bub ul { margin: 3px 0 5px 16px; padding: 0; }
+#gb-panel .bub code { background: #eef3f0; padding: 1px 4px; border-radius: 4px; font-size: .85em; }
+#gb-panel .bub pre { background: #0f2a20; color: #d7f0e2; padding: 8px 10px; border-radius: 8px; overflow-x: auto; font-size: .72rem; margin: 4px 0; }
+#gb-panel .acts { margin-top: 8px; border: 1px solid #cfe0d6; background: #f7fbf9; border-radius: 10px; padding: 8px 10px; }
+#gb-panel .acts h4 { margin: 0 0 4px; font-size: .74rem; color: var(--accent, #0d7a4f); }
+#gb-panel .act { display: flex; gap: 6px; align-items: flex-start; font-size: .76rem; padding: 4px 0; border-bottom: 1px solid var(--line-soft, #e7ede9); }
+#gb-panel .act:last-of-type { border-bottom: 0; }
+#gb-panel .act .ok, #gb-panel .act .no, #gb-panel .act .done { font-size: .64rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; margin-top: 2px; }
+#gb-panel .act .ok { background: var(--accent-soft, #e3f3eb); color: var(--accent, #0d7a4f); } #gb-panel .act .no { background: #fde8e8; color: #b91c1c; } #gb-panel .act .done { background: #e5edfb; color: #2457a7; }
+#gb-panel .act .t { flex: 1; } #gb-panel .act .t em { display: block; font-style: normal; font-size: .68rem; color: #b91c1c; }
+#gb-panel .acts .row { display: flex; gap: 6px; margin-top: 7px; }
+#gb-panel .gb-in { padding: 8px 10px 10px; background: var(--bg, #f3f6f4); border-top: 1px solid var(--line-soft, #e7ede9); }
+#gb-panel .chips2 { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+#gb-panel .chips2 button { font-size: .68rem; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line, #e2e8e4); background: #fff; color: var(--muted, #5f7268); cursor: pointer; }
+#gb-panel .chips2 button:hover { border-color: var(--accent, #0d7a4f); color: var(--accent, #0d7a4f); }
+#gb-panel .box { display: flex; gap: 6px; align-items: flex-end; background: #fff; border: 1px solid var(--line, #e2e8e4); border-radius: 12px; padding: 6px 6px 6px 11px; }
+#gb-panel .box textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; font-size: .84rem; max-height: 110px; min-height: 22px; line-height: 1.45; background: transparent; }
+#gb-panel .box button { font-size: .8rem; padding: 7px 13px; }
+#gb-panel .setup { padding: 4px 2px; font-size: .8rem; line-height: 1.65; } #gb-panel .setup h2 { font-size: .95rem; margin: 0 0 6px; }
+#gb-panel .setup pre { background: #0f2a20; color: #d7f0e2; padding: 8px 10px; border-radius: 8px; font-size: .7rem; overflow-x: auto; white-space: pre-wrap; }
+#gb-panel .dots::after { content: "…"; animation: gbbl 1s infinite; } @keyframes gbbl { 50% { opacity: .2; } }
+@media (max-width: 560px) { #gb-panel { right: 0; bottom: 0; width: 100vw; height: 82vh; border-radius: 18px 18px 0 0; } #gb-fab { right: 14px; bottom: 14px; } }
+`; document.head.appendChild(st);
+var fab = document.createElement("button"); fab.id = "gb-fab"; fab.type = "button"; fab.setAttribute("aria-label", "그린봇 열기"); fab.innerHTML = '<span class="e">🤖</span>그린봇';
+var panel = document.createElement("div"); panel.id = "gb-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "그린봇");
+panel.innerHTML = '<div class="gb-h"><b>🤖 그린봇<small>내부 AI</small></b><button id="cfgBtn" type="button" title="AI 연결 설정">⚙ 설정</button><button id="newChat" type="button">새 대화</button><button id="fold" type="button" title="접기" aria-label="접기">─</button></div>' +
+  '<div class="gb-c"><select id="ctx" aria-label="질문 대상 프로젝트"></select></div><div id="perm"></div><div class="t-body" id="log"></div>' +
+  '<div class="gb-in"><div class="chips2" id="chips"></div><div class="box"><textarea id="inp" rows="1" placeholder="질문하거나 수정을 요청하세요"></textarea><button class="primary" id="send" type="button">보내기</button></div></div>';
+document.body.appendChild(fab); document.body.appendChild(panel);
+var $ = function (s) { return panel.querySelector(s); };
+var esc = PM.esc;
 var CFG_K = "gt-cfg-v1", CHAT_K = "gt-chat-v1";
 var PRESETS = [
   ["Ollama (이 PC, 오픈소스)", "http://localhost:11434/v1", "qwen2.5:7b"],
@@ -82,15 +73,16 @@ var PRESETS = [
 function cfg() { try { return JSON.parse(localStorage.getItem(CFG_K)) || {}; } catch (e) { return {}; } }
 var chat = []; try { chat = JSON.parse(localStorage.getItem(CHAT_K)) || []; } catch (e) {}
 var busy = false, ctrl = null;
-var me = PM.user(), role = PM.role();
-$("#perm").innerHTML = "로그인: <b>" + esc(me) + "</b> (" + esc(role) + ") · 수정 권한 — " + (role === "담당자" ? "모든 프로젝트" : "내가 책임자인 프로젝트와 내가 담당자로 지정된 업체") + ". AI가 제안한 변경은 확인 후, 이 권한 안에서만 적용됩니다.";
+var me = PM.user(), role = PM.role(), admin = PM.isAdmin();
+$("#perm").innerHTML = "<b>" + esc(me) + "</b> (" + esc(admin ? "관리자" : role) + ") · 수정 권한: " + (admin || role === "담당자" ? "모든 프로젝트" : "내가 책임자인 프로젝트 · 내가 담당자인 업체") + ". 변경은 확인 후 이 권한 안에서만 적용됩니다.";
 
 /* ---------- 프로젝트 컨텍스트 ---------- */
 function allRecs() {
   return PM.loadApply().map(function (r) { return { kind: "apply", r: r }; }).concat(PM.loadRun().map(function (r) { return { kind: "run", r: r }; }));
 }
 function fillCtx() {
-  var sel = $("#ctx"), cur = sessionStorage.getItem("gt-ctx") || new URLSearchParams(location.search).get("k") + ":" + new URLSearchParams(location.search).get("id");
+  var sel = $("#ctx"), qs = new URLSearchParams(location.search), onProj = /project\.html$/.test(location.pathname) && qs.get("k") && qs.get("id");
+  var cur = onProj ? qs.get("k") + ":" + qs.get("id") : sessionStorage.getItem("gt-ctx");
   sel.innerHTML = '<option value="">전체 프로젝트 (요약)</option>' + allRecs().map(function (x) {
     var v = x.kind + ":" + x.r.id;
     return '<option value="' + v + '" ' + (v === cur ? "selected" : "") + ">[" + PM.KINDS[x.kind] + "] " + esc(PM.recName(x.kind, x.r) || "(이름 없음)") + "</option>";
@@ -118,7 +110,7 @@ function compact(kind, r, full) {
 function system() {
   var sel = $("#ctx").value, recs = allRecs(), data = recs.map(function (x) { var v = x.kind + ":" + x.r.id; return compact(x.kind, x.r, v === sel); });
   var json = JSON.stringify(data); if (json.length > 14000) json = json.slice(0, 14000) + "…(잘림)";
-  return "당신은 'GREEN-talk', 그리너스(GREENers)의 프로젝트 관리 도구 G-PM에 내장된 내부 AI 어시스턴트입니다. 한국어로 간결하고 정확하게 답합니다.\n" +
+  return "당신은 '그린봇', 그리너스(GREENers)의 프로젝트 관리 도구 G-PM에 내장된 내부 AI 어시스턴트입니다. 한국어로 간결하고 정확하게 답합니다.\n" +
     "오늘 날짜: " + PM.todayS() + ". 현재 사용자: " + me + " (" + role + ").\n" +
     "아래 [프로젝트 데이터]에 있는 내용만 근거로 답하고, 없는 내용은 추측하지 말고 모른다고 말하세요.\n\n" +
     "## 데이터를 바꾸는 요청\n사용자가 추가·수정을 요청하면 먼저 한두 문장으로 무엇을 할지 설명한 뒤, 답변 끝에 ```gpm-action 코드블록 하나에 JSON 배열로 작업을 적으세요. 실제 적용은 사용자가 확인 버튼을 눌러야 이뤄지므로 '적용했다'고 말하지 마세요. 요청이 모호하면 코드블록 없이 되물으세요.\n" +
@@ -178,7 +170,7 @@ function plan(a) {
         var amt = PM.parseWon(a.amount), cat = PM.COST_CATS.indexOf(a.cat) >= 0 ? a.cat : "기타";
         if (!amt || !a.item) throw "내용과 금액이 필요합니다";
         var kd = a.kind === "정산수령" ? "정산수령" : "지출";
-        return { text: "비용 " + (kd === "정산수령" ? "정산수령 " : "") + "<b>" + PM.won(amt) + "</b> · " + (sub ? esc(sub.name) + " · " : "") + esc(cat) + " · " + esc(a.item), proj: name, apply: function (rr) { rr.costs.push({ id: PM.uid("c"), date: String(a.date || PM.todayS()), type: kd, subId: sub ? sub.id : "", cat: cat, item: String(a.item), amount: amt, link: "", note: "GREEN-talk", by: me }); }, log: "비용 " + PM.won(amt) + " · " + (sub ? sub.name + " · " : "") + a.item };
+        return { text: "비용 " + (kd === "정산수령" ? "정산수령 " : "") + "<b>" + PM.won(amt) + "</b> · " + (sub ? esc(sub.name) + " · " : "") + esc(cat) + " · " + esc(a.item), proj: name, apply: function (rr) { rr.costs.push({ id: PM.uid("c"), date: String(a.date || PM.todayS()), type: kd, subId: sub ? sub.id : "", cat: cat, item: String(a.item), amount: amt, link: "", note: "그린봇", by: me }); }, log: "비용 " + PM.won(amt) + " · " + (sub ? sub.name + " · " : "") + a.item };
       case "addForm": perm(null); if (!a.title) throw "제목이 필요합니다";
         var sc = (a.scope || []).map(function (k) { var s = findSub(r, k); if (!s) throw "공유 대상 업체를 찾을 수 없습니다 (" + k + ")"; return s.id; });
         return { text: "양식·자료 등록: <b>" + esc(a.title) + "</b> · 대상 " + (sc.length ? sc.length + "곳" : "전체 업체"), proj: name, apply: function (rr) { rr.forms.unshift({ id: PM.uid("fm"), title: String(a.title), kind: String(a.kind || "양식"), ver: String(a.ver || "1.0"), link: String(a.link || ""), owner: me, date: PM.todayS(), scope: sc, note: String(a.note || ""), st: {} }); }, log: "양식 등록: " + a.title };
@@ -202,7 +194,7 @@ function applyPlans(items) {
     var P = findProj(it.a.project); if (!P) return;
     var r = PM.getRec(P.kind, P.r.id); if (!r) return;
     var p2 = plan(it.a); if (p2.err) { it.err = p2.err; return; }      // 적용 직전에 다시 권한·대상 확인
-    p2.apply(r); PM.logAct(r, p2.log + " (GREEN-talk 요청)"); PM.putRec(P.kind, r); it.applied = true; done++;
+    p2.apply(r); PM.logAct(r, p2.log + " (그린봇 요청)"); PM.putRec(P.kind, r); it.applied = true; done++; window.dispatchEvent(new Event("storage"));
   });
   return done;
 }
@@ -237,7 +229,7 @@ function draw() {
   var el = $("#log");
   if (!chat.length) {
     var c = cfg(), ok = c.base && c.model;
-    el.innerHTML = '<div class="setup pcard"><div class="pcard-b"><h2 style="margin:0 0 6px">GREEN-talk에 오신 것을 환영합니다</h2>' +
+    el.innerHTML = '<div class="setup pcard"><div class="pcard-b"><h2 style="margin:0 0 6px">그린봇에 오신 것을 환영합니다</h2>' +
       "<p style=\"font-size:.88rem;line-height:1.7;margin:0 0 8px\">프로젝트·업체·비용·양식 데이터를 읽고 질문에 답하며, “A산업 담당자를 바꿔줘”, “시험 성적서 150만원 비용 추가” 같은 요청을 <b>제안 → 확인 → 적용</b> 순서로 처리합니다. 수정은 로그인한 담당자의 권한 안에서만 되고, 모든 변경은 프로젝트 변경 이력에 남습니다.</p>" +
       (ok ? '<p style="font-size:.86rem">AI 연결: <b>' + esc(c.base) + "</b> · 모델 <b>" + esc(c.model) + "</b></p>" :
         '<div style="font-size:.86rem;line-height:1.7"><b>먼저 AI를 연결하세요.</b> 오픈소스 모델을 내 PC에서 돌리는 방법(Ollama):<pre># 1) Ollama 설치(ollama.com) 후, 모델 받기\nollama pull qwen2.5:7b\n# 2) 이 사이트에서 접속할 수 있게 허용(PowerShell)\n$env:OLLAMA_ORIGINS="https://kyhgrners-cloud.github.io"; ollama serve</pre>' +
@@ -318,23 +310,32 @@ function cfgDialog() {
   });
 }
 
-/* ---------- 이벤트 ---------- */
+
+/* ---------- 열기·접기 ---------- */
+function setOpen(o) {
+  panel.classList.toggle("on", o); fab.style.display = o ? "none" : "";
+  localStorage.setItem("gb-open-v1", o ? "1" : "0");
+  if (o) { fillCtx(); draw(); setTimeout(function () { $("#inp").focus(); }, 30); }
+}
+fab.onclick = function () { setOpen(true); };
+$("#fold").onclick = function () { setOpen(false); };
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel.classList.contains("on") && !document.querySelector(".dlg-bk") && document.activeElement === document.body) setOpen(false); });
 $("#cfgBtn").onclick = cfgDialog;
 $("#newChat").onclick = function () { if (busy && ctrl) ctrl.abort(); chat = []; persist(); draw(); };
 $("#ctx").onchange = function () { sessionStorage.setItem("gt-ctx", this.value); };
 $("#send").onclick = function () { if (busy && ctrl) { ctrl.abort(); return; } var v = $("#inp").value.trim(); if (!v) return; $("#inp").value = ""; $("#inp").style.height = "auto"; ask(v); };
 $("#inp").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#send").click(); } });
-$("#inp").addEventListener("input", function () { this.style.height = "auto"; this.style.height = Math.min(160, this.scrollHeight) + "px"; });
-$("#chips").innerHTML = ["지금 확인할 사항을 정리해줘", "지연된 업체와 담당자를 알려줘", "양식 제출 현황 요약", "비용 집행 현황 요약"].map(function (t) { return '<button type="button">' + t + "</button>"; }).join("");
+$("#inp").addEventListener("input", function () { this.style.height = "auto"; this.style.height = Math.min(110, this.scrollHeight) + "px"; });
+$("#chips").innerHTML = ["지금 확인할 사항 정리", "지연된 업체와 담당자", "양식 제출 현황", "비용 집행 현황"].map(function (t) { return '<button type="button">' + t + "</button>"; }).join("");
 $("#chips").onclick = function (e) { var b = e.target.closest("button"); if (b) ask(b.textContent); };
 $("#log").addEventListener("click", function (e) {
   var a = e.target.closest("[data-apply]"), s = e.target.closest("[data-skip]");
   if (a) { var m = chat[+a.dataset.apply], n = applyPlans(m.items); m.items.forEach(function (x) { x.p = plan(x.a); }); persist(); draw(); PM.toast(n + "건 적용했습니다"); }
   if (s) { delete chat[+s.dataset.skip].items; persist(); draw(); }
 });
-window.addEventListener("storage", function () { fillCtx(); });
-fillCtx(); hydrate(); draw();
+window.addEventListener("storage", function () { if (panel.classList.contains("on")) { var v = $("#ctx").value; fillCtx(); $("#ctx").value = v || $("#ctx").value; } });
+window.GreenBot = { open: function (ctxKey) { if (ctxKey) sessionStorage.setItem("gt-ctx", ctxKey); setOpen(true); } };
+fillCtx(); hydrate();
+setOpen(localStorage.getItem("gb-open-v1") === "1");
+});
 })();
-</script>
-</body>
-</html>

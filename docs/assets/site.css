@@ -36,6 +36,9 @@ a { color: var(--accent); }
 /* ---------- 앱 셸 (사이드바 + 메인) ---------- */
 .app { display: flex; min-height: 100vh; }
 .sidebar {
+  /* 페이지마다 본문 글꼴·자간이 달라도 메뉴 글자는 늘 같게 고정 */
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 16px; letter-spacing: normal; line-height: 1.55;
   width: 248px; flex: none;
   background: var(--sidebar); color: #fff;
   display: flex; flex-direction: column; gap: 4px;

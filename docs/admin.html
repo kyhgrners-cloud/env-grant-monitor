@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관리자 — G-PM</title>
+<link rel="stylesheet" href="assets/site.css?v=20261224">
+<link rel="stylesheet" href="assets/pm.css?v=20261224">
+<script src="assets/auth.js?v=20261224"></script>
+<script>gfGuard(); if (!(window.gfUser() && window.gfUser().admin)) location.replace("home.html");</script>
+<style>
+  .tbl { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .tbl th { text-align: left; font-size: .74rem; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl .act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tag { font-size: .7rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--slate-soft); color: var(--slate); }
+  .tag.adm { background: var(--purple-soft); color: var(--purple); } .tag.on { background: var(--accent-soft); color: var(--accent); } .tag.off { background: var(--danger-soft); color: var(--bad); } .tag.new { background: var(--warn-soft); color: var(--warn); }
+  .pending { background: var(--warn-soft); border: 1px solid #f1d3a6; color: #7a4a0a; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .86rem; }
+  .pending .sp { flex: 1; }
+  .note-s { font-size: .78rem; color: var(--muted); line-height: 1.65; }
+  .note-s code { background: #eef3f0; padding: 1px 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main"><div class="page" style="max-width:980px">
+  <div class="page-head"><div class="ph-l"><div class="crumb">관리자</div><h1>계정 관리</h1>
+    <div class="sub">실무자 계정을 만들고 · 이름과 비밀번호를 바꾸고 · 사용을 중지하거나 삭제합니다. 이 페이지는 관리자(김영화)에게만 보입니다.</div></div>
+    <div class="ph-r"><button class="primary" id="addBtn">+ 실무자 계정 만들기</button></div></div>
+  <div id="pend"></div>
+  <div class="pcard"><div class="pcard-b"><table class="tbl" id="tbl"></table></div></div>
+  <div class="pcard" style="margin-top:16px"><div class="pcard-h"><h2>안내</h2></div><div class="pcard-b note-s">
+    · 계정은 사이트 파일(<code>docs/data/accounts.json</code>)에 <b>솔트+SHA-256 해시</b>로만 저장되며, 비밀번호 원문은 어디에도 남지 않습니다.<br>
+    · 변경하면 먼저 <b>이 브라우저에만</b> 적용됩니다. 다른 사람과 기기에도 적용하려면 위의 <b>‘사이트에 반영’</b>을 누르세요(GitHub 접근 토큰 필요).<br>
+    · 이 사이트는 공개 정적 페이지라 로그인은 <b>업무 구분용</b>입니다. 해시가 공개되므로 비밀번호는 8자 이상의 길고 복잡한 값을 권합니다.<br>
+    · 이름을 바꾸면 프로젝트의 책임자·업체 담당자 칸에 적힌 이름과 달라질 수 있으니, 해당 칸도 함께 고쳐 주세요.</div></div>
+</div></div>
+</div>
+<script src="assets/shell.js?v=20261224"></script>
+<script src="assets/pm.js?v=20261224"></script>
+<script>
+(function () {
+"use strict";
+var esc = PM.esc, REPO = "kyhgrners-cloud/env-grant-monitor", PATH = "docs/data/accounts.json", ADMIN = "김영화";
+var site = [], view = [];
+
+async function load() {
+  site = await gfAccounts({ siteOnly: true }); view = await gfAccounts(); render();
+}
+function localList() { return gfLocalAccounts(); }
+function setLocal(fn) {
+  var l = localList(); fn(l); gfSetLocalAccounts(l); return load();
+}
+function put(l, e) { var i = l.findIndex(function (x) { return x.name === e.name; }); if (i >= 0) l[i] = e; else l.push(e); }
+var inSite = function (n) { return site.some(function (a) { return a.name === n; }); };
+var isBuiltin = function (n) { return gfBuiltin().some(function (a) { return a.name === n; }); };
+
+function render() {
+  var loc = localList(), n = loc.length;
+  document.getElementById("pend").innerHTML = n ? '<div class="pending"><b>이 브라우저에만 적용된 변경 ' + n + '건</b><span>다른 기기·사용자에게는 아직 적용되지 않았습니다.</span><span class="sp"></span><button class="btn-s" id="discard">변경 취소</button><button class="btn-s" id="dl">파일로 받기</button><button class="primary btn-s" id="pub">사이트에 반영</button></div>' : "";
+  document.getElementById("tbl").innerHTML = '<tr><th>이름(아이디)</th><th>역할</th><th>구분</th><th>상태</th><th></th></tr>' + view.map(function (a) {
+    var adm = !!a.admin, nw = !inSite(a.name), ch = loc.some(function (x) { return x.name === a.name; });
+    return "<tr><td><b>" + esc(a.name) + "</b></td><td>" + esc(a.role) + (adm ? ' <span class="tag adm">관리자</span>' : "") + "</td><td>" + (isBuiltin(a.name) ? '<span class="tag">내장</span>' : "등록") + (nw ? ' <span class="tag new">미반영</span>' : ch ? ' <span class="tag new">수정 미반영</span>' : "") +
+      '</td><td><span class="tag ' + (a.disabled ? "off" : "on") + '">' + (a.disabled ? "사용 중지" : "사용 중") + '</span></td><td><div class="act">' +
+      '<button class="btn-s" data-pw="' + esc(a.name) + '">비밀번호 변경</button>' +
+      (adm ? "" : '<button class="btn-s" data-rn="' + esc(a.name) + '">이름 수정</button><button class="btn-s" data-tg="' + esc(a.name) + '">' + (a.disabled ? "사용 재개" : "사용 중지") + '</button><button class="btn-s danger" data-del="' + esc(a.name) + '">삭제</button>') + "</div></td></tr>";
+  }).join("");
+}
+
+async function mkEntry(name, role, pw) { var salt = gfNewSalt(); return { name: name, role: role, salt: salt, hash: await gfHash(salt, pw), disabled: false }; }
+function pwFields() { return '<label class="fld">비밀번호 *<input type="text" id="p1" autocomplete="off" style="-webkit-text-security:disc"></label><label class="fld">비밀번호 확인 *<input type="text" id="p2" autocomplete="off" style="-webkit-text-security:disc"></label>'; }
+function checkPw(rt) {
+  var a = rt.querySelector("#p1").value, b = rt.querySelector("#p2").value;
+  if (a.length < 4) { PM.toast("비밀번호는 4자 이상이어야 합니다"); return null; }
+  if (a !== b) { PM.toast("비밀번호 확인이 다릅니다"); return null; }
+  if (a.length < 8 && !confirm("비밀번호가 8자보다 짧습니다. 해시가 공개되는 사이트라 쉽게 알아낼 수 있습니다. 그래도 사용할까요?")) return null;
+  return a;
+}
+
+document.getElementById("addBtn").onclick = function () {
+  PM.dialog({ title: "실무자 계정 만들기", body: '<div class="fgrid"><label class="fld full">이름(아이디) *<input type="text" id="nm" placeholder="예: 홍길동"></label>' + pwFields() + '</div><p class="note-s" style="margin-top:10px">역할은 ‘실무자’로 만들어집니다. 본인이 책임자인 프로젝트와 담당자로 지정된 업체만 수정할 수 있습니다.</p>',
+    buttons: [{ label: "취소" }, { label: "만들기", cls: "primary", onClick: async function (rt, close) {
+      var nm = rt.querySelector("#nm").value.trim(); if (!nm) { rt.querySelector("#nm").focus(); return; }
+      if (view.some(function (a) { return a.name === nm; })) { PM.toast("이미 있는 이름입니다"); return; }
+      var pw = checkPw(rt); if (pw == null) return;
+      var e = await mkEntry(nm, "실무자", pw); await setLocal(function (l) { put(l, e); }); close(); PM.toast("만들었습니다 — ‘사이트에 반영’을 눌러야 다른 기기에도 적용됩니다");
+    } }] });
+};
+document.addEventListener("click", function (ev) {
+  var t = ev.target, b;
+  if ((b = t.closest("[data-pw]"))) { var nm = b.dataset.pw;
+    PM.dialog({ title: "비밀번호 변경 — " + nm, body: '<div class="fgrid">' + pwFields() + "</div>", buttons: [{ label: "취소" }, { label: "변경", cls: "primary", onClick: async function (rt, close) {
+      var pw = checkPw(rt); if (pw == null) return; var cur = view.find(function (a) { return a.name === nm; });
+      var e = await mkEntry(nm, cur.role, pw); e.disabled = !!cur.disabled; await setLocal(function (l) { put(l, e); }); close(); PM.toast("비밀번호를 바꿨습니다");
+    } }] }); return; }
+  if ((b = t.closest("[data-rn]"))) { var old = b.dataset.rn, cur = view.find(function (a) { return a.name === old; });
+    PM.dialog({ title: "이름 수정 — " + old, body: '<label class="fld">새 이름(아이디)<input type="text" id="nn" value="' + esc(old) + '"></label><p class="note-s" style="margin-top:8px">비밀번호는 그대로 유지됩니다.</p>', buttons: [{ label: "취소" }, { label: "저장", cls: "primary", onClick: async function (rt, close) {
+      var nn = rt.querySelector("#nn").value.trim(); if (!nn || nn === old) return close();
+      if (view.some(function (a) { return a.name === nn; })) { PM.toast("이미 있는 이름입니다"); return; }
+      await setLocal(function (l) { if (inSite(old)) put(l, { name: old, deleted: true }); else { var i = l.findIndex(function (x) { return x.name === old; }); if (i >= 0) l.splice(i, 1); } put(l, { name: nn, role: cur.role, salt: cur.salt, hash: cur.hash, disabled: !!cur.disabled }); }); close(); PM.toast("이름을 바꿨습니다");
+    } }] }); return; }
+  if ((b = t.closest("[data-tg]"))) { var n2 = b.dataset.tg, c2 = view.find(function (a) { return a.name === n2; }); setLocal(function (l) { put(l, { name: n2, role: c2.role, salt: c2.salt, hash: c2.hash, disabled: !c2.disabled }); }); return; }
+  if ((b = t.closest("[data-del]"))) { var n3 = b.dataset.del; if (!confirm("‘" + n3 + "’ 계정을 삭제할까요? 이 계정은 더 이상 로그인할 수 없습니다.")) return;
+    setLocal(function (l) { var i = l.findIndex(function (x) { return x.name === n3; }); if (i >= 0) l.splice(i, 1); if (inSite(n3)) l.push({ name: n3, deleted: true }); }); return; }
+  if (t.closest("#discard")) { if (confirm("이 브라우저의 미반영 변경을 모두 취소할까요?")) setLocal(function (l) { l.length = 0; }); return; }
+  if (t.closest("#dl")) { download(); return; }
+  if (t.closest("#pub")) publish();
+});
+
+/* 사이트 파일에 쓸 내용: 내장이 아닌 계정 + 내장 계정의 변경(삭제·중지·비밀번호) */
+function fileData() {
+  var out = [], bi = gfBuiltin();
+  view.forEach(function (a) {
+    var b = bi.find(function (x) { return x.name === a.name; });
+    if (!b) out.push({ name: a.name, role: a.role, salt: a.salt, hash: a.hash, disabled: !!a.disabled });
+    else if (a.salt !== b.salt || a.hash !== b.hash || a.disabled) out.push({ name: a.name, role: a.role, salt: a.salt, hash: a.hash, disabled: !!a.disabled });
+  });
+  bi.forEach(function (b) { if (!b.admin && !view.some(function (a) { return a.name === b.name; })) out.push({ name: b.name, deleted: true }); });
+  return JSON.stringify({ updated: PM.todayS(), accounts: out }, null, 1) + "\n";
+}
+function download() {
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([fileData()], { type: "application/json" })); a.download = "accounts.json"; a.click();
+  PM.toast("받은 파일을 docs/data/accounts.json 에 덮어쓰고 커밋하면 반영됩니다");
+}
+function publish() {
+  PM.dialog({ title: "사이트에 반영", body: '<p class="note-s">GitHub 저장소의 <code>' + PATH + '</code> 파일을 직접 고쳐 올립니다. 1~2분 뒤 모든 기기에 적용됩니다.</p>' +
+    '<label class="fld" style="margin-top:10px">GitHub 접근 토큰 (이 페이지를 닫으면 사라지며 저장하지 않습니다)<input type="text" id="tk" autocomplete="off" placeholder="github_pat_…" style="-webkit-text-security:disc"></label>' +
+    '<p class="note-s" style="margin-top:8px">토큰 만들기: GitHub → Settings → Developer settings → Fine-grained tokens → 저장소 <b>env-grant-monitor</b>만 선택, 권한 <b>Contents: Read and write</b>.</p><div id="ps" class="note-s" style="margin-top:8px"></div>',
+    buttons: [{ label: "취소" }, { label: "반영하기", cls: "primary", onClick: async function (rt, close) {
+      var tk = rt.querySelector("#tk").value.trim(), ps = rt.querySelector("#ps"); if (!tk) { rt.querySelector("#tk").focus(); return; }
+      ps.textContent = "올리는 중…"; var H = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, url = "https://api.github.com/repos/" + REPO + "/contents/" + PATH;
+      try {
+        var g = await fetch(url + "?ref=main", { headers: H, cache: "no-store" }); if (g.status === 401 || g.status === 403) throw new Error("토큰이 올바르지 않거나 권한이 없습니다");
+        var sha = g.ok ? (await g.json()).sha : undefined, body = fileData();
+        var r = await fetch(url, { method: "PUT", headers: H, body: JSON.stringify({ message: "chore: 계정 정보 갱신 (관리자 페이지)", content: btoa(unescape(encodeURIComponent(body))), sha: sha, branch: "main" }) });
+        if (!r.ok) throw new Error("저장 실패 (" + r.status + ") " + ((await r.json().catch(function () { return {}; })).message || ""));
+        gfSetLocalAccounts([]); close(); PM.toast("사이트에 반영했습니다 (1~2분 뒤 모든 기기에 적용)"); load();
+      } catch (e) { ps.innerHTML = '<span style="color:var(--bad)">' + esc(e.message || e) + "</span>"; }
+    } }] });
+}
+load();
+})();
+</script>
+</body>
+</html>

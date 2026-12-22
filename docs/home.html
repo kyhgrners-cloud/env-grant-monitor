@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>홈 — G-PM</title>
-<link rel="stylesheet" href="assets/site.css?v=20261223">
+<link rel="stylesheet" href="assets/site.css?v=20261224">
 <script src="assets/auth.js?v=20261224"></script>
 <script>gfGuard();</script>
 <style>
@@ -62,6 +62,11 @@
   /* ---- 패널 공통 + 숨김 토글 ---- */
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-bottom: 16px; }
   .panel { margin-bottom: 0; min-width: 0; }
+  /* 신청 중 / 진행 중 프로젝트 영역은 내용이 없어도 같은 크기로 고정, 많으면 안에서 스크롤 */
+  .panel[data-pid="apply"] .p-body, .panel[data-pid="run"] .p-body { height: 292px; display: flex; flex-direction: column; min-height: 0; }
+  .panel[data-pid="apply"] #applyList, .panel[data-pid="run"] #runList { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; scrollbar-gutter: stable; }
+  .panel[data-pid="apply"] .add-btn, .panel[data-pid="apply"] .add-form { flex: none; margin-top: 8px; }
+  .panel[data-pid="apply"].folded .p-body, .panel[data-pid="run"].folded .p-body { display: none; }
   .p-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
   .p-head h2 { font-size: .92rem; margin: 0; flex: 1; }
   .p-head .cnt { font-size: .72rem; color: var(--muted); font-weight: 400; }
@@ -324,7 +329,7 @@
 </div>
 </div>
 
-<script src="assets/shell.js?v=20261223"></script>
+<script src="assets/shell.js?v=20261224"></script>
 <script>
 function esc(s) {
   const d = document.createElement("div");

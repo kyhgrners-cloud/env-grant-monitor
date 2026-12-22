@@ -1,0 +1,11 @@
+{
+ "updated": "2026-12-22",
+ "accounts": [
+  {
+   "name": "홍길동",
+   "role": "실무자",
+   "salt": "d105ebcd766fbd5c",
+   "hash": "0bc161094bf3b6bb15b2edf79b9051c747db3a48406ee4308d2da7ecc5be86cf"
+  }
+ ]
+}

@@ -107,11 +107,12 @@
   PM.recName = function (kind, r) { return kind === "run" ? r.name : r.title; };
   PM.role = function () { return (window.gfUser && window.gfUser() && window.gfUser().role) || ""; };
   PM.recOwner = function (kind, r) { return kind === "run" ? r.pm : r.owner; };
-  /* 권한: '담당자' 역할 · 프로젝트 책임자(PM/담당) · 해당 업체 담당자만 고칠 수 있다. 그 외는 보기만. */
+  /* 권한: 관리자 · '담당자' 역할 · 프로젝트 책임자(PM/담당) · 해당 업체 담당자만 고칠 수 있다. 그 외는 보기만. */
+  PM.isAdmin = function () { var u = window.gfUser && window.gfUser(); return !!(u && u.admin); };
   PM.canEdit = function (kind, r, sub) {
     var u = PM.user();
     if (!u) return false;
-    if (PM.role() === "담당자") return true;
+    if (PM.isAdmin() || PM.role() === "담당자") return true;
     if (PM.recOwner(kind, r) === u) return true;
     return !!(sub && sub.manager === u);
   };

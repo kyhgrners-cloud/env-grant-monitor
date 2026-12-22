@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>프로젝트 관리 — G-PM</title>
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="assets/site.css?v=20261223">
-<link rel="stylesheet" href="assets/pm.css?v=20261223">
+<link rel="stylesheet" href="assets/site.css?v=20261224">
+<link rel="stylesheet" href="assets/pm.css?v=20261224">
 <script src="assets/auth.js?v=20261224"></script>
 <script>gfGuard();</script>
 <style>
@@ -80,12 +80,13 @@
   <span id="crumb" style="font-size:.82rem;color:var(--sidebar-ink)"></span>
   <span class="sp"></span>
   <span class="who" id="who"></span>
-  <a class="tb" id="talkBtn" href="talk.html" target="_blank" rel="noopener">💬 GREEN-talk</a>
+  <button class="tb" id="talkBtn" type="button">🤖 그린봇</button>
   <button class="tb" id="closeBtn" type="button">창 닫기</button>
 </div>
 <div class="hub" id="root"></div>
 
-<script src="assets/pm.js?v=20261223"></script>
+<script src="assets/pm.js?v=20261224"></script>
+<script src="assets/bot.js?v=20261224"></script>
 <script>
 (function () {
 "use strict";
@@ -98,7 +99,7 @@ var root = document.getElementById("root");
 var u = window.gfUser && window.gfUser();
 document.getElementById("who").textContent = u ? u.name + " (" + u.role + ")" : "";
 document.getElementById("closeBtn").onclick = function () { window.close(); if (!window.closed) location.href = KIND === "run" ? "run.html" : "apply.html"; };
-document.getElementById("talkBtn").href = "talk.html?k=" + KIND + "&id=" + encodeURIComponent(ID);
+document.getElementById("talkBtn").onclick = function () { if (window.GreenBot) GreenBot.open(KIND + ":" + ID); };
 
 function R() { return PM.getRec(KIND, ID); }
 /* 레코드를 다시 읽어 고치고 저장한다. who: 권한 확인용 업체(없으면 프로젝트 전체 권한) */

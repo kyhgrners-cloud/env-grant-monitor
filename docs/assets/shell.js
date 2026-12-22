@@ -10,13 +10,15 @@
       ["apply.html", "📝", "신청"],
       ["run.html", "📊", "수행"],
     ] },
-    ["talk.html", "💬", "GREEN-talk"],
     // {fold} = 눌러서 펼치는 메뉴. 항목은 [href, 이름, (선택) 같은 메뉴로 취급할 다른 페이지들]
     { fold: "지도 관리", ic: "📍", items: [
       ["map-manage.html", "R&D 지도", ["manage.html"]],
       ["epd.html", "EPD 지도"],
     ] },
   ];
+  // 관리자(김영화)에게만 보이는 메뉴
+  const _u = window.gfUser && window.gfUser();
+  if (_u && _u.admin) PAGES.push(["admin.html", "🛠️", "관리자"]);
   const el = document.getElementById("sidebar");
   if (!el) return;
   const cur = (location.pathname.split("/").pop() || "index.html");
@@ -71,4 +73,10 @@
       if (t) document.getElementById("sbUpdated").textContent = t;
     })
     .catch(() => {});
+  // 그린봇(우측 하단 AI 도우미)은 사이드바가 있는 모든 화면에 붙는다
+  if (!window.GreenBot) {
+    const bs = document.createElement("script");
+    bs.src = (document.currentScript ? document.currentScript.src.replace(/shell\.js.*$/, "") : "assets/") + "bot.js?v=20261224";
+    document.body.appendChild(bs);
+  }
 })();
