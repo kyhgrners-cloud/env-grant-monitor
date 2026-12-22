@@ -71,6 +71,24 @@
   .toolbar2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
   .toolbar2 .grow { flex: 1; }
   .bigbar { margin: 8px 0 4px; }
+  /* 간트 */
+  .gt { font-size: .78rem; overflow-x: auto; }
+  .gt-in { min-width: 760px; position: relative; }
+  .gt-head, .gt-row { display: grid; grid-template-columns: 210px 1fr; align-items: center; }
+  .gt-head { border-bottom: 1px solid var(--line); height: 26px; color: var(--muted); font-size: .7rem; }
+  .gt-scale { position: relative; height: 26px; } .gt-scale span { position: absolute; top: 5px; transform: translateX(-1px); padding-left: 4px; border-left: 1px solid var(--line); height: 20px; white-space: nowrap; }
+  .gt-row { min-height: 34px; border-bottom: 1px solid var(--line-soft); } .gt-row.me { background: var(--accent-soft); }
+  .gt-row.grp { background: #f6f9f7; font-weight: 700; min-height: 26px; font-size: .74rem; color: var(--muted); }
+  .gt-name { padding: 4px 8px; overflow: hidden; } .gt-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; } .gt-name small { color: var(--muted); font-size: .68rem; }
+  .gt-lane { position: relative; height: 34px; }
+  .gt-bar { position: absolute; top: 9px; height: 16px; border-radius: 6px; background: #cfe3d8; overflow: hidden; border: 1px solid #b6d3c3; }
+  .gt-bar i { display: block; height: 100%; background: var(--accent); opacity: .85; } .gt-bar.late { background: #f6d4d4; border-color: #e7b0b0; } .gt-bar.late i { background: var(--bad); }
+  .gt-bar.done { background: var(--accent-soft); }
+  .gt-dia { position: absolute; top: 12px; width: 10px; height: 10px; background: #d9a514; transform: rotate(45deg); }
+  .gt-today { position: absolute; top: 26px; bottom: 0; width: 0; border-left: 2px dashed var(--bad); opacity: .7; pointer-events: none; z-index: 2; }
+  .viewbar { background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; padding: 8px 12px; }
+  .mchip { display: inline-flex; gap: 6px; align-items: center; background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 3px 4px 3px 11px; font-size: .78rem; font-weight: 600; margin: 0 6px 6px 0; }
+  .mchip button { border: 0; background: rgba(0,0,0,.08); border-radius: 99px; width: 18px; height: 18px; cursor: pointer; line-height: 1; }
   .nobox { text-align: center; padding: 70px 20px; color: var(--muted); }
 </style>
 </head>
@@ -85,16 +103,16 @@
 </div>
 <div class="hub" id="root"></div>
 
-<script src="assets/pm.js?v=20261226"></script>
+<script src="assets/pm.js?v=20261227"></script>
 <script src="assets/bot.js?v=20261225"></script>
 <script>
 (function () {
 "use strict";
 var esc = PM.esc, q = new URLSearchParams(location.search);
 var KIND = q.get("k") === "run" ? "run" : "apply", ID = q.get("id") || "";
-var TABS = ["요약", "업체·세부 프로젝트", "공유 자료·양식", "비용"];
-var tab = sessionStorage.getItem("hub-tab-" + ID) || "요약";
-if (TABS.indexOf(tab) < 0) tab = "요약";
+var ALL_TABS = ["요약", "간트 차트", "업체·세부 프로젝트", "공유 자료·양식", "비용", "팀·실무자"];
+var TABS = ALL_TABS, tab = sessionStorage.getItem("hub-tab-" + ID) || "요약";
+var VIEW_K = "hub-view-" + ID;
 var root = document.getElementById("root");
 var u = window.gfUser && window.gfUser();
 document.getElementById("who").textContent = u ? u.name + " (" + u.role + ")" : "";
@@ -296,22 +314,126 @@ function render() {
   var r = R();
   if (!r) { root.innerHTML = '<div class="nobox"><b>프로젝트를 찾을 수 없습니다</b><br>이 브라우저에 저장된 ' + PM.KINDS[KIND] + ' 목록에 없습니다. (다른 브라우저에서 만든 건 백업 파일로 옮겨야 합니다)</div>'; return; }
   var name = PM.recName(KIND, r) || "(이름 없음)", can = PM.canEdit(KIND, r);
+  var lead = PM.isLead(KIND, r), me = PM.user(), mem = PM.members(r);
+  var viewer = null;   /* 실무자 화면으로 보는 대상(없으면 통합) */
+  if (lead) { var va = sessionStorage.getItem(VIEW_K) || ""; if (va && mem.indexOf(va) >= 0) viewer = va; }
+  else if (mem.indexOf(me) >= 0) viewer = me;
+  TABS = lead ? (viewer ? ["간트 차트", "세부 실무"] : ALL_TABS) : viewer ? ["간트 차트", "세부 실무"] : ["간트 차트"];
+  if (TABS.indexOf(tab) < 0) tab = TABS[0];
   document.title = name + " — G-PM";
   document.getElementById("crumb").textContent = PM.KINDS[KIND] + " 프로젝트";
   var stat = KIND === "apply" ? '<span class="pb sg-' + r.stage.replace(/ /g, "-") + '">' + esc(r.stage) + "</span>" : '<span class="pb ts-' + (r.status === "진행중" ? "진행" : r.status === "완료" ? "완료" : "보류") + '">' + esc(r.status) + "</span>";
   var meta = KIND === "apply" ?
     "<span>주관 <b>" + esc(r.org || "—") + "</b></span><span>총괄PM <b>" + esc(r.owner || "—") + "</b></span><span>사업비 <b>" + esc(r.budget || "—") + "</b></span><span>접수 마감 <b>" + PM.ymd(r.deadline) + "</b> " + (r.deadline ? PM.ddBadge(r.deadline) : "") + "</span>" :
     "<span>" + esc(r.kind || "") + "</span><span>주관 <b>" + esc(r.org || "—") + "</b></span><span>총괄PM <b>" + esc(r.pm || "—") + "</b></span><span>사업비 <b>" + esc(r.budget || "—") + "</b></span><span>" + PM.ymd(r.start) + " ~ " + PM.ymd(r.end) + "</span>";
-  var body = tab === "요약" ? renderSummary(r, can) : tab === TABS[1] ? renderSubs(r, can) : tab === TABS[2] ? renderForms(r, can) : renderCost(r, can);
+  var body = tab === "요약" ? renderSummary(r, can) + renderRollup(r) : tab === "간트 차트" ? renderGantt(r, viewer) : tab === "세부 실무" ? renderWorker(r, viewer, can) : tab === "업체·세부 프로젝트" ? renderSubs(r, can) : tab === "공유 자료·양식" ? renderForms(r, can) : tab === "팀·실무자" ? renderTeam(r) : renderCost(r, can);
   root.innerHTML = '<div class="crumb">' + PM.KINDS[KIND] + " 프로젝트</div><h1>" + esc(name) + " " + stat + '</h1><div class="meta">' + meta +
     (PM.isAdmin() ? '<button class="btn-s" id="chgPm" style="margin-left:8px" type="button">총괄PM 변경 (관리자)</button>' : "") +
     '<a href="' + (KIND === "run" ? "run.html#" : "apply.html#") + r.id + '" target="_blank" rel="noopener">' + (KIND === "run" ? "과업·간트·보고서 화면 ↗" : "신청 요건·서류·일정 화면 ↗") + "</a></div>" +
-    (can ? "" : '<div class="ro">읽기 전용입니다. 이 프로젝트는 책임자(' + esc(PM.recOwner(KIND, r) || "미지정") + "), 해당 업체 담당자 또는 ‘담당자’ 역할만 수정할 수 있습니다.</div>") +
+    (lead ? '<div class="toolbar2 viewbar"><b style="font-size:.8rem">보기</b><select id="viewAs" class="in-s"><option value="">통합 (전체)</option>' + mem.map(function (n) { return '<option value="' + esc(n) + '"' + (n === viewer ? " selected" : "") + ">실무자 · " + esc(n) + "</option>"; }).join("") + '</select><span class="muted" style="font-size:.76rem">' + (viewer ? esc(viewer) + " 실무자가 보는 화면입니다 (총괄PM 보기)" : "총괄PM — 실무자별로 나눠 보거나 통합해서 전체를 봅니다") + "</span></div>" :
+      '<div class="ro" style="background:var(--accent-soft);color:var(--accent)">' + (viewer ? "실무자 화면: 간트 차트는 팀과 공유되고, 세부 실무는 내가 담당한 업체만 보입니다." : "이 프로젝트의 실무자로 지정되지 않아 간트 차트만 볼 수 있습니다. 총괄PM(" + esc(PM.recOwner(KIND, r) || "미지정") + ")에게 지정을 요청하세요.") + "</div>") +
+    (can || !lead ? "" : '<div class="ro">읽기 전용입니다. 이 프로젝트는 책임자(' + esc(PM.recOwner(KIND, r) || "미지정") + "), 해당 업체 담당자 또는 ‘담당자’ 역할만 수정할 수 있습니다.</div>") +
     '<div class="pm-tabs">' + TABS.map(function (t) {
-      var n = t === TABS[1] ? r.subs.length : t === TABS[2] ? r.forms.length : t === "비용" ? r.costs.length : "";
+      var n = t === "업체·세부 프로젝트" ? r.subs.length : t === "공유 자료·양식" ? r.forms.length : t === "비용" ? r.costs.length : t === "팀·실무자" ? PM.members(r).length : "";
       return '<button data-tab="' + t + '" class="' + (t === tab ? "on" : "") + '">' + t + (n !== "" ? '<span class="n">' + n + "</span>" : "") + "</button>";
     }).join("") + "</div>" + body;
 }
+
+
+/* ---------- 간트 · 실무자 화면 · 팀 ---------- */
+function dnum(x) { if (!x) return null; var p = String(x).slice(0, 10).split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5; }
+function dstr(n) { var d = new Date(n * 864e5); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); }
+function renderGantt(r, viewer) {
+  var rows = [];
+  r.subs.forEach(function (s) {
+    var a = dnum(s.start), b = dnum(s.end);
+    rows.push({ name: s.name, sub: (s.manager || "담당 미지정") + (s.role ? " · " + s.role : ""), a: a, b: b, pct: PM.subProgress(s), st: PM.subStatus(s), mine: !!viewer && s.manager === viewer,
+      marks: (s.tasks || []).filter(function (t) { return t.due; }).map(function (t) { return { d: dnum(t.due), n: t.name + (t.done ? " (완료)" : "") }; }) });
+  });
+  var runT = KIND === "run" ? (r.tasks || []).filter(function (t) { return t.start && t.end; }) : [];
+  var all = rows.concat(runT.map(function (t) { return { a: dnum(t.start), b: dnum(t.end) }; }));
+  var ds = []; all.forEach(function (x) { if (x.a != null) ds.push(x.a); if (x.b != null) ds.push(x.b); });
+  rows.forEach(function (x) { x.marks.forEach(function (m) { if (m.d != null) ds.push(m.d); }); });
+  var today = dnum(PM.todayS()); if (ds.length) ds.push(today);
+  if (!ds.length) return '<div class="pcard"><div class="empty-box"><b>표시할 일정이 없습니다</b>업체(세부 프로젝트)의 시작일·종료일을 입력하면 간트 차트가 그려집니다.</div></div>';
+  var min = Math.min.apply(null, ds) - 3, max = Math.max.apply(null, ds) + 3, span = Math.max(1, max - min);
+  var pos = function (n) { return ((n - min) / span * 100).toFixed(2) + "%"; };
+  var ticks = "", d0 = new Date(min * 864e5), cur = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1) / 864e5;
+  while (cur < max) { var cd = new Date(cur * 864e5); ticks += '<span style="left:' + pos(cur) + '">' + (cd.getUTCMonth() === 0 ? cd.getUTCFullYear() + "." : "") + (cd.getUTCMonth() + 1) + "월</span>"; cur = Date.UTC(cd.getUTCFullYear(), cd.getUTCMonth() + 1, 1) / 864e5; }
+  function bar(a, b, pct, cls, tip) {
+    if (a == null && b == null) return '<span class="muted" style="font-size:.7rem;padding:0 8px;line-height:34px">일정 미입력</span>';
+    a = a == null ? b : a; b = b == null ? a : b;
+    return '<div class="gt-bar ' + cls + '" style="left:' + pos(a) + ";width:calc(" + pos(b + 1).replace("%", "") + "% - " + pos(a).replace("%", "") + '%)" title="' + esc(tip) + '"><i style="width:' + pct + '%"></i></div>';
+  }
+  var h = '<div class="pcard"><div class="pcard-h"><h2>간트 차트 <span class="muted" style="font-weight:400;font-size:.74rem">· 팀 전체가 공유 · 점선은 오늘</span></h2></div><div class="pcard-b gt"><div class="gt-in"><div class="gt-head"><div style="padding-left:8px">업체·세부 프로젝트 / 담당</div><div class="gt-scale">' + ticks + "</div></div>";
+  rows.forEach(function (x) {
+    h += '<div class="gt-row ' + (x.mine ? "me" : "") + '"><div class="gt-name"><b>' + esc(x.name) + "</b><small>" + esc(x.sub) + '</small></div><div class="gt-lane">' +
+      bar(x.a, x.b, x.pct, x.st === "지연" ? "late" : x.st === "완료" ? "done" : "", x.name + " · " + x.pct + "% · " + (x.a != null ? dstr(x.a) : "") + " ~ " + (x.b != null ? dstr(x.b) : "")) +
+      x.marks.map(function (m) { return m.d == null ? "" : '<i class="gt-dia" style="left:calc(' + pos(m.d) + ' - 5px)" title="' + esc(m.n + " · " + dstr(m.d)) + '"></i>'; }).join("") + "</div></div>";
+  });
+  if (!rows.length) h += '<div class="muted" style="padding:10px 8px">등록된 업체가 없습니다.</div>';
+  if (runT.length) {
+    h += '<div class="gt-row grp"><div class="gt-name">프로젝트 과업 (수행 화면)</div><div></div></div>';
+    runT.forEach(function (t) { var p = PM.num(t.progress); h += '<div class="gt-row"><div class="gt-name"><b>' + esc(t.name) + "</b><small>" + esc(t.owner || "") + '</small></div><div class="gt-lane">' + bar(dnum(t.start), dnum(t.end), p, p >= 100 ? "done" : "", t.name + " · " + p + "%") + "</div></div>"; });
+  }
+  h += '<div class="gt-today" style="left:calc(210px + (100% - 210px) * ' + ((today - min) / span).toFixed(4) + ')"></div></div></div></div>';
+  return h + '<p class="muted" style="font-size:.76rem;margin-top:8px">◆ 표시는 세부 과업의 마감일입니다. 막대 안의 진한 부분이 진행률입니다.</p>';
+}
+
+function renderWorker(r, v, can0) {
+  var mine = r.subs.filter(function (s) { return s.manager === v; }), ids = mine.map(function (s) { return s.id; });
+  if (!mine.length) return '<div class="pcard"><div class="empty-box"><b>' + esc(v) + '님에게 지정된 업체(세부 프로젝트)가 없습니다</b>총괄PM이 ‘팀·실무자’ 탭에서 업체의 담당 실무자를 지정하면 여기에 세부 실무가 나타납니다.</div></div>';
+  var avg = Math.round(mine.reduce(function (a, s) { return a + PM.subProgress(s); }, 0) / mine.length), late = mine.filter(function (s) { return PM.subStatus(s) === "지연"; }).length;
+  var tk = 0, tkd = 0; mine.forEach(function (s) { (s.tasks || []).forEach(function (t) { tk++; if (t.done) tkd++; }); });
+  var myForms = r.forms.filter(function (f) { return targets(r, f).some(function (s) { return ids.indexOf(s.id) >= 0; }); });
+  var myCosts = r.costs.filter(function (c) { return ids.indexOf(c.subId) >= 0; }), spent = myCosts.reduce(function (a, c) { return a + (c.type === "정산수령" ? 0 : PM.num(c.amount)); }, 0);
+  var canAdd = mine.some(function (s) { return PM.canEdit(KIND, r, s); });
+  return '<div class="pm-kpis"><div class="pk"><div class="l">담당 업체</div><div class="v">' + mine.length + '<small>곳</small></div></div><div class="pk blue"><div class="l">진행률</div><div class="v">' + avg + '<small>%</small></div></div>' +
+    '<div class="pk ' + (late ? "bad" : "") + '"><div class="l">지연</div><div class="v">' + late + '<small>곳</small></div></div><div class="pk purple"><div class="l">세부 과업</div><div class="v">' + tkd + "<small>/" + tk + '</small></div></div>' +
+    '<div class="pk amber"><div class="l">내 집행 비용</div><div class="v" style="font-size:1.2rem">' + PM.won(spent) + "</div></div></div>" +
+    '<div class="toolbar2"><b>세부 실무 — 담당 업체</b><span class="grow muted" style="font-size:.78rem">카드를 눌러 진행률·세부 과업을 갱신합니다.</span></div><div class="scards">' + mine.map(function (s) {
+      var st = PM.subStatus(s), p = PM.subProgress(s), t = s.tasks || [];
+      return '<div class="sc ' + (st === "지연" ? "ts-L" : "") + '" data-sub="' + s.id + '"><h3><span>' + esc(s.name) + "</span>" + stPill(st) + '</h3><div class="sub">' + esc(s.role || "역할 미입력") + '</div><div class="bar ' + (st === "지연" ? "red" : "") + '"><i style="width:' + p + '%"></i></div><div class="mt"><span>진행 <b>' + p + "%</b></span><span>세부 과업 <b>" + t.filter(function (x) { return x.done; }).length + "/" + t.length + "</b></span></div>" +
+        (s.start || s.end ? '<div class="mt"><span>' + PM.ymd(s.start) + " ~ " + PM.ymd(s.end) + "</span>" + (s.end ? PM.ddBadge(s.end) : "") + "</div>" : "") + "</div>";
+    }).join("") + "</div>" +
+    '<div class="toolbar2" style="margin-top:18px"><b>공유 양식·자료</b></div>' + (myForms.length ? myForms.map(function (f) {
+      return '<div class="fcard"><div class="ft"><b>' + esc(f.title) + '</b><span class="pb sg-검토중">' + esc(f.kind || "양식") + "</span>" + (f.ver ? '<span class="muted" style="font-size:.72rem">v' + esc(f.ver) + "</span>" : "") + '<span style="flex:1"></span>' + (f.link ? '<a class="btn-s btn" style="text-decoration:none" href="' + esc(f.link) + '" target="_blank" rel="noopener">열기 ↗</a>' : "") + "</div>" +
+        '<div class="chips-r">' + targets(r, f).filter(function (s) { return ids.indexOf(s.id) >= 0; }).map(function (s) { var st = (f.st || {})[s.id] || "미배포", ok = PM.canEdit(KIND, r, s); return '<button class="fs st-' + st + '" data-fs="' + f.id + "|" + s.id + '" ' + (ok ? "" : "disabled") + ' title="누르면 다음 상태로">' + esc(s.name) + " · " + st + "</button>"; }).join("") + "</div></div>";
+    }).join("") : '<div class="muted" style="font-size:.84rem">내 업체에 공유된 양식·자료가 없습니다.</div>') +
+    '<div class="toolbar2" style="margin-top:18px"><b>내 업체 비용</b><span class="grow"></span>' + (canAdd ? '<button class="primary" id="addCost" data-only="' + esc(v) + '">+ 비용 추가</button>' : "") + "</div>" +
+    (myCosts.length ? '<div class="pcard"><div class="pcard-b"><table class="tbl"><tr><th>일자</th><th>업체</th><th>비목</th><th>내용</th><th class="r">금액</th><th>구분</th></tr>' + myCosts.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (x) {
+      return "<tr><td>" + PM.ymd(x.date) + "</td><td>" + esc(subName(r, x.subId)) + "</td><td>" + esc(x.cat || "") + "</td><td>" + esc(x.item || "") + '</td><td class="r">' + PM.won(x.amount) + "</td><td>" + esc(x.type || "지출") + "</td></tr>";
+    }).join("") + "</table></div></div>" : '<div class="muted" style="font-size:.84rem">등록된 비용이 없습니다.</div>');
+}
+
+/* 총괄PM: 실무자별 취합 (요약 탭 아래) */
+function renderRollup(r) {
+  var mem = PM.members(r); if (!mem.length) return "";
+  return '<div class="pcard" style="margin-top:14px"><div class="pcard-h"><h2>실무자별 취합</h2><span class="muted" style="font-size:.74rem">이름을 눌러 해당 실무자 화면으로 전환</span></div><div class="pcard-b"><table class="tbl"><tr><th>실무자</th><th class="r">업체</th><th>평균 진행</th><th class="r">지연</th><th class="r">세부 과업</th><th class="r">양식 검토완료</th><th class="r">집행 비용</th></tr>' + mem.map(function (n) {
+    var ms = r.subs.filter(function (s) { return s.manager === n; }), ids = ms.map(function (s) { return s.id; });
+    var avg = ms.length ? Math.round(ms.reduce(function (a, s) { return a + PM.subProgress(s); }, 0) / ms.length) : 0, late = ms.filter(function (s) { return PM.subStatus(s) === "지연"; }).length;
+    var tk = 0, td = 0; ms.forEach(function (s) { (s.tasks || []).forEach(function (t) { tk++; if (t.done) td++; }); });
+    var ft = 0, fo = 0; r.forms.forEach(function (f) { targets(r, f).forEach(function (s) { if (ids.indexOf(s.id) >= 0) { ft++; if (((f.st || {})[s.id] || "미배포") === "검토완료") fo++; } }); });
+    var sp = r.costs.filter(function (c) { return ids.indexOf(c.subId) >= 0 && c.type !== "정산수령"; }).reduce(function (a, c) { return a + PM.num(c.amount); }, 0);
+    return '<tr><td><a href="#" data-viewas="' + esc(n) + '"><b>' + esc(n) + "</b></a></td><td class=\"r\">" + ms.length + '</td><td><div class="bar"><i style="width:' + avg + '%"></i></div> ' + avg + '%</td><td class="r">' + late + '</td><td class="r">' + td + "/" + tk + '</td><td class="r">' + fo + "/" + ft + '</td><td class="r">' + PM.won(sp) + "</td></tr>";
+  }).join("") + "</table></div></div>";
+}
+
+/* 총괄PM: 팀·실무자 지정 */
+var ACC = [];
+function renderTeam(r) {
+  var team = r.team || [], mem = PM.members(r);
+  var cand = ACC.filter(function (a) { return !a.disabled && mem.indexOf(a.name) < 0 && a.name !== PM.recOwner(KIND, r); }).map(function (a) { return a.name; });
+  return '<div class="grid2"><div class="pcard"><div class="pcard-h"><h2>프로젝트 실무자</h2></div><div class="pcard-b">' +
+    (mem.length ? mem.map(function (n) { var auto = team.indexOf(n) < 0; return '<span class="mchip">' + esc(n) + (auto ? ' <small style="font-weight:400">· 업체 담당</small>' : "") + (auto ? "" : '<button data-rmteam="' + esc(n) + '" title="실무자에서 제외">✕</button>') + "</span>"; }).join("") : '<div class="muted" style="font-size:.84rem;margin-bottom:8px">지정된 실무자가 없습니다.</div>') +
+    '<div class="add-line" style="margin-top:10px"><select id="tmSel" class="in-s"><option value="">실무자 선택…</option>' + cand.map(function (n) { return "<option>" + esc(n) + "</option>"; }).join("") + '</select><input type="text" id="tmTxt" class="in-s" placeholder="목록에 없으면 이름 직접 입력"><button class="btn-s" id="tmAdd" type="button">+ 지정</button></div></div></div>' +
+    '<div class="pcard"><div class="pcard-h"><h2>열람 규칙</h2></div><div class="pcard-b" style="font-size:.82rem;line-height:1.7">· <b>간트 차트</b>: 지정된 실무자 모두가 함께 봅니다.<br>· <b>세부 실무</b>(과업·양식·비용): 각 실무자는 <b>본인이 담당한 업체</b>만 봅니다.<br>· <b>총괄PM·관리자</b>: ‘보기’에서 실무자별로 나눠 보거나 통합해서 전체를 봅니다.<br>· 지정되지 않은 사람은 간트 차트만 볼 수 있습니다.<br><span class="muted">이 사이트는 서버가 없어 데이터가 브라우저에 저장됩니다. 열람 구분은 화면·수정 권한 수준이며 기밀 보호 장치는 아닙니다.</span></div></div></div>' +
+    '<div class="pcard" style="margin-top:14px"><div class="pcard-h"><h2>업체별 담당 실무자</h2></div><div class="pcard-b">' + (r.subs.length ? '<table class="tbl"><tr><th>업체·세부 프로젝트</th><th>역할</th><th style="width:220px">담당 실무자</th></tr>' + r.subs.map(function (s) {
+      var opts = mem.slice(); if (s.manager && opts.indexOf(s.manager) < 0) opts.push(s.manager);
+      return "<tr><td><b>" + esc(s.name) + '</b></td><td class="muted">' + esc(s.role || "") + '</td><td><select class="in-s" data-asg="' + s.id + '"><option value="">미지정</option>' + opts.map(function (n) { return "<option" + (n === s.manager ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select></td></tr>";
+    }).join("") + "</table>" : '<div class="muted" style="font-size:.84rem">‘업체·세부 프로젝트’ 탭에서 업체를 먼저 등록하세요.</div>') + "</div></div>";
+}
+if (window.gfAccounts) gfAccounts().then(function (l) { ACC = l; if (tab === "팀·실무자") render(); });
 
 /* ---------- 대화상자 ---------- */
 function subDialog(id) {
@@ -328,7 +450,8 @@ function subDialog(id) {
     body: '<div class="fgrid"><label class="fld full">업체(세부 프로젝트)명 *<input type="text" id="sN" value="' + esc(s ? s.name : "") + '"></label>' +
       '<label class="fld">역할·담당 업무<input type="text" id="sR" value="' + esc(s ? s.role : "") + '" placeholder="예: 시제품 제작, 시험·분석"></label>' +
       '<label class="fld">상태<select id="sS">' + PM.SUB_ST.map(function (x) { return "<option" + (s && s.status === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></label>" +
-      '<label class="fld">업체 담당자<input type="text" id="sM" value="' + esc(s ? s.manager : "") + '" placeholder="G-PM 담당자 이름과 같게 쓰면 본인 권한으로 수정 가능"></label>' +
+      '<label class="fld">업체 담당자<input type="text" id="sM" list="teamDl" value="' + esc(s ? s.manager : "") + '" placeholder="G-PM 담당자 이름과 같게 쓰면 본인 권한으로 수정 가능"></label>' +
+      '<datalist id="teamDl">' + PM.members(R()).map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + "</datalist>" +
       '<label class="fld">연락처<input type="text" id="sC" value="' + esc(s ? s.contact : "") + '" placeholder="전화·이메일"></label>' +
       '<label class="fld">시작일<input type="date" id="sSt" value="' + esc(s ? s.start || "" : "") + '"></label><label class="fld">종료일<input type="date" id="sEn" value="' + esc(s ? s.end || "" : "") + '"></label>' +
       '<label class="fld full">진행률 <span id="sPv" style="color:var(--accent);font-weight:700"></span> (세부 과업이 있으면 완료 비율로 자동 계산)<input type="range" id="sP" min="0" max="100" step="5" value="' + PM.num(s ? s.progress : 0) + '"></label>' +
@@ -382,12 +505,12 @@ function formDialog(id) {
     },
   });
 }
-function costDialog() {
-  var r = R();
+function costDialog(only) {
+  var r = R(), subsL = only ? r.subs.filter(function (s) { return s.manager === only; }) : r.subs;
   PM.dialog({
     title: "비용 추가",
     body: '<div class="fgrid"><label class="fld">일자<input type="date" id="cD" value="' + PM.todayS() + '"></label><label class="fld">구분<select id="cT"><option>지출</option><option>정산수령</option></select></label>' +
-      '<label class="fld">업체<select id="cS"><option value="">공통</option>' + r.subs.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="fld">업체<select id="cS">' + (only ? "" : '<option value="">공통</option>') + subsL.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + "</option>"; }).join("") + "</select></label>" +
       '<label class="fld">비목<select id="cC">' + PM.COST_CATS.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select></label>" +
       '<label class="fld full">내용 *<input type="text" id="cI" placeholder="예: 시험 성적서 발급"></label>' +
       '<label class="fld">금액(원) * <small>예: 1,500,000 · 150만</small><input type="text" id="cA" inputmode="numeric"></label><label class="fld">증빙 링크<input type="text" id="cL" placeholder="https://…"></label>' +
@@ -406,6 +529,9 @@ function costDialog() {
 root.addEventListener("click", function (e) {
   var t = e.target, b;
   if ((b = t.closest("[data-tab]"))) { tab = b.dataset.tab; sessionStorage.setItem("hub-tab-" + ID, tab); render(); return; }
+  if ((b = t.closest("[data-viewas]"))) { e.preventDefault(); sessionStorage.setItem(VIEW_K, b.dataset.viewas); tab = "세부 실무"; sessionStorage.setItem("hub-tab-" + ID, tab); render(); return; }
+  if ((b = t.closest("[data-rmteam]"))) { var rn = b.dataset.rmteam; if (confirm("‘" + rn + "’님을 이 프로젝트 실무자에서 제외할까요? (담당 업체는 그대로 남습니다)")) mutate(function (x) { x.team = (x.team || []).filter(function (n) { return n !== rn; }); }, null, "실무자 제외: " + rn); return; }
+  if (t.closest("#tmAdd")) { var nm = (document.getElementById("tmTxt").value || document.getElementById("tmSel").value || "").trim(); if (!nm) return PM.toast("실무자를 선택하거나 이름을 입력하세요"); mutate(function (x) { x.team = x.team || []; if (x.team.indexOf(nm) < 0) x.team.push(nm); }, null, "실무자 지정: " + nm); return; }
   if (t.closest("#addSub")) return subDialog();
   if ((b = t.closest("[data-sub]"))) return subDialog(b.dataset.sub);
   if (t.closest("#addForm")) return formDialog();
@@ -417,7 +543,7 @@ root.addEventListener("click", function (e) {
     var cur = (fm.st || {})[s.id] || "미배포", nx = PM.FORM_ST[(PM.FORM_ST.indexOf(cur) + 1) % PM.FORM_ST.length];
     mutate(function (x) { var z = x.forms.find(function (k) { return k.id === fm.id; }); z.st = z.st || {}; z.st[s.id] = nx; }, s, "‘" + fm.title + "’ " + s.name + ": " + cur + " → " + nx); return;
   }
-  if (t.closest("#addCost")) return costDialog();
+  if ((b = t.closest("#addCost"))) return costDialog(b.dataset.only || "");
   if ((b = t.closest("[data-cdel]"))) { var c = R().costs.find(function (x) { return x.id === b.dataset.cdel; }); if (c && confirm("이 비용 내역(" + c.item + ", " + PM.won(c.amount) + ")을 삭제할까요?")) mutate(function (x) { x.costs = x.costs.filter(function (z) { return z.id !== c.id; }); }, null, "비용 삭제: " + c.item + " " + PM.won(c.amount)); return; }
   if (t.closest("#setBud")) {
     e.preventDefault(); var v = prompt("총 예산(원). 예: 150000000 · 1.5억 · 3,000만", R().budgetWon || "");
@@ -433,7 +559,11 @@ root.addEventListener("click", function (e) {
     if (confirm("진행 단계를 ‘" + b.dataset.stage + "’(으)로 바꿀까요?")) mutate(function (x) { x.stage = b.dataset.stage; }, null, "진행 단계: " + r3.stage + " → " + b.dataset.stage);
   }
 });
-root.addEventListener("change", function (e) { if (e.target.id === "cFlt") { renderCost.f = e.target.value; render(); } });
+root.addEventListener("change", function (e) {
+  if (e.target.id === "cFlt") { renderCost.f = e.target.value; render(); }
+  if (e.target.id === "viewAs") { sessionStorage.setItem(VIEW_K, e.target.value); if (!e.target.value && ["세부 실무"].indexOf(tab) >= 0) tab = "요약"; render(); }
+  if (e.target.dataset && e.target.dataset.asg) { var sid = e.target.dataset.asg, nv = e.target.value; mutate(function (x) { var z = x.subs.find(function (k) { return k.id === sid; }); if (z) z.manager = nv; }, null, "담당 실무자 지정: " + subName(R(), sid) + " → " + (nv || "미지정")); }
+});
 window.addEventListener("storage", function () { if (!document.querySelector(".dlg-bk")) render(); });
 render();
 })();

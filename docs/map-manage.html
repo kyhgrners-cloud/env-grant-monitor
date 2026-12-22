@@ -15,6 +15,19 @@
 <div class="main">
 <div class="map-layout">
   <aside class="side">
+    <div class="panel" style="margin:0 0 8px; padding:12px">
+      <h2 style="font-size:.95rem; margin-bottom:8px">검색 조건</h2>
+      <input type="text" id="s-q" placeholder="이름·메모 검색" style="width:100%">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; margin-top:8px">
+        <label>유형
+          <select id="s-type"><option value="">전체</option><option>기업</option><option>기관</option><option>지역</option></select>
+        </label>
+        <label>상태
+          <select id="s-status"><option value="">전체</option><option>후보</option><option>진행중</option><option>완료</option></select>
+        </label>
+      </div>
+      <p class="muted" id="s-cnt" style="font-size:.78rem; margin-top:7px"></p>
+    </div>
     <div class="panel" style="margin:0; padding:12px">
       <h2 style="font-size:.95rem; margin-bottom:8px" id="formTitle">새 대상 추가</h2>
       <div class="form-grid" style="grid-template-columns:1fr 1fr">
