@@ -112,7 +112,7 @@
   /* 권한: 관리자 · '담당자' 역할 · 프로젝트 책임자(PM/담당) · 해당 업체 담당자만 고칠 수 있다. 그 외는 보기만. */
   PM.isAdmin = function () { var u = window.gfUser && window.gfUser(); return !!(u && u.admin); };
   /* 총괄PM 권한: 관리자 · 담당자 역할 · 프로젝트 책임자 — 전체 보기·통합·실무자 지정 */
-  PM.isLead = function (kind, r) { var u = PM.user(); return !!u && (PM.isAdmin() || PM.role() === "담당자" || PM.recOwner(kind, r) === u); };
+  PM.isLead = function (kind, r) { var u = PM.user(); return !!u && (PM.isAdmin() || PM.role() === "담당자" || PM.recOwner(kind, r) === u || (kind === "run" && !!r.deputy && r.deputy === u)); };
   /* 프로젝트 팀: 총괄PM이 지정한 실무자(team) + 업체 담당자로 적힌 사람 */
   PM.members = function (r) {
     var m = [];
@@ -123,7 +123,7 @@
     var u = PM.user();
     if (!u) return false;
     if (PM.isAdmin() || PM.role() === "담당자") return true;
-    if (PM.recOwner(kind, r) === u) return true;
+    if (PM.recOwner(kind, r) === u || (kind === "run" && r.deputy && r.deputy === u)) return true;
     return !!(sub && sub.manager === u);
   };
   PM.logAct = function (r, text, who) {

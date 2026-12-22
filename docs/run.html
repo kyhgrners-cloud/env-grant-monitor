@@ -236,6 +236,9 @@
 .fup { display: flex; align-items: center; gap: 10px; border: 1.5px dashed #b6d3c3; border-radius: 10px; padding: 10px 14px; cursor: pointer; color: var(--accent); font-weight: 700; font-size: .84rem; background: #f7fbf9; } .fup:hover { background: var(--accent-soft); } .fup small { font-weight: 400; color: var(--muted); font-size: .7rem; }
 .fg { margin-bottom: 12px; } .fg .pcard-h { gap: 10px; } .fg .pcard-h h2 { flex: 1; } .no2 { display: inline-block; min-width: 38px; font-size: .7rem; font-weight: 700; color: var(--muted); }
 .fk { margin-bottom: 12px; }
+.fg .tbl { width: 100%; border-collapse: collapse; font-size: .82rem; } .fg .tbl th { text-align: left; font-size: .7rem; color: var(--muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.fg .tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; } .fg .tbl tr:last-child td { border-bottom: 0; } .fg .tbl .r { text-align: right; white-space: nowrap; } .fg .tbl tbody tr:hover { background: #fafcfb; }
+.fg .pcard-b { overflow-x: auto; }
 </style></head>
 <body>
 <div class="app">
@@ -1183,7 +1186,7 @@ async function renderFilesTab() {
   const vis = lead ? rows : rows.filter(r => r.who === u || r.f.by === u);
   const have = {}; for (const r of vis) have[r.f.id] = !!(await FDB.get(r.f.id).catch(() => null));
   FROWS = vis;
-  const need = flat(p, true).filter(({ t }) => t.deliverable && !isGrp(p, t)), got = need.filter(({ t }) => (t.files || []).length);
+  const need = flat(p, true).filter(({ t }) => t.deliverable && (!isGrp(p, t) || t.company)), got = need.filter(({ t }) => (t.files || []).length);
   const groups = {}; vis.forEach(r => (groups[fKey(r)] = groups[fKey(r)] || []).push(r));
   const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, "ko"));
   const cos = new Set(vis.map(r => r.co)).size, whos = new Set(vis.map(r => r.who)).size, tot = vis.reduce((a, r) => a + r.f.size, 0);
