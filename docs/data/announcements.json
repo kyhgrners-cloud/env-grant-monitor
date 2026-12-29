@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-28 11:21",
+  "generated_at": "2026-12-29 15:14",
   "keywords": [
    "환경",
    "친환경",
@@ -377,8 +377,11 @@
    "환경성적 인증"
   ],
   "total": 1334,
-  "new_today": 10,
-  "errors": [],
+  "new_today": 0,
+  "errors": [
+   "기업마당: <urlopen error timed out>",
+   "나라장터: <urlopen error timed out>"
+  ],
   "sample": false
  },
  "announcements": [
@@ -418,7 +421,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-28"
+   "collected_at": "2026-12-28",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01925312-000",
@@ -531,7 +535,8 @@
     "ESG"
    ],
    "priority": 3,
-   "collected_at": "2026-12-28"
+   "collected_at": "2026-12-28",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01924709-001",
@@ -587,7 +592,8 @@
     "풍력"
    ],
    "priority": 3,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01915914-000",
@@ -605,7 +611,8 @@
     "태양광"
    ],
    "priority": 3,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01915917-000",
@@ -623,7 +630,8 @@
     "태양광"
    ],
    "priority": 3,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01923586-000",
@@ -642,7 +650,8 @@
     "풍력"
    ],
    "priority": 3,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000128540",
@@ -1199,7 +1208,8 @@
     "그린리모델링"
    ],
    "priority": 3,
-   "collected_at": "2026-12-25"
+   "collected_at": "2026-12-25",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01923915-000",
@@ -1308,7 +1318,8 @@
     "수소"
    ],
    "priority": 3,
-   "collected_at": "2026-12-25"
+   "collected_at": "2026-12-25",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01924097-000",
@@ -1364,7 +1375,8 @@
     "수소"
    ],
    "priority": 3,
-   "collected_at": "2026-12-25"
+   "collected_at": "2026-12-25",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01920093-001",
@@ -1402,7 +1414,8 @@
     "태양광"
    ],
    "priority": 3,
-   "collected_at": "2026-12-25"
+   "collected_at": "2026-12-25",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01924253-000",
@@ -1458,7 +1471,8 @@
     "태양광"
    ],
    "priority": 3,
-   "collected_at": "2026-12-25"
+   "collected_at": "2026-12-25",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01924365-000",
@@ -1568,7 +1582,8 @@
     "수소"
    ],
    "priority": 3,
-   "collected_at": "2026-12-25"
+   "collected_at": "2026-12-25",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01924408-000",
@@ -1604,7 +1619,8 @@
     "수소"
    ],
    "priority": 3,
-   "collected_at": "2026-12-25"
+   "collected_at": "2026-12-25",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01924479-001",
@@ -1806,7 +1822,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-25"
+   "collected_at": "2026-12-25",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01895604-001",
@@ -2509,7 +2526,8 @@
     "온실가스"
    ],
    "priority": 1,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01921783-000",
@@ -2545,7 +2563,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01921715-000",
@@ -2740,7 +2759,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01922270-000",
@@ -2797,7 +2817,8 @@
     "배출권"
    ],
    "priority": 1,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01922679-000",
@@ -2856,7 +2877,8 @@
     "자원순환"
    ],
    "priority": 1,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01922996-000",
@@ -2913,7 +2935,8 @@
     "수소"
    ],
    "priority": 2,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01922906-000",
@@ -2933,7 +2956,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-24"
+   "collected_at": "2026-12-24",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01923083-000",
@@ -3451,7 +3475,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-23"
+   "collected_at": "2026-12-23",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01919150-000",
@@ -3696,7 +3721,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-23"
+   "collected_at": "2026-12-23",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01920784-000",
@@ -3716,7 +3742,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-23"
+   "collected_at": "2026-12-23",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01914833-000",
@@ -5045,7 +5072,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01907312-000",
@@ -5233,7 +5261,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01912733-000",
@@ -5407,7 +5436,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01913125-000",
@@ -5426,7 +5456,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01913578-000",
@@ -5445,7 +5476,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000128451",
@@ -6133,7 +6165,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01910676-000",
@@ -6170,7 +6203,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01911053-000",
@@ -6403,7 +6437,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01911556-000",
@@ -6521,7 +6556,8 @@
     "배출권"
    ],
    "priority": 1,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01897011-000",
@@ -6617,7 +6653,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01912250-000",
@@ -6656,7 +6693,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01912333-000",
@@ -6692,7 +6730,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01912426-000",
@@ -6729,7 +6768,8 @@
     "지속가능경영"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01912821-000",
@@ -6767,7 +6807,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01912896-000",
@@ -6825,7 +6866,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01913255-000",
@@ -6845,7 +6887,8 @@
     "환경영향평가"
    ],
    "priority": 2,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "g2b:R26BK01913317-000",
@@ -34189,7 +34232,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117668",
@@ -34211,7 +34255,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117664",
@@ -34233,7 +34278,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117656",
@@ -34255,7 +34301,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117654",
@@ -34301,7 +34348,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117648",
@@ -34323,7 +34371,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117646",
@@ -34345,7 +34394,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117644",
@@ -34367,7 +34417,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117634",
@@ -34397,7 +34448,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117632",
@@ -34423,7 +34475,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117630",
@@ -34445,7 +34498,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117620",
@@ -34467,7 +34521,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117626",
@@ -34497,7 +34552,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117624",
@@ -34527,7 +34583,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117621",
@@ -34553,7 +34610,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117611",
@@ -34579,7 +34637,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117600",
@@ -34601,7 +34660,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117597",
@@ -34623,7 +34683,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117606",
@@ -34645,7 +34706,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117603",
@@ -34671,7 +34733,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117602",
@@ -34697,7 +34760,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117588",
@@ -34719,7 +34783,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117579",
@@ -34741,7 +34806,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117583",
@@ -34767,7 +34833,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117582",
@@ -34793,7 +34860,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117576",
@@ -34815,7 +34883,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117557",
@@ -34837,7 +34906,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117554",
@@ -34859,7 +34929,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117568",
@@ -34885,7 +34956,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117549",
@@ -34907,7 +34979,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117563",
@@ -34929,7 +35002,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117535",
@@ -34967,7 +35041,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117534",
@@ -34989,7 +35064,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117528",
@@ -35011,7 +35087,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117526",
@@ -35033,7 +35110,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117525",
@@ -35059,7 +35137,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117498",
@@ -35085,7 +35164,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117518",
@@ -35107,7 +35187,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117495",
@@ -35129,7 +35210,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117511",
@@ -35175,7 +35257,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117491",
@@ -35197,7 +35280,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117505",
@@ -35219,7 +35303,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117480",
@@ -35245,7 +35330,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117474",
@@ -35267,7 +35353,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117481",
@@ -35297,7 +35384,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117371",
@@ -35327,7 +35415,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117358",
@@ -35349,7 +35438,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117365",
@@ -35379,7 +35469,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117350",
@@ -35401,7 +35492,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117340",
@@ -35427,7 +35519,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117337",
@@ -35449,7 +35542,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117336",
@@ -35471,7 +35565,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117334",
@@ -35501,7 +35596,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117331",
@@ -35527,7 +35623,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117319",
@@ -35549,7 +35646,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117316",
@@ -35571,7 +35669,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117324",
@@ -35593,7 +35692,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117298",
@@ -35615,7 +35715,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117309",
@@ -35637,7 +35738,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117307",
@@ -35659,7 +35761,8 @@
    ],
    "matched_keywords": [],
    "priority": null,
-   "collected_at": "2026-12-18"
+   "collected_at": "2026-12-18",
+   "content_checked": "2026-12-29"
   },
   {
    "id": "bizinfo:PBLN_000000000117306",
